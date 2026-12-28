@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex,nofollow">
+<title>Pexel</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAABKUlEQVR4nGNkQAJJcf7/GQiAeYs2MsLYTAwUAEZsNr7/+I2gxvUbdzMyYtO4rlAazA7qf4rChoGP336BaRZsNn58+QyhEImNrPHd528McJuRnQpSwM/FBqeRNcE0ggATSBMIX7r3HKwApgiZBmGYhocv3jLAAAuyiTBTH957DGGv8mAQCtsBZssrycINgAGmfbsPwuMNBIR4uXD6FxlcOHGaEa7RydX+/95uWwjnwxMGw4qrDJ+/fgdz7ywOAIt9fPmMwaH/PVgjRmiDFGC1ESp+/+4XFGF4CoM5H6YRZisMwMRhtmLajATO1kgx8ItLgTVdOHaL4dodVFsxNCfPe8+Qq4Gk6O4tMAXT2H2NHUUzSkh/zYoAJ5jXt55j2HL1BcQb3ldOwfUAAMGzsKtl02LuAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADnUlEQVR4nO3dv4sdVRiA4YkEJdEQEkElQbNabWstgoWCdrKiYCUSWwUbSWFpQEiRQggpgiDCCha2WritXUCFpAhJJBhNRDRZovFH5T8wrzBwd+/c8Dzl2btzB/blFB9nZvdsbp0dYMx9o6sgDv6POEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA7S3mH2vv7ky+Fe9PwbLw3zZucgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDtKeza2zw711PuPW9t3hXvTqO6/s8jfaOUjiIImDJA6SOEjiIImDZcw5ljXP+OLdo5Ous3H6px29zlTbd/+d9Pm3Trw+7Aw7B0kcJHGQxEESB0kcJHGwyu/nmHo+Y/uXnxfyvdsLus6i5hm/39ntcyp2DpI4SOIgiYMkDpI4SOJgFeYci3reZOPcP6PrB/ffP2ne8Obm+OcXNbeYzzyj2DlI4iCJgyQOkjhI4iCJg2XMOabOLb6/emN0/dhjDy/kfqbOIbYXdN7i8IH9o+vXbv42un7gwX3DPNg5SOIgiYMkDpI4SOIgiYNlzDkWdb5h6lzh2tUfp13n8xdH1w+/9tWk6xx76vGZn8+Yys5BEgdJHCRxkMRBEgdJHCxjzlHvxzz34WcLuX6ek5jZezgW5b2Tx4fdZecgiYMkDpI4SOIgiYMkDub0f2VLzT+2Tj077UK3r48uP33iwuj6nT//mnT5y5++POl7a47y3OlbM5lnFDsHSRwkcZDEQRIHSRwkcbAK7yFNMT9Y2vmM29Pu54crfwyryc5BEgdJHKS9a+enPRHKTpvPX8TOQRIHSRyswpzjgxcO7eg8Y+q5jamm3s+ZjaPDvNk5SOIgiYMkDpI4SOIgiYNVmHPstPPvHxldP/jokUlzi2+/uTS6fvHytHMbT64/MsybnYMkDpI4SOIgiYMkDpI4WOU5x/GPx99j8fb6gp4HuTI+tyhT5xmnLj4wun5mfZg5OwdJHCRxkMRBEgdJHCRxsMpzjo8e2jf+g+tPjC7/eunGjt7PM8P48zUXbo4/F3NyWFV2DpI4SOIgiYMkDpI4SOJglecc3639Pe0X1qa952NRDsX8Y3XZOUjiIImDJA6SOEjiIImDJA6G8h+9M62Laqu55QAAAABJRU5ErkJggg==">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="clean.css">
+</head>
+<body>
+<div id="app" class="wait">
+  <div id="stage"><canvas id="room" role="img" aria-label="Your dog at home. Hold and move to walk. Tap a thing to use it, hold it to pick it up"></canvas></div>
+  <div id="needs" hidden></div>
+  <div id="msgs"><div id="chip" hidden></div><div id="bubble" hidden></div><div id="hint" hidden></div></div>
+  <div id="place" aria-live="polite" hidden></div>
+  <div id="names" hidden></div>
+  <div id="aim" aria-hidden="true" hidden></div>
+  <div id="eyes" hidden></div>
+  <div id="heldb" hidden><button data-do="put:edit">Edit</button><button data-do="put:shop">Shop</button></div>
+  <div id="edit" hidden></div>
+  <div id="held" hidden><button data-do="put:no" aria-label="Put it back"><svg viewBox="0 0 9 9" width="27" height="27" shape-rendering="crispEdges"><path fill="#fff" d="M0 1h1V0h2v1h1v1h1V1h1V0h2v1h1v2H8v1H7v1h1v1h1v2H8v1H6V8H5V7H4v1H3v1H1V8H0V6h1V5h1V4H1V3H0z"/></svg></button><button data-do="put:turn" aria-label="Turn it"><svg viewBox="0 0 11 11" width="33" height="33" shape-rendering="crispEdges"><path fill="#fff" d="M3 1h4v1h1V0h2v5H6V4h1V3H4v1H3v3h1v1h3V7h1V6h2v2H9v1H8v1H3V9H2V8H1V3h1V2h1z"/></svg></button><button data-do="put:ok" aria-label="Put it down here"><svg viewBox="0 0 11 9" width="33" height="27" shape-rendering="crispEdges"><path fill="#fff" d="M9 0h1v1h1v2h-1v1H9v1H8v1H7v1H6v1H5v1H3V8H2V7H1V6H0V4h1V3h2v1h1v1h1V4h1V3h1V2h1V1h1z"/></svg></button></div>
+  <div id="joy" hidden><button id="knob" aria-label="Drag to walk"></button></div>
+  <section id="page" hidden><button id="pull"></button><button id="shutp" aria-label="Close" data-do="shutpage"></button><div id="shelfbar" hidden></div><main id="main" tabindex="-1"></main><div id="buybar" hidden></div></section>
+  <div id="hud" hidden></div>
+  <nav id="tabs" aria-label="Main" hidden></nav>
+  <div id="iris" aria-hidden="true" hidden></div>
+  <div id="mini" hidden>
+    <div id="g-stage"><canvas id="g-c"></canvas><canvas id="g-t"></canvas>
+      <div id="g-got" role="status" hidden></div>
+      <button id="quit" aria-label="Back to the garden"></button>
+      <div class="over" id="g-start"><span id="g-pic"></span><h1 id="g-name"></h1><div id="g-how"></div><div id="g-goals"></div><button class="go" id="g-play">Play</button></div>
+      <div class="over" id="g-end" hidden><p id="g-why"></p><div id="g-score"></div><div id="g-won"></div><p id="g-next"></p><p id="g-pay"></p><button class="go" id="g-again">Again</button><ul id="g-list"></ul><button class="two" id="g-all">Back to the garden</button></div>
+    </div>
+  </div>
+  <div id="note" role="status" aria-live="polite" hidden></div>
+</div>
+<dialog id="sheet" autofocus tabindex="-1" aria-labelledby="sheet-h"></dialog>
+<input type="file" id="pick" accept="image/*" hidden>
+<script src="pics.js"></script>
+<script src="atlas.js"></script>
+<script src="dogs.js"></script>
+<script src="engine.js"></script>
+<script src="fine.js"></script>
+<script src="hatpics.js"></script>
+<script src="decopics.js"></script>
+<script src="make.js"></script>
+<script src="world.js"></script>
+<script src="skin.js"></script>
+<script src="data.js"></script>
+<script src="seasons.js"></script>
+<script src="home.js"></script>
+<script src="goals.js"></script>
+<script src="games/shell.js"></script>
+<script src="games/guests.js"></script>
+<script src="games/poo.js"></script>
+<script src="games/walkies.js"></script>
+<script src="games/food.js"></script>
+<script src="games/itchy.js"></script>
+<script src="games/lilypics.js"></script>
+<script src="games/lilytune.js"></script>
+<script src="games/lily.js"></script>
+<script src="app.js"></script>
+<script src="page.js"></script>
+<script src="stay.js"></script>
+<script src="keep.js"></script>
+<script src="set.js"></script>
+<script src="learn.js"></script>
+<script src="stats.js"></script>
+<script src="quest.js"></script>
+<script src="outside.js"></script>
+<script src="park.js"></script>
+<script src="walk.js"></script>
+<script src="edit.js"></script>
+<script src="shop.js"></script>
+<script src="fun.js"></script>
+<script src="live.js"></script>
+<script src="lake.js"></script>
+<script src="bath.js"></script>
+<script src="play.js"></script>
+<script src="pool.js"></script>
+<script src="aim.js"></script>
+<script src="steps.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>

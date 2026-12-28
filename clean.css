@@ -1,0 +1,153 @@
+/* made by clean.py from style.css: do not change by hand */
+:root.clean body{font:400 16px/22px var(--sys)}
+:root.clean h1,:root.clean h2,:root.clean h3{font:650 27px/33px var(--sys)}
+:root.clean h2{font-size:20px;line-height:26px}
+:root.clean h3{font-size:16px;line-height:21px}
+:root.clean .small{font-size:14px;line-height:19px}
+:root.clean .paper{box-shadow:none}
+:root.clean .yes,:root.clean .go{box-shadow:none}
+:root.clean .no,:root.clean .two{box-shadow:none}
+:root.clean #tabs{box-shadow:none;padding:9px 6px 9px 6px}
+:root.clean #tabs button{font:500 13px/17px var(--sys)}
+:root.clean #shelfbar button{font:500 13px/17px var(--sys)}
+:root.clean #buybar{font:500 14px/19px var(--sys);box-shadow:none;min-height:56px;padding:12px 9px 12px 15px}
+:root.clean #buybar button{padding:9px 12px 9px 12px}
+:root.clean .tile{font:500 13px/17px var(--sys)}
+:root.clean .whos button{font:500 13px/17px var(--sys)}
+:root.clean .go,:root.clean .two{font:600 17px/22px var(--sys);min-height:50px;padding:12px 12px 12px 12px}
+:root.clean .pill{font:500 13px/17px var(--sys);box-shadow:none;padding:9px 12px 9px 12px}
+:root.clean .pill.hot{box-shadow:none}
+:root.clean .row{min-height:54px}
+:root.clean .row+.row{border-top:1px solid var(--hair)}
+:root.clean .row.n{min-height:50px}
+:root.clean .row b{line-height:21px}
+:root.clean .row .s{font-size:14px;line-height:19px}
+:root.clean .foot{font-size:14px;line-height:19px}
+:root.clean .prog{font-size:14px;line-height:19px}
+:root.clean .icon.add{box-shadow:none}
+:root.clean .tick::before{box-shadow:none}
+:root.clean .link{font:500 13px/17px var(--sys)}
+:root.clean .streak b{font:600 27px/33px var(--sys)}
+:root.clean .habit small{font-size:13px;line-height:17px}
+:root.clean .trio b{font:600 17px/22px var(--sys)}
+:root.clean .trio span{font-size:13px;line-height:17px}
+:root.clean .badge b{font:500 13px/17px var(--sys)}
+:root.clean .badge small{font-size:13px;line-height:17px}
+:root.clean .score{font:600 21px/26px var(--sys)}
+:root.clean .days i{font:500 13px/17px var(--sys)}
+:root.clean .seg button{font:500 14px/19px var(--sys);box-shadow:none}
+:root.clean .seg [aria-pressed=true]{box-shadow:none}
+:root.clean .looks button{font:500 12px/16px var(--sys)}
+:root.clean .les p{font-size:14px;line-height:19px}
+:root.clean .ans button{box-shadow:none;min-height:52px}
+:root.clean .pickl p{font-size:14px;line-height:19px}
+:root.clean .code{font:600 27px/33px var(--sys)}
+:root.clean .steps li::before{font:600 17px/22px var(--sys)}
+:root.clean input.big-in{font:600 22px/30px var(--sys)}
+:root.clean .f input,:root.clean .f select,:root.clean .times input,:root.clean .times select,:root.clean input.f,:root.clean textarea{font-size:16px;line-height:22px;box-shadow:none;min-height:50px}
+:root.clean .chips span{box-shadow:none}
+:root.clean .chips input:checked+span{box-shadow:none}
+:root.clean .count button{font:600 21px/26px var(--sys);box-shadow:none}
+:root.clean .count b{font:600 21px/26px var(--sys)}
+:root.clean .emg a{box-shadow:none;min-height:54px;padding:9px 15px 9px 15px}
+:root.clean .fold summary{font:500 16px/21px var(--sys);min-height:54px}
+:root.clean .dogc dl{border-top:1px solid var(--hair)}
+:root.clean .dogc dt{font-size:13px;line-height:17px}
+:root.clean .dogc dd{line-height:21px}
+:root.clean .ends button{box-shadow:none;min-height:54px}
+:root.clean .ends small{font-size:13px;line-height:17px}
+:root.clean .ends [aria-pressed=true]{box-shadow:none}
+:root.clean .cal{padding:9px 9px 9px 9px}
+:root.clean .mon b{font:500 16px/21px var(--sys)}
+:root.clean .cal span{font-size:13px;line-height:17px}
+:root.clean .nights{font:500 14px/19px var(--sys)}
+:root.clean .rcode{font:600 21px/26px var(--sys)}
+:root.clean .rcode span{font:400 14px/19px var(--sys)}
+:root.clean .saybox small{font-size:13px;line-height:17px}
+:root.clean .row time{font:500 14px/19px var(--sys)}
+:root.clean .call{box-shadow:none;min-height:52px;padding:9px 15px 9px 15px}
+:root.clean #quit{box-shadow:none}
+:root.clean #g-score{font:500 48px/53px var(--sys)}
+:root.clean #g-pay{font:500 16px/21px var(--sys)}
+:root.clean .stats h3{font-size:14px;line-height:19px}
+:root.clean .stats b{font:600 24px/30px var(--sys)}
+:root.clean .stats b small{font:400 16px/22px var(--sys)}
+:root.clean .stats .card>span{font-size:14px;line-height:19px}
+:root.clean .huge{font-size:27px;line-height:33px}
+:root.clean .huge b{font:500 30px/35px var(--sys)}
+:root.clean .cols em,:root.clean .walks em{font:500 13px/17px var(--sys)}
+:root.clean .cup .in{box-shadow:none}
+:root.clean .cup i{box-shadow:none}
+:root.clean .fold summary .who small{font:400 14px/19px var(--sys)}
+:root.clean .fold dl{border-top:1px solid var(--hair)}
+:root.clean .fold dt{font-size:13px;line-height:17px}
+:root.clean .fold dd{line-height:21px}
+:root.clean .rtop b{font:500 27px/32px var(--sys)}
+:root.clean .rtop p{line-height:21px}
+:root.clean .rtop .best b{font-size:27px;line-height:33px}
+:root.clean .wk span{font:500 13px/17px var(--sys)}
+:root.clean .abt{border-top:1px solid var(--hair)}
+:root.clean .spots b{font-size:17px;line-height:22px}
+:root.clean .rt em{font:500 12px/16px var(--sys)}
+:root.clean .count.sm b{font-size:13px;line-height:17px}
+:root.clean .got_{font:400 13px/17px var(--sys)}
+:root.clean .cupr b{font:500 16px/21px var(--sys)}
+:root.clean .sthead p{line-height:21px}
+:root.clean .sthead .huge{line-height:21px}
+:root.clean .graph u s{font-size:13px;line-height:17px}
+:root.clean .graph button{box-shadow:none}
+:root.clean .graph em{font-size:13px;line-height:17px}
+:root.clean .heat em{font-size:13px;line-height:17px}
+:root.clean .heat i{font-size:13px;line-height:17px}
+:root.clean .twos u{box-shadow:none}
+:root.clean .twos em{font-size:13px;line-height:17px}
+:root.clean .table summary{min-height:50px}
+:root.clean #coats .chips span{min-height:50px}
+:root.clean .task b{font:500 16px/21px var(--sys)}
+:root.clean .task small{font:400 14px/19px var(--sys)}
+:root.clean .task.slim{min-height:52px}
+:root.clean .nav:not(.solid) #page,:root.clean .first #page{box-shadow:none}
+:root.clean dialog{box-shadow:none}
+:root.clean #tabs .n{font:500 14px/19px var(--sys)}
+:root.clean .whos button{font:500 14px/19px var(--sys)}
+:root.clean .how b{font:500 16px/21px var(--sys)}
+:root.clean .how small{font-size:14px;line-height:19px}
+:root.clean .edots i.w_{box-shadow:none}
+:root.clean .ec b{font:400 13px/17px var(--sys)}
+:root.clean .ec em{font:500 13px/17px var(--sys)}
+:root.clean .eh{min-height:54px}
+:root.clean .eh b{font:600 17px/22px var(--sys)}
+:root.clean .eh p,:root.clean .em{font:400 14px/19px var(--sys)}
+:root.clean .eh .two{font-size:14px;line-height:19px;padding:9px 12px 9px 12px}
+:root.clean .edots button{min-height:54px}
+:root.clean .edots em{font:500 13px/17px var(--sys)}
+:root.clean .aimb b{font:500 14px/19px var(--sys)}
+:root.clean .aimb small{font:500 13px/17px var(--sys)}
+:root.clean .gifts small{font-size:16px;line-height:21px}
+:root.clean .spots button small{font-size:17px;line-height:22px}
+:root.clean .st_{font:500 14px/19px var(--sys)}
+:root.clean .pzs span{font-size:27px;line-height:33px}
+:root.clean .aimc .rtop .d1{font-size:16px;line-height:22px}
+:root.clean .pbox .got{min-height:50px}
+:root.clean .say.yes_ h3,:root.clean .say.no_ h3{font-size:16px;line-height:22px}
+:root.clean .parts button{font:500 12px/16px var(--sys);min-height:52px}
+:root.clean .chips_ button{font:500 13px/17px var(--sys)}
+:root.clean .cards_ small{font:400 13px/17px var(--sys)}
+:root.clean{--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;--p:var(--sys);--f:var(--sys);--hair:color-mix(in srgb,var(--ink) 11%,transparent);--r1:inset(0 round 12px);--r2:inset(0 round 18px);--rt:inset(0 round 26px 26px 0 0)}
+:root.clean body{font:400 16px/22px var(--sys);-webkit-font-smoothing:antialiased}
+:root.clean #page *,:root.clean dialog *,:root.clean #tabs *{text-transform:none!important}
+:root.clean h1{letter-spacing:-.02em}:root.clean h2{letter-spacing:-.01em}:root.clean h3{font:500 14px/19px var(--sys);color:var(--mut)}:root.clean b,:root.clean .row b,:root.clean .f>span,:root.clean legend{font-weight:550}
+:root.clean .paper{box-shadow:none}:root.clean #tabs{box-shadow:none;padding:6px;height:66px}:root.clean #tabs button{gap:3px;padding-bottom:5px;font:500 11px/14px var(--sys)}
+:root.clean .i{width:24px;height:24px}:root.clean .chev{width:16px;height:16px;opacity:.6}:root.clean .fl .i{width:40px;height:40px}
+:root.clean .row{padding:8px 14px}:root.clean .row .s{line-height:19px}:root.clean .dot{width:42px;height:42px}:root.clean .row+.row::before{content:"";position:absolute}
+:root.clean .tick::before{inset:12px;border-radius:50%;clip-path:none;background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 34%,transparent)}:root.clean .tick .i{width:15px;height:15px}:root.clean .tick[aria-checked=true]::before{background:var(--fill)}
+:root.clean .sw{height:31px;width:51px;clip-path:inset(0 round 16px)}:root.clean .sw::after{width:27px;height:27px;left:2px;top:2px;clip-path:inset(0 round 14px);background:#fff;transition:transform .22s ease}:root.clean [aria-checked=true] .sw::after{transform:translateX(20px)}
+:root.clean .bar{height:7px;clip-path:inset(0 round 4px)}:root.clean .bar i{transition:width .4s ease}:root.clean .hist i,:root.clean .days i{border-radius:6px}:root.clean .stepbar i{height:4px;border-radius:2px}
+:root.clean .seg{background:var(--no);padding:3px;clip-path:var(--r1)}:root.clean .seg button{background:none;min-height:42px;padding:3px;clip-path:inset(0 round 10px);font:500 14px/18px var(--sys)}:root.clean .seg [aria-pressed=true]{background:var(--bg)}
+:root.clean .go,:root.clean .two,:root.clean .call,:root.clean .emg a{padding:12px 16px}:root.clean .go:active,:root.clean .two:active{transform:none;opacity:.75}:root.clean .icon.add{padding-bottom:0}:root.clean .pill{min-height:44px;padding:8px 14px}
+:root.clean .f input,:root.clean .f select,:root.clean .times input,:root.clean .times select,:root.clean input.f,:root.clean textarea{padding:0 14px;font-size:17px;min-height:50px}:root.clean textarea{padding:13px 14px}
+:root.clean #shutp::before{left:16px;top:16px;width:16px;height:16px;box-shadow:none;background:linear-gradient(45deg,#0000 calc(50% - 1px),currentColor calc(50% - 1px) calc(50% + 1px),#0000 calc(50% + 1px)),linear-gradient(-45deg,#0000 calc(50% - 1px),currentColor calc(50% - 1px) calc(50% + 1px),#0000 calc(50% + 1px))}
+:root.clean .plus::before{height:2px}:root.clean .plus::after{width:2px}:root.clean .looks i{border-radius:7px}:root.clean .dots button{clip-path:inset(0 round 50%);border-radius:50%}
+:root.clean #hud,:root.clean #needs,:root.clean #chip{--p:"Press Start 2P",ui-monospace,monospace}
+:root.clean #page,:root.clean dialog[open]{animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+:root.clean #pull::before{width:36px;height:5px;margin-left:-18px;top:7px;border-radius:3px;opacity:.35}
