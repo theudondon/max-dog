@@ -5,7 +5,7 @@ const Steps = window.Steps = (() => {
   const K = Home.kit, { X, d, st } = K, ACT = Home.ACT, D = () => S.adv?.done || {}, can = () => !kidView() || S.kid.rules.play !== false, GAME = { poo: 'poo-2', food: 'food-2', walk: 'walkies-2', itchy: 'itchy-2', lily: 'lily' }, NAME = { poo: 'Poo patrol', food: 'Drop it!', walk: 'Squirrel', itchy: 'Itchy!', lily: 'Lily pads' };
   // the lesson that opens each game (the first one Poo patrol, the food lesson the market game). Once open it stays open
   const OPENS = { poo: 0, food: 1, walk: 5, itchy: 6, lily: 7 }, AT = { poo: 'It is in the garden, by the molehills', food: 'It is at the market', walk: 'It is in the forest', itchy: 'It is in the town', lily: 'It is at the lake, on the jetty' };
-  const played = k => !!(D()[k] || stat().games?.[GAME[k]]), open = k => k === 'lily' || !can() || !!S.openAll || played(k) || !!S.steps?.open?.[k] || OPENS[k] in marks();
+  const played = k => !!(D()[k] || stat().games?.[GAME[k]]), open = k => true;
   const mouse = matchMedia('(pointer: fine)').matches;
   // k, its name, the line at the top, how, is it done, and for whom
   const did = k => !!S.hint?.[k], SETS = [
@@ -16,8 +16,8 @@ const Steps = window.Steps = (() => {
       ['out', 'Go out of the door', '', 'Tap the door', () => D().out], ['far', 'See the whole garden', mouse ? 'Scroll to see more' : 'Pinch two fingers to see more', mouse ? 'Scroll out' : 'Pinch with two fingers', () => did('far')],
       ['map', 'Open the map', mouse ? 'Scroll out all the way: the map' : 'Zoom out all the way: the map', 'Zoom out as far as you can', () => did('map')], ['game', 'Find a game outside', 'Find a game outside', 'A line at the top says when one is near', () => did('game')]] },
     { n: 'Learn and play', on: can, L: [
-      ['lesson', 'Do your first lesson', '', 'It wins a trophy and opens a game', () => Object.keys(marks()).length], ['trick', 'Ask him to do a trick', 'Hold a finger on him: he does a trick', 'Hold a finger on him', () => did('trick')],
-      ['play', 'Play your first game', 'Play Poo patrol', 'Your first lesson opens it', () => Object.keys(GAME).some(played)], ['toy', 'Throw him a toy', 'Tap the basket, throw a toy', 'Tap the toy basket', () => did('toy')]] },
+      ['lesson', 'Do your first lesson', '', 'It wins a trophy', () => Object.keys(marks()).length], ['trick', 'Ask him to do a trick', 'Hold a finger on him: he does a trick', 'Hold a finger on him', () => did('trick')],
+      ['play', 'Play your first game', 'Play Poo patrol', 'It is in the garden, by the molehills', () => Object.keys(GAME).some(played)], ['toy', 'Throw him a toy', 'Tap the basket, throw a toy', 'Tap the toy basket', () => did('toy')]] },
     { n: 'Make it your home', on: () => canShop(), L: [
       ['hold', 'Move a thing', 'Hold a thing to move it', 'Hold it until it comes up', () => did('hold')], ['edit', 'Build something', '', 'Hold a thing, then tap Edit', () => D().edit],
       ['shop', 'Look in the shop', '', 'Tap your coins at the top', () => D().shop], ['me', 'Change how you look', 'Change your hair or clothes', 'On You, at the very bottom', () => did('me')]] },
@@ -29,7 +29,7 @@ const Steps = window.Steps = (() => {
       ['world', 'Spin the world', 'Zoom all the way out, spin the world', 'Zoom out, then push it with a finger', () => did('world')], ['leap', 'Jump in the dog park', 'Run at the bar in the dog park', 'Run at the bar, the hoop or the tunnel', () => did('leap')],
       ['gift', 'Get a present from Bella', 'Catch Bella 3 times', 'Tap her in the dog park', () => S.own.includes('toy-pink'), can]] } ];
   // somebody who already knows his way keeps what is done, without a gift for it
-  function T() { if (S.steps) return S.steps; const T_ = S.steps = { did: {}, got: {}, told: {}, open: {}, day: null }; for (const s of SETS) for (const q of s.L) if (q[4]()) T_.did[q[0]] = 1; SETS.forEach((s, i) => { if (s.L.every(q => T_.did[q[0]])) T_.got[i] = 1; }); for (const k in OPENS) if (open(k)) T_.told[k] = 1; return T_; }
+  function T() { if (S.steps) return S.steps; const T_ = S.steps = { did: {}, got: {}, told: {}, open: {}, day: null }; for (const s of SETS) for (const q of s.L) if (q[4]()) T_.did[q[0]] = 1; SETS.forEach((s, i) => { if (s.L.every(q => T_.did[q[0]])) T_.got[i] = 1; }); return T_; }
   const sets = () => SETS.map((s, i) => ({ ...s, i, L: s.L.filter(q => !q[5] || q[5]()) })).filter(s => !s.on || s.on()), full = s => s.L.every(q => T().did[q[0]]), set_ = () => sets().find(s => !full(s)), all = () => sets().flatMap(s => s.L);
   const GO = { me: () => { folds.look = true; go('you'); setTimeout(() => main.querySelector('[data-fold=look]')?.scrollIntoView({ block: 'start' }), 60); },  toy: () => ACT.basket(), play: () => X.travel('poo'), two: () => X.travel(Object.keys(GAME).find(k => !played(k)) || 'poo'), dig: () => go('dog'), leap: () => X.travel('inpark'), gift: () => X.travel('bella') };
   const goOf = k => GO[k] || (() => { if (S.tab !== 'dog') go('dog'); });
@@ -48,7 +48,7 @@ const Steps = window.Steps = (() => {
     for (const q of sets()) if (!a.got[q.i] && full(q)) { a.got[q.i] = 1; stat().coins += COINS.steps; save(); const n = set_(); note('star', `${q.n}: all done!`, `You won ${COINS.steps} coins.${n ? ` Next: ${n.n.toLowerCase()}.` : ' From now on there are three small challenges a day.'}`, () => go('today'), null, { coin: 1 }); K.draw(); }
     if (S.tab === 'dog' && st.step === 'free' && !st.words && $('note').hidden && !Tour_() && S.toured?.[kidView() ? 'kid' : 'you'] && tellTrick()) return;
     // a lesson opened a game: said when you are back with him
-    if (S.tab === 'dog' && st.step === 'free' && $('note').hidden && !Tour_()) for (const k in OPENS) if (!a.told[k] && open(k)) { a.told[k] = a.open[k] = 1; save(); note('star', `New game: ${NAME[k]}`, `${AT[k]}.`, () => X.travel(k), [['Go there', () => X.travel(k)], ['Later', () => {}]], { img: SPOTS[k].mark }); break; }
+    if (S.tab === 'dog' && st.step === 'free' && $('note').hidden && !Tour_()) for (const k in OPENS) if (0) { a.told[k] = a.open[k] = 1; save(); note('star', `New game: ${NAME[k]}`, `${AT[k]}.`, () => X.travel(k), [['Go there', () => X.travel(k)], ['Later', () => {}]], { img: SPOTS[k].mark }); break; }
     day();
   }
   const note_ = k => { if (!S.hint?.[k]) { S.hint = { ...S.hint, [k]: 1 }; save(); } };
