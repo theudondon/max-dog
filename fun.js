@@ -26,7 +26,7 @@ const Fun = window.Fun = (() => {
   function end(good) { if (!show) return; show = null; X.wear = null; K.hid = false; Home.suit(); if (party) party.watch = 0; if (!good) { st.words = null; d.y = 0; return K.draw(); } K.busy = 'pose'; Object.assign(d, K.from_('runway', [0, 42]), { p: 'bow', h: see(), y: 1 }); for (let i = 0; i < 12; i++) K.bit(i % 3 ? 'spark' : 'heartp', d.x + r(-34, 34), r(10, 44), d.z + 3, 14, 1.6); MiniGames.api.snd.good(); K.say('What a show!', 2400); K.later(2400, () => { if (K.busy === 'pose') { K.stop(); K.rest(); K.draw(); } }); }
 
   /* ---------- the party ---------- */
-  const PALS = [['col-', 'Dot'], ['gold-', 'Biscuit'], ['bull-', 'Winston'], ['lab-', 'Coco'], ['e-', 'Pip'], ['pit-', 'Blue']], DOOR = { x: 30, z: 17 }, at = (k, q) => ({ ...K.from_(k, q) });
+  const PALS = [['col-', 'Dot'], ['gold-', 'Biscuit'], ['bull-', 'Winston'], ['lab-', 'Coco'], ['e-', 'Milo'], ['pit-', 'Blue']], DOOR = { x: 30, z: 17 }, at = (k, q) => ({ ...K.from_(k, q) });
   function start() {
     if (!inside('party')) return; if (party) return; const L = PALS.filter(q => q[0] !== breed().pre), n = (S.adv?.party || 0) % L.length, F = [0, 1, 2].map(i => { const [pre, name] = L[(n + i * 2) % L.length]; return { pre, name, i, x: 30, z: -30, h: Math.PI, p: 'stand', y: 0, in: 0, way: null, sp: 86 }; });
     if (new Set(F.map(f => f.pre)).size < 3) F.forEach((f, i) => { [f.pre, f.name] = L[(n + i) % L.length]; }); done('party'); S.adv.party = (S.adv.party || 0) + 1; K.stop(); K.rest(); K.busy = 'party'; party = { F, t0: K.t, ph: '', n: -1, slim: 0 }; K.doorTo = 1; if (S.sound !== false) { MiniGames.api.beep(660, .16); setTimeout(() => MiniGames.api.beep(520, .24), 180); } K.say('The doorbell! His friends are here', 2600);

@@ -366,6 +366,7 @@ function you() {
     ${!kid && test() && K.joined ? fold('kid', `${dot('people')}<span class="who">${esc(K.name)}<small>Walks, jobs and lessons</small></span>`, `<div class="prof"><div class="sw_">${Stats.part()}</div></div>`) : ''}
     ${kid ? '' : `<h2>${S.away ? `${esc(S.name)} is at ${esc(S.away.who)}’s` : 'People'}</h2>${S.away ? awayCard(bad) : ''}<div class="group">${test() ? '' : person('me', 'Jo', 'Can do jobs and see records')}${K ? person('phone', K.name, K.joined ? 'Child’s phone, connected' : 'Waiting for the code', K.joined ? 'k-rules' : 'k-code') : person('key', 'Add a child’s phone', 'Only the dog, their jobs and lessons', 'k-add')}${test() ? '' : stayRows()}</div>`}
     ${!kid && test() && K.joined ? `<button class="card kidcard" id="kidp" style="margin-top:9px">${ring(score())}<div class="t"><h3>${esc(K.name)}’s test</h3><p class="mut small">Day ${Math.min(K.len, K.days.length + 1)} of ${K.len}. See the score and what ${esc(K.name)}’s phone can do.</p></div>${ic('go', 'chev')}</button>` : ''}
+    ${window.Wild && S.adv ? Wild.card() : ''}
     ${settings(kid, phones)}
     ${kid ? `<button class="two" id="help" style="margin-top:20px">${ic('hand')}Ask a grown-up for help</button>` : ''}
     ${lookFold()}</div>`;
@@ -384,7 +385,7 @@ function things() {
   else if (k === 'prizes') { main.innerHTML = `<div class="pad"><h3 class="gh">Medals<span>${medals(who())} won</span></h3><p class="mut">Only for real jobs.</p><div class="badges" style="margin-top:12px">${medalList(who()).map(a => badge(a, who())).join('')}</div>${trophyShelf(who())}<h3 class="gh" style="margin-top:27px">Goals in the games</h3><p class="mut">Each one is won once. Some give ${esc(S.name)} a thing you can’t buy.</p>${Goals.all()}</div>`; on('[data-a]', b => badgeSheet(b.dataset.a), main); }
   else {
     const own = parent(), born = S.rec.born; main.innerHTML = `<div class="pad"><div class="max-h"><img class="sq" src="${pic(S.dog, 'sit')}" alt="" style="height:84px"><div><h1>${esc(S.name)}</h1><p class="mut">${dogKind()}${own && born ? `<br>Born ${esc(born)}` : ''}</p></div></div>
-      ${carer() ? '' : tricks()}<h3 class="sh">Done today</h3><div class="group">${S.tasks.filter(t => t.done).sort((a, b) => b.done.t - a.done.t).slice(0, 3).map(t => `<div class="row">${dot(KINDS[t.kind].icon, 'd')}<div class="t"><b>${esc(nameOf(t))}</b><span class="s">${doneLine(t)}</span></div></div>`).join('') || '<div class="row"><div class="t">Nothing is done yet today.</div></div>'}</div>${own && !test() ? records() : ''}</div>`; if (own && !test()) bindRecords();
+      ${window.Rank && S.adv && !carer() ? Rank.page() : ''}${carer() ? '' : tricks()}<h3 class="sh">Done today</h3><div class="group">${S.tasks.filter(t => t.done).sort((a, b) => b.done.t - a.done.t).slice(0, 3).map(t => `<div class="row">${dot(KINDS[t.kind].icon, 'd')}<div class="t"><b>${esc(nameOf(t))}</b><span class="s">${doneLine(t)}</span></div></div>`).join('') || '<div class="row"><div class="t">Nothing is done yet today.</div></div>'}</div>${own && !test() ? records() : ''}</div>`; if (own && !test()) bindRecords();
   }
   const b = k === 'shop' ? Shop.bar() : ''; $('buybar').innerHTML = b; $('buybar').hidden = !b;
 }
@@ -460,8 +461,8 @@ function render() {
   $('tabs').hidden = false; $('tabs').style.gridTemplateColumns = `repeat(${L.length},1fr)`; const cur = ['things', 'map', 'house'].includes(S.tab) ? 'dog' : S.tab;
   Home.suit(); TABS.dog.splice(1, 2, ...Skin.size('max'));
   $('tabs').innerHTML = L.map(k => { const [i, w, h, t] = TABS[k]; return `<button data-tab="${k}"${cur === k ? ' aria-current="page"' : ''}>${MENU[k] ? menuIcon(k) : ic('cross')}${k === 'dog' ? esc(S.name) : k === 'today' && kidView() ? 'My jobs' : k === 'you' && kidView() ? esc(S.kid.name) : t}<i class="n" hidden></i></button>`; }).join(''); if (S.tab === 'learn' && S.saw?.learn !== todayKey()) { S.saw = { ...S.saw, learn: todayKey() }; save(); }
-  on('[data-tab]', b => b.dataset.tab === 'sos' ? emergency() : b.dataset.tab === 'dog' && S.tab === 'dog' && !carer() ? Home.page() : go(b.dataset.tab), $('tabs'));
-  if (shown !== S.tab) { shown = S.tab; page.hidden = true; void page.offsetWidth; } page.hidden = S.tab === 'dog' || S.tab === 'map' && !Home.X.card; $('shelfbar').hidden = S.tab !== 'things'; $('buybar').hidden = true; shape(S.tab === 'dog' ? '' : ['today', 'learn', 'guide', 'you'].includes(S.tab) ? 'big solid nav' : S.tab === 'map' ? 'low nav' : 'nav');
+  on('[data-tab]', b => b.dataset.tab === 'sos' ? emergency() : b.dataset.tab === 'dog' && S.tab === 'dog' && !carer() ? Home.page() : b.dataset.tab === 'dog' && Home.X.land?.() || go(b.dataset.tab), $('tabs'));
+  if (shown !== S.tab) { shown = S.tab; page.hidden = true; void page.offsetWidth; } page.hidden = S.tab === 'dog' || S.tab === 'map' && (!Home.X.card || Home.X.low); $('shelfbar').hidden = S.tab !== 'things'; $('buybar').hidden = true; shape(S.tab === 'dog' ? '' : ['today', 'learn', 'guide', 'you'].includes(S.tab) ? 'big solid nav' : S.tab === 'map' ? 'low nav' : 'nav');
   const y = main.scrollTop; (S.tab === 'things' ? things : TABS[S.tab][4])(); main.scrollTop = y; Home.draw(); if (typeof Tour !== 'undefined') Tour.check();
 }
 // the small numbers on the menu: what still waits for you there. Today: jobs whose time has come (in the test only the late ones, nobody reminds a child on time) and photos to look at.
@@ -475,7 +476,7 @@ function waits(k) {
   if (k === 'dog') return kidView() && S.paws && S.t >= S.paws.at + 15 || carer() && S.away.asked ? 1 : 0; return 0;
 }
 function badges() { document.querySelectorAll('#tabs [data-tab]').forEach(b => { const e = b.querySelector('.n'), n = String(waits(b.dataset.tab) || ''); if (e && e.textContent !== n) { e.textContent = n; e.hidden = !n; n ? b.setAttribute('aria-description', n + ' to do') : b.removeAttribute('aria-description'); } }); }
-function go(tab) { const same = S.tab === tab; S.tab = tab; busy = false; save(); if (!same) main.scrollTop = 0; render(); }
+function go(tab) { const same = S.tab === tab; S.tab = tab; Home.X.leave?.(); busy = false; save(); if (!same) main.scrollTop = 0; render(); }
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 
 /* ---------- the real phone: hand it the next three days of messages, take its answers ---------- */

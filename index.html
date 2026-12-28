@@ -16,17 +16,15 @@
 </head>
 <body>
 <div id="app" class="wait">
-  <div id="stage"><canvas id="room" role="img" aria-label="Your dog at home. Hold and move to walk. Tap a thing to use it, hold it to pick it up"></canvas></div>
+  <div id="stage"><canvas id="room" role="img" aria-label="Your dog at home. Slide a finger and he walks. Tap a thing to use it, hold it to pick it up"></canvas></div>
   <div id="needs" hidden></div>
   <div id="msgs"><div id="chip" hidden></div><div id="bubble" hidden></div><div id="hint" hidden></div></div>
   <div id="place" aria-live="polite" hidden></div>
   <div id="names" hidden></div>
   <div id="aim" aria-hidden="true" hidden></div>
-  <div id="eyes" hidden></div>
   <div id="heldb" hidden><button data-do="put:edit">Edit</button><button data-do="put:shop">Shop</button></div>
   <div id="edit" hidden></div>
   <div id="held" hidden><button data-do="put:no" aria-label="Put it back"><svg viewBox="0 0 9 9" width="27" height="27" shape-rendering="crispEdges"><path fill="#fff" d="M0 1h1V0h2v1h1v1h1V1h1V0h2v1h1v2H8v1H7v1h1v1h1v2H8v1H6V8H5V7H4v1H3v1H1V8H0V6h1V5h1V4H1V3H0z"/></svg></button><button data-do="put:turn" aria-label="Turn it"><svg viewBox="0 0 11 11" width="33" height="33" shape-rendering="crispEdges"><path fill="#fff" d="M3 1h4v1h1V0h2v5H6V4h1V3H4v1H3v3h1v1h3V7h1V6h2v2H9v1H8v1H3V9H2V8H1V3h1V2h1z"/></svg></button><button data-do="put:ok" aria-label="Put it down here"><svg viewBox="0 0 11 9" width="33" height="27" shape-rendering="crispEdges"><path fill="#fff" d="M9 0h1v1h1v2h-1v1H9v1H8v1H7v1H6v1H5v1H3V8H2V7H1V6H0V4h1V3h2v1h1v1h1V4h1V3h1V2h1V1h1z"/></svg></button></div>
-  <div id="joy" hidden><button id="knob" aria-label="Drag to walk"></button></div>
   <section id="page" hidden><button id="pull"></button><button id="shutp" aria-label="Close" data-do="shutpage"></button><div id="shelfbar" hidden></div><main id="main" tabindex="-1"></main><div id="buybar" hidden></div></section>
   <div id="hud" hidden></div>
   <nav id="tabs" aria-label="Main" hidden></nav>
@@ -46,10 +44,13 @@
 <script src="pics.js"></script>
 <script src="atlas.js"></script>
 <script src="dogs.js"></script>
+<script src="blocks.js"></script>
+<script src="vox.js"></script>
 <script src="engine.js"></script>
 <script src="fine.js"></script>
 <script src="hatpics.js"></script>
 <script src="decopics.js"></script>
+<script src="tops.js"></script>
 <script src="make.js"></script>
 <script src="world.js"></script>
 <script src="skin.js"></script>
@@ -80,6 +81,10 @@
 <script src="edit.js"></script>
 <script src="shop.js"></script>
 <script src="fun.js"></script>
+<script src="acts.js"></script>
+<script src="emo.js"></script>
+<script src="wildpics.js"></script>
+<script src="wild.js"></script>
 <script src="live.js"></script>
 <script src="lake.js"></script>
 <script src="bath.js"></script>
@@ -88,5 +93,10 @@
 <script src="aim.js"></script>
 <script src="steps.js"></script>
 <script src="tour.js"></script>
+<script src="seapics.js"></script>
+<script src="sea.js"></script>
+<script src="boat.js"></script>
+<script src="rank.js"></script>
+<script src="planet.js"></script>
 </body>
 </html>

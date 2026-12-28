@@ -25,7 +25,7 @@ const Lake = (() => {
   function go(to) { if (hop || to === i) return; hop = { from: i, to, t: 0, d: .28 + Math.hypot(LILIES[to][0] - LILIES[i][0], LILIES[to][1] - LILIES[i][1]) / 300 }; }
   const drops = p => { for (let n = 0; n < 5; n++) K.bit('pour-w', p[0] + r(-9, 9), r(2, 5), p[1] + r(-2, 5), r(16, 32), .5); };
   function tick(dt) {
-    if (!here()) { was = null; return false; } at -= dt; const wait = st.spot === 'lily', wet = X.swim && Math.hypot(d.x - LILIES[i][0], d.z - LILIES[i][1]) < 46;
+    if (!here()) { was = null; return false; } at -= dt; const wait = st.spot === 'lily', wet = (X.swim || window.Boat?.on) && Math.hypot(d.x - LILIES[i][0], d.z - LILIES[i][1]) < 46;
     if (hop) { hop.t += dt; if (hop.t >= hop.d) { i = hop.to; hop = null; at = wait ? 2 : r(3, 7); said = .18; drops(LILIES[i]); } return true; }
     if (said > 0 && (said -= dt) <= 0) return true; if (wait && was !== 'lily') { croak(); at = 3; } was = st.spot;
     if (wet) { const L = LILIES.map((q, n) => [Math.hypot(q[0] - d.x, q[1] - d.z) + r(0, 30), n]).filter(q => q[0] > 90 && q[1] !== i).sort((a, b) => a[0] - b[0]); if (L[0]) { beep(240, .1, 'triangle', .04, 620); go(L[0][1]); } return true; }

@@ -151,3 +151,4 @@
 :root.clean #hud,:root.clean #needs,:root.clean #chip{--p:"Press Start 2P",ui-monospace,monospace}
 :root.clean #page,:root.clean dialog[open]{animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 :root.clean #pull::before{width:36px;height:5px;margin-left:-18px;top:7px;border-radius:3px;opacity:.35}
+:root.clean .rankc small,:root.clean .rankc .mut{font:400 13px/17px var(--sys)}:root.clean .rankc b{font:600 21px/25px var(--sys);text-transform:none}

@@ -26,6 +26,7 @@ b{font-weight:700}.mut{color:var(--mut)}.late{color:var(--late)}.ok{color:var(--
 
 #app{position:fixed;left:50%;top:50%;width:min(100vw,430px);height:min(100dvh,932px);transform:translate(-50%,-50%);overflow:hidden;background:var(--wall)}
 #stage{position:absolute;inset:calc(-1*var(--up)) 0 calc(-1*var(--dn));overflow:hidden}#stage canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none;cursor:grab}
+#stage #planet{width:100%;height:100%;image-rendering:auto;opacity:0;pointer-events:none;outline:0;transition:opacity .3s}#stage #planet.on{opacity:1;pointer-events:auto}#stage #planet:active{cursor:grabbing}@media (prefers-reduced-motion:reduce){#stage #planet{transition:none}}
 .wait #stage{visibility:hidden}
 
 /* hearts and coins */
@@ -206,23 +207,13 @@ dialog{position:absolute;top:auto;bottom:auto;left:0;right:0;width:100%;margin:0
 .abt{margin:21px 0 0;padding-top:15px;border-top:3px solid var(--bg)}.abt+.rec .sh:first-child{margin-top:9px}
 
 #stage canvas.fine{image-rendering:auto}
-/* the joystick: clear glass, so the ground shows through. The house in it goes home, the door goes out */
-#joy{position:absolute;z-index:4;left:calc(100% - 117px);bottom:calc(max(var(--bot) - 10px,12px) + 93px);width:114px;height:114px;border-radius:50%;touch-action:none;cursor:grab;
-background:radial-gradient(circle at 34% 22%,rgba(255,255,255,.46),rgba(255,255,255,.1) 44%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.24));-webkit-backdrop-filter:blur(3px) saturate(1.35) brightness(1.06);backdrop-filter:blur(3px) saturate(1.35) brightness(1.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 -12px 18px -10px rgba(255,255,255,.55),inset 0 8px 14px -8px rgba(20,50,50,.25),0 6px 16px rgba(18,38,30,.24)}
-#joy.on{cursor:grabbing;transition:none}
-#knob{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;touch-action:none;cursor:inherit;transition:transform .18s cubic-bezier(.2,1.5,.4,1);
-background:radial-gradient(circle at 36% 20%,rgba(255,255,255,.95),rgba(255,255,255,.42) 46%,rgba(255,255,255,.3) 66%,rgba(255,255,255,.62));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 -6px 10px -5px rgba(30,70,70,.28),0 4px 10px rgba(18,38,30,.3)}#joy.on #knob{transition:none}
-:root[data-tone] :is(#joy,#knob){background:color-mix(in srgb,var(--bg) 42%,transparent);box-shadow:inset 0 0 0 1.5px var(--lt),0 4px 12px var(--drop)}:root[data-tone] #knob{background:color-mix(in srgb,var(--bg) 78%,transparent)}
-@media (prefers-reduced-motion:reduce){#joy,#knob{transition:none}}
-/* the joystick under your thumb */
-#joy.free{bottom:auto;pointer-events:none;animation:none}#joy{animation:joyin .22s ease-out}@keyframes joyin{from{opacity:0}}
+@media (pointer:fine){#room{cursor:grab}#room:active{cursor:grabbing}}
 /* a hint: a short line that comes and goes */
 #hint{align-self:center;display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;min-height:45px;padding:0 0 6px 15px;background:var(--bg);color:var(--ink);box-shadow:inset 0 -6px 0 var(--lo);clip-path:var(--r2);font:400 10px/15px var(--p);text-transform:uppercase;text-align:left;animation:hintin .24s steps(5) 1 backwards}
 @keyframes hintin{from{opacity:0;transform:translateY(-15px)}}
 #hint .ar{flex:none;width:21px;height:21px;background:currentColor;clip-path:polygon(9px 0,12px 0,12px 3px,15px 3px,15px 6px,18px 6px,18px 9px,21px 9px,21px 12px,15px 12px,15px 21px,6px 21px,6px 12px,0 12px,0 9px,3px 9px,3px 6px,6px 6px,6px 3px,9px 3px)}
 #hint .ar.di{clip-path:polygon(6px 0,21px 0,21px 15px,18px 15px,18px 9px,15px 9px,15px 12px,12px 12px,12px 15px,9px 15px,9px 18px,3px 18px,3px 15px,0 15px,0 12px,3px 12px,3px 9px,6px 9px,6px 6px,9px 6px,9px 3px,6px 3px)}
 #mini:not(.free) #quit::before{left:12px;top:12px;box-shadow:0px 21px,3px 3px,3px 18px,6px 6px,6px 15px,9px 9px,9px 12px,12px 9px,12px 12px,15px 6px,15px 15px,18px 3px,18px 18px,21px 0px,21px 21px}
-#joy.free img{opacity:0}
 
 /* round 8: the goal, names of places, filling a bowl, the park form, the map */
 #hint .g{display:flex;align-items:center;gap:9px;min-height:45px;padding-top:6px;text-align:left;font:inherit;text-transform:inherit;color:inherit}#hint .g::after{content:"";flex:none;width:12px;height:21px;background:var(--mut);clip-path:polygon(0 0,3px 0,3px 3px,6px 3px,6px 6px,9px 6px,9px 9px,12px 9px,12px 12px,9px 12px,9px 15px,6px 15px,6px 18px,3px 18px,3px 21px,0 21px,0 15px,3px 15px,3px 12px,6px 12px,6px 9px,3px 9px,3px 6px,0 6px)}
@@ -235,9 +226,9 @@ background:radial-gradient(circle at 36% 20%,rgba(255,255,255,.95),rgba(255,255,
 .snap{position:relative;display:flex;align-items:center;gap:9px;min-height:45px;margin-top:6px;font:400 19px/21px var(--f);text-transform:none;color:var(--mut)}.snap .i{width:27px;height:27px}.snap img{width:45px;height:45px;object-fit:cover;clip-path:var(--r1)}.snap input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 /* the keyboard covers the bottom of the phone: while you type, the box stands at the top */
 #bubble.typing{animation:none}#bubble.typing .tip{display:none}
-#names{position:absolute;z-index:4;left:0;top:0}#names>*{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap}#names button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 6px;font:400 9px/12px var(--p);text-transform:uppercase;color:inherit;text-shadow:inherit}#names .me{padding:0;min-height:0;animation:bobme 1s steps(2) infinite}@keyframes bobme{50%{margin-top:-3px}}
+#names{position:absolute;z-index:4;left:0;top:0}#names>*{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap}#names button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 6px;font:400 9px/12px var(--p);text-transform:uppercase;color:inherit;text-shadow:inherit}#names .me{padding:0;min-height:0;}
 .spots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}.spots button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:60px;padding:3px;background:var(--tile);clip-path:var(--r2);color:var(--ink)}.spots img,.spots canvas{flex:none;max-width:27px;max-height:27px;object-fit:contain}.spots b{font-size:14px;line-height:1.1}.spots .chev{position:absolute;right:5px;top:5px}.spots .shut{opacity:.62}
-@media (prefers-reduced-motion:reduce){#place,#names,#names .me,.nav.low #page{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#place,#names,.nav.low #page{animation:none!important}}
 #aim{position:absolute;z-index:3;top:42%;pointer-events:none}#aim img{display:block}#aim[data-s=l]{left:15px;animation:aiml .8s steps(2) infinite}#aim[data-s=r]{right:15px;animation:aimr .8s steps(2) infinite}#aim[data-s=u]{left:50%;margin-left:-12px;top:27%;animation:aimu .8s steps(2) infinite}#aim[data-s=u] img{transform:rotate(180deg)}@keyframes aimu{50%{transform:translateY(-6px)}}#aim[data-s=l] img{transform:rotate(90deg)}#aim[data-s=r] img{transform:rotate(-90deg)}@keyframes aiml{50%{transform:translateX(-6px)}}@keyframes aimr{50%{transform:translateX(6px)}}@media (prefers-reduced-motion:reduce){#aim{animation:none!important}}
 
 .faces .fc{font:500 15px/20px -apple-system,system-ui,sans-serif!important;text-transform:none!important}.faces .fg{font:400 10px/15px "Press Start 2P",monospace!important;text-transform:uppercase!important}.set .faces+.foot{padding-top:6px}
@@ -248,7 +239,7 @@ background:radial-gradient(circle at 36% 20%,rgba(255,255,255,.95),rgba(255,255,
 @property --pt{syntax:"<length>";inherits:true;initial-value:0px}
 #pull{display:none;flex:none;height:18px;width:100%;touch-action:none;position:relative}.nav #pull{display:block}#pull::before{content:"";position:absolute;left:50%;top:9px;width:45px;height:3px;margin-left:-24px;background:var(--mut);opacity:.55}#pull::after{content:"";position:absolute;left:25%;right:25%;top:-6px;height:36px}
 .nav .pad{padding-top:12px}.nav #shelfbar{padding-top:6px}
-.big #page{top:calc(-1*var(--up));--pt:calc(var(--up) + var(--top));clip-path:none}.big #shutp{display:block}.big :is(#hud,#needs,#chip,#hint,#names,#place,#aim,#joy){visibility:hidden}
+.big #page{top:calc(-1*var(--up));--pt:calc(var(--up) + var(--top));clip-path:none}.big #shutp{display:block}.big :is(#hud,#needs,#chip,#hint,#names,#place,#aim){visibility:hidden}
 .full #pull{display:none}
 /* tricks */
 span.rt,div.rt{display:grid;justify-items:end;gap:6px;flex:none}.rt em{font:400 8px/12px var(--p);text-transform:uppercase;color:var(--mut)}.rt .has{color:var(--ink)}
@@ -326,7 +317,7 @@ html:has(.touring),html:has(.touring) body{background:color-mix(in srgb,var(--bg
 #tour .yes{box-shadow:inset 0 -6px 0 var(--yeslo),inset 0 3px 0 var(--on)!important}#tour .no{box-shadow:inset 0 -6px 0 var(--nolo),inset 0 3px 0 var(--hi)!important}#tour .paper{box-shadow:inset 0 -6px 0 var(--lo)!important}#tour .acts button:active{box-shadow:none!important}
 
 /* round 13: every page over the game is a card that floats above the menu, like the start of a game. So are the messages (dialog) and the first questions */
-/* round 14: the pop-ups hang under the hearts, so the joysticks and the menu stay where they are */
+/* round 14: the pop-ups hang under the hearts, so the button and the menu stay where they are */
 @keyframes cardin{from{transform:translateY(-24px);opacity:0}}
 .nav:not(.solid) #page{top:calc(var(--top) + 66px);bottom:auto;height:min(48%,450px);animation-name:cardin}.nav:not(.solid) #pull{order:9;margin-bottom:3px}
 .nav.low main{flex:0 0 auto;overflow:hidden}@media (max-width:385px){.mapt{font-size:11px}}@media (max-width:340px){.mapt{font-size:10px}}.nav:not(.solid) #page,.first #page{left:12px;right:12px;padding:0 0 6px;clip-path:var(--r2);box-shadow:inset 0 -6px 0 var(--lo)}
@@ -344,19 +335,6 @@ dialog{width:calc(min(100vw,430px) - 24px);margin:calc(var(--top) + 66px) auto a
 .lines{margin-top:15px}.lines>div{display:flex;justify-content:space-between;gap:12px;min-height:39px;align-items:center;border-top:1px solid color-mix(in srgb,var(--ink) 11%,transparent)}.lines b{font-weight:600;text-align:right;white-space:nowrap}
 .tscroll{max-height:372px;overflow-y:auto;overscroll-behavior:contain;margin:0 -12px}.tscroll table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tscroll :is(th,td){padding:6px 12px;text-align:right;border-top:1px solid color-mix(in srgb,var(--ink) 11%,transparent)}.tscroll :is(th,td):first-child{text-align:left}.tscroll th{position:sticky;top:0;background:var(--tile);font-weight:400;color:var(--mut);border:0}
 .prof>.fold{margin:0 0 9px;background:var(--c2)}
-/* the camera: a lens in its ring, on the other side of the joystick. It turns the view. A gold ring and a red light: always look ahead */
-/* the camera button: the same clear glass as the joystick, on the other side (round 19) */
-#eyes{position:absolute;z-index:4;left:3px;bottom:calc(max(var(--bot) - 10px,12px) + 93px);width:114px;height:114px;border-radius:50%;touch-action:none;cursor:grab;
-background:radial-gradient(circle at 34% 22%,rgba(255,255,255,.46),rgba(255,255,255,.1) 44%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.24));-webkit-backdrop-filter:blur(3px) saturate(1.35) brightness(1.06);backdrop-filter:blur(3px) saturate(1.35) brightness(1.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 -12px 18px -10px rgba(255,255,255,.55),inset 0 8px 14px -8px rgba(20,50,50,.25),0 6px 16px rgba(18,38,30,.24)}
-#eyes.on{cursor:grabbing}
-#lens{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;touch-action:none;cursor:inherit;transition:transform .18s cubic-bezier(.2,1.5,.4,1),background-color .18s;
-background:radial-gradient(circle at 36% 20%,rgba(255,255,255,.95),rgba(255,255,255,.42) 46%,rgba(255,255,255,.3) 66%,rgba(255,255,255,.62));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 -6px 10px -5px rgba(30,70,70,.28),0 4px 10px rgba(18,38,30,.3)}#eyes.on #lens{transition:none}
-/* it looks where he goes by itself: a green light in the glass */
-#eyes.lock #lens{background:radial-gradient(circle at 36% 20%,rgba(246,255,214,.98),rgba(200,238,118,.95) 52%,rgba(176,222,86,.95))}
-#knob,#lens{color:#17302e}.ln{display:block}
-:root[data-tone] :is(#eyes,#lens){background:color-mix(in srgb,var(--bg) 42%,transparent);box-shadow:inset 0 0 0 1.5px var(--lt),0 4px 12px var(--drop)}:root[data-tone] #lens{background:color-mix(in srgb,var(--bg) 78%,transparent)}:root[data-tone] :is(#knob,#lens){color:var(--ink)}:root[data-tone] #eyes.lock #lens{background:var(--on,var(--lt))}
-@media (prefers-reduced-motion:reduce){#lens{transition:none}}
-.big #eyes{visibility:hidden}
 /* holding a thing: back, turn, put it down */
 #held{position:absolute;z-index:5;left:0;top:0;display:flex;gap:6px;will-change:transform;filter:drop-shadow(0 3px 0 rgba(12,28,28,.4))}#held button{width:51px;height:51px;display:grid;place-items:center;clip-path:var(--r2);background:#4d6f9e;box-shadow:inset 0 -6px 0 #35507a}#held button:first-child{background:#cf4a44;box-shadow:inset 0 -6px 0 #98302f}#held button:last-child{background:#5fa03c;box-shadow:inset 0 -6px 0 #417528}#held button:active{box-shadow:none}#held.noturn button:nth-child(2){display:none}#held svg{margin-top:-6px}
 :root[data-tone] #held button,:root[data-tone] #held button:first-child{background:var(--no);box-shadow:inset 0 -6px 0 var(--nolo)}:root[data-tone] #held button:last-child{background:var(--yes);box-shadow:inset 0 -6px 0 var(--yeslo)}:root[data-tone] #held path{fill:var(--ink)}:root[data-tone] #held button:last-child path{fill:var(--yesink)}
@@ -365,7 +343,7 @@ background:radial-gradient(circle at 36% 20%,rgba(255,255,255,.95),rgba(255,255,
 #msgs{position:absolute;z-index:4;left:12px;right:12px;top:calc(var(--top) + 60px);display:flex;flex-direction:column;gap:18px;pointer-events:none}#msgs>*{pointer-events:auto}#msgs [hidden]{display:none}
 #app:has(#needs:not([hidden])) #msgs{top:calc(var(--top) + 252px)}
 #app:has(#note:not([hidden])):not(.solid) #msgs,.big #msgs{visibility:hidden}
-.nav:not(.solid) #msgs{display:none}
+.nav:not(.solid) #msgs{display:none}.nav.far:has(#page[hidden]) #msgs{display:flex}
 #app:has(#hud:not([hidden])):not(.solid):not(.big) #note{top:calc(var(--top) + 60px)}
 #app:has(#bubble:not([hidden])) #place{top:44%}
 .x{position:relative;flex:none;width:45px;height:45px}.x::before{content:"";position:absolute;left:15px;top:15px;width:3px;height:3px;color:var(--mut);background:currentColor;box-shadow:3px 3px,6px 6px,9px 9px,12px 12px,12px 0,9px 3px,3px 9px,0 12px}
@@ -402,7 +380,7 @@ background:radial-gradient(circle at 36% 20%,rgba(255,255,255,.95),rgba(255,255,
 /* building the house and the garden: the picture is the page. A paper box at the bottom, buttons over what you hold */
 #heldb{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(max(var(--bot) - 10px,12px) + 105px);display:flex;gap:9px;animation:hintin .24s steps(5) 1 backwards}#heldb[hidden],#edit[hidden],#edit [hidden]{display:none}
 #heldb button{display:grid;place-items:center;min-width:102px;min-height:51px;padding:6px 15px 12px;font:400 12px/18px var(--p);text-transform:uppercase;background:var(--bg);color:var(--ink);box-shadow:inset 0 -6px 0 var(--lo);clip-path:var(--r2)}#heldb button:first-child{background:var(--yes);color:var(--yesink);box-shadow:inset 0 -6px 0 var(--yeslo),inset 0 3px 0 var(--on)}#heldb button:active{transform:translateY(3px)}
-.editing :is(#needs,#msgs,#joy,#eyes,#aim,#place,#held,#heldb,#tabs,#names,#hud .hearts,#hud .aimb){visibility:hidden!important;pointer-events:none!important}#stage canvas{touch-action:none}
+.editing :is(#needs,#msgs,#aim,#place,#held,#heldb,#tabs,#names,#hud .hearts,#hud .aimb){visibility:hidden!important;pointer-events:none!important}#stage canvas{touch-action:none}
 #edit{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}#ecells,#ebox{transform-origin:0 0}#ecells{position:absolute;left:0;top:0;background-image:linear-gradient(to right,rgb(255 255 255 / .3) 1px,transparent 1px),linear-gradient(to bottom,rgb(255 255 255 / .3) 1px,transparent 1px)}#ecells.far{opacity:.45}
 #ebox{position:absolute;left:0;top:0;box-shadow:0 0 0 3px #fff,0 0 0 6px rgb(18 38 34 / .55)}#ebox.new{box-shadow:0 0 0 3px #ffd35c,0 0 0 6px rgb(18 38 34 / .55)}#ehand button,#ehand i{position:absolute;left:0;top:0}#ehand button{width:48px;height:48px;margin:-24px 0 0 -24px;pointer-events:auto;touch-action:none}#ehand button::after{content:"";position:absolute;inset:12px;background:#fff;box-shadow:0 0 0 3px rgb(18 38 34 / .6),inset 0 0 0 6px #fff,inset 0 0 0 12px var(--fill)}
 #ehand i{width:12px;height:12px;margin:-6px 0 0 -6px;background:#ffd35c;box-shadow:0 0 0 3px rgb(18 38 34 / .55)}#ehand i.no{opacity:.35;background:#fff}
@@ -463,3 +441,19 @@ background:radial-gradient(circle at 36% 20%,rgba(255,255,255,.95),rgba(255,255,
 /* round 23: the map is a globe. Round 27: the places in one row you push sideways */
 .spots{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:9px -15px 0;padding:0 15px}.spots::-webkit-scrollbar{display:none}.spots button{flex:none;width:99px}.spots b,.spots button small{white-space:nowrap}
 #names>[data-hid="1"]{visibility:hidden}
+
+/* round 33: presents are a mystery until you open them */
+.nextp .lk_{flex:1;min-width:0}.bar_{display:block;position:relative;height:9px;margin:6px 0 5px;background:var(--nolo)}.bar_ i{display:block;height:100%;background:#ffc93c}.bar_ u{position:absolute;left:80%;top:-3px;width:3px;height:15px;background:currentColor;opacity:.55}
+.pzs .far_ .secret{opacity:.5}
+.pbox .bx_.shaking{animation:rattle .26s steps(4) 3}.pbox .bx_.shaking .secret{animation:burst .9s steps(9) both}
+@keyframes rattle{25%{transform:translateX(-6px) rotate(-4deg)}75%{transform:translateX(6px) rotate(4deg)}}
+@keyframes burst{0%,78%{transform:none;filter:none}90%{transform:scale(1.12);filter:brightness(1.6)}100%{transform:scale(1.24);filter:brightness(3)}}
+/* the friends on the page You */
+.pals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pals>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:108px;padding:9px 3px;background:var(--tile);clip-path:var(--r2);text-align:center;font-size:15px;line-height:18px}.pals .q img,.pals .q i:not(.x){filter:brightness(0);opacity:.28}.pals small{font-size:14px;line-height:16px;opacity:.75}
+.pbox button.bx_:focus{outline:none}
+/* round 34: his rank, on his page and on Learn (rank.js) */
+.rankc{display:flex;align-items:center;gap:15px;width:100%;text-align:left;color:var(--ink);margin-top:9px}.rankc .tagp{flex:none;line-height:0}.rankc .rk{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.rankc small{font-size:18px;line-height:18px;color:var(--mut)}.rankc b{font:400 15px/21px var(--p);text-transform:uppercase}.rankc .bar{flex:none;width:100%;display:block}.rankc .mut{font-size:18px;line-height:19px}
+.ptsl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}.ptsl>div{background:var(--tile);clip-path:var(--r2);padding:9px 3px;text-align:center;font-size:16px;line-height:17px;color:var(--mut)}.ptsl b{display:block;font:400 12px/18px var(--p);color:var(--ink)}.ptsl small{font:400 15px/15px var(--f)}
+.rh{margin-top:24px!important}.zoo{margin-top:9px}.zoo button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-height:93px;padding:9px 3px;background:var(--tile);clip-path:var(--r2);font-size:16px;line-height:17px;color:var(--ink);overflow:hidden}.zoo button>span{flex:1;display:grid;place-items:center}.zoo [aria-pressed=true]{background:var(--sel)}.zoo b{font-weight:400}.zoo .q b{color:var(--mut)}
+.fact{margin-top:9px;padding:12px 15px;background:var(--sel);clip-path:var(--r2);font-size:20px;line-height:22px}.fact.no{background:none;padding:0;color:var(--mut)}
+.feats{display:grid;gap:6px;margin-top:9px}.ft{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 15px;background:var(--tile);clip-path:var(--r2)}.ft>div{flex:1}.ft b{display:block;font-weight:400;font-size:21px;line-height:22px}.ft small{font-size:17px;line-height:18px;color:var(--mut)}.ft .bx{width:27px;height:27px;flex:none;display:grid;place-items:center;background:var(--nolo);clip-path:var(--r1);font:400 11px/27px var(--p)}.ft .bx .i{width:18px;height:18px}.ft.ok .bx{background:var(--on)}.ft .v{font-size:18px;color:var(--mut)}

@@ -9,6 +9,7 @@ function Scene(px, SW, atlas, W = 130, H = 282) {
   // 1 to 6: the wall colours of the house. After them the same six for every other paint: a room with its own colour (hue) counts on from there
   const HU = typeof HUES === 'undefined' ? 0 : HUES.length; for (let h = 0; h <= HU; h++) for (let s = 0; s < 6; s++) { const g = h ? 9 + h : 1; if (!h) ids.set(65536 + 254 * 256 + s, RGB.length); GLOW.push(0); RGB.push([g, 254, s]); SLOT.push(g * 16 + s); }
   for (let i = 0; i < T.length; i++) { const a = px[i * 4 + 3]; if (!a) continue; const c = px[i * 4] << 16 | px[i * 4 + 1] << 8 | px[i * 4 + 2], glow = a === 254 ? 1 : 0, key = c + glow * 16777216; let n = ids.get(key); if (!n) { n = RGB.length; ids.set(key, n); GLOW.push(glow); RGB.push([c >> 16, c >> 8 & 255, c & 255]); SLOT.push((c >> 8 & 255) === 254 ? (c >> 16) * 16 + (c & 255) : 0); } T[i] = n; }
+  const vox = typeof VOX === 'undefined' ? {} : VOX.colours(RGB, SLOT, GLOW);   // the colours of the blocks (vox.js)
   const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const N = RGB.length, buf = new Uint16Array(W * H), sh = new Uint8Array(W * H), zb = new Float32Array(W * H), id = new Uint16Array(W * H), gr = new Uint8Array(W * H), out = new Uint32Array(W * H), who = new Uint8Array(W * H);
   let LUT = [], lutKey = '';
@@ -126,7 +127,7 @@ function Scene(px, SW, atlas, W = 130, H = 282) {
   }
   const pick = (t, c) => { let n = t.n, flip = t.flip; if (t.h !== undefined) { const [a, f] = ang(t.h, c.yaw); n = `${t.n}-${a}`; if (!R[n]) n = `${t.n}-${a.replace('3', '')}`; flip = a === 'back' || a === 'front' ? 0 : f; if (R[n] === R[`${t.n}-front`] || R[n] === R[`${t.n}-back`]) flip = 0; } return [n, flip]; };
   function stand(t, p, c, s, gone) {
-    const [n, flip] = pick(t, c), r = R[n]; if (!r) return; const hs = t.h === undefined ? c.hs : 1, L = lev(p.s), pic = mip(n, L), sc = Math.abs(p.s - 1) < .045 ? 1 : p.s, m = MID[n] === undefined ? r[2] / 2 : MID[n], w = Math.max(1, Math.round(r[2] * sc)), h = Math.max(1, Math.round(r[3] * sc * hs)), gh = t.grow === undefined ? h : Math.round(h * t.grow), l = Math.round(p.x - (flip ? r[2] - m : m) * sc), b = Math.round(p.y + ((t.low || 0) - (t.y || 0)) * sc * hs), dep = p.d - (t.front || 0) - (t.low || 0) / c.k - .5, tall = !t.star && !t.solid && r[3] > 58, off = Math.max(tall ? clamp((-p.d - 12) / 3, 0, 1) : 0, thin(t, p, l, b - gh, w, c)); if (off >= 1) return;
+    const [n, flip] = pick(t, c), r = R[n]; if (!r) return; const hs = t.h === undefined ? c.hs : 1, L = lev(p.s), pic = mip(n, L), ps = p.s * (t.big || 1), sc = Math.abs(ps - 1) < .045 ? 1 : ps, m = MID[n] === undefined ? r[2] / 2 : MID[n], w = Math.max(1, Math.round(r[2] * sc)), h = Math.max(1, Math.round(r[3] * sc * hs)), gh = t.grow === undefined ? h : Math.round(h * t.grow), l = Math.round(p.x - (flip ? r[2] - m : m) * sc), b = Math.round(p.y + ((t.low || 0) - (t.y || 0)) * (sc / (t.big || 1)) * hs), dep = p.d - (t.front || 0) - (t.low || 0) / c.k - .5, tall = !t.star && !t.solid && r[3] > 58, off = Math.max(tall ? clamp((-p.d - 12) / 3, 0, 1) : 0, thin(t, p, l, b - gh, w, c)); if (off >= 1) return;
     for (let y = Math.max(0, b - gh); y < Math.min(H, b); y++) for (let x = Math.max(0, l); x < Math.min(W, l + w); x++) { const i = y * W + x; if (zb[i] < dep) continue; let u = Math.floor((x - l + .5) * pic.w / w); if (flip) u = pic.w - 1 - u; const n2 = pic.t[Math.floor((y - b + gh) * pic.h / h) * pic.w + u]; if (!n2) continue; if (gone && gone > BAY[(y & 3) * 4 + (x & 3)]) continue; if (off && off > BAY[(y & 3) * 4 + (x & 3)]) continue; buf[i] = n2; zb[i] = dep; id[i] = t.id || 0; gr[i] = 0; sh[i] = 2; who[i] = t.star || t.hot ? 1 : 0; }
   }
   // seen from above: its own picture from above, turned the way it looks. Its head points up in the picture
@@ -182,5 +183,5 @@ function Scene(px, SW, atlas, W = 130, H = 282) {
   function icon(n, paint, tone) { const r = R[n], o = new Uint32Array(r[2] * r[3]); colours(paint, tone, false); for (let y = 0; y < r[3]; y++) for (let x = 0; x < r[2]; x++) { const v = tex(r, x, y); if (v) o[y * r[2] + x] = LUT[2][v * 16 + (y & 3) * 4 + (x & 3)]; } return { w: r[2], h: r[3], px: o }; }
   // what fine.js (the same picture on the graphics chip) needs from here
   const aim = cam => C = setCam(cam), lut = s => { colours(s.paint, s.tone, s.night, s.pop || 0, s.soft); return { L: LUT, key: lutKey, N }; };
-  return { W, H, draw, at, id, icon, ground, R, MID, T, SW, mip, pick, aim, lut, thin, airs };
+  return { W, H, draw, at, id, icon, ground, R, MID, T, SW, mip, pick, aim, lut, thin, airs, vox };
 }

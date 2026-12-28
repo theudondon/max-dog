@@ -77,7 +77,7 @@ const Quest = (() => {
   /* ---------- places ---------- */
   // p: which of the eight parts of the map it is in (world.js). dig: nothing to play there, but something is buried
   const PLACES = { garden: { n: 'Garden', x: 0, z: 620, i: 'm-home', k: 'poo' }, forest: { n: 'Forest', x: -1500, z: 60, i: 'm-squirrel', k: 'walk', p: 6 }, market: { n: 'Market', x: 30, z: -1400, i: 'm-candy', k: 'food', p: 0 }, town: { n: 'Town', x: 1390, z: -1196, i: 'm-tick', k: 'itchy', p: 1 }, park: { n: 'Dog park', x: 1435, z: 90, i: 'm-dogs', p: 2 },
-    farm: { n: 'Farm', x: 1400, z: 1340, i: 'hay', dig: 1, p: 3 }, lake: { n: 'Lake', x: 0, z: 1620, i: 'm-lily', k: 'lily', dig: 1, p: 4 }, meadow: { n: 'Meadow', x: -1360, z: 1400, i: 'shroom', dig: 1, p: 5 }, pond: { n: 'Pond', x: -1320, z: -1260, i: 'fern', dig: 1, p: 7 } };
+    farm: { n: 'Farm', x: 1400, z: 1340, i: 'hay', dig: 1, p: 3 }, lake: { n: 'Lake', x: 0, z: 1620, i: 'm-lily', k: 'lily', dig: 1, p: 4 }, meadow: { n: 'Meadow', x: -1360, z: 1400, i: 'shroom', dig: 1, p: 5, w: 1 }, pond: { n: 'Pond', x: -1320, z: -1260, i: 'fern', dig: 1, p: 7, w: 1 } };
   // open: you walked that way for real. seen: he has been there in the game too. Only then it is on the map
   const openAt = k => (PLACES[k]?.p === undefined ? true : window.Walk?.opened(PLACES[k].p)), seenAt = k => k === 'garden' || openAt(k) && !!A().seen[k], PART_OF = { walk: 6, food: 0, itchy: 1, lily: 4 }, anyOpen = () => World3.open.some(Boolean);
   const inPark = (x, z) => x > PARK.x1 && x < PARK.x2 && z > PARK.z1 && z < PARK.z2;
@@ -85,9 +85,16 @@ const Quest = (() => {
   const found = () => Object.keys(PLACES).filter(k => A().seen[k]).length;
   // the name of a place stands on the picture for two seconds when you come in
   function arrive() {
-    const k = where(d.x, d.z); if (!k || k === region) { if (!k && region && region !== 'garden') region = null; return; } region = k; const new_ = !A().seen[k]; if (new_) { A().seen[k] = 1; save(); }
+    if (K.gl.on) return;   // on the planet planet.js says where he is
+    const k = where(d.x, d.z); if (!k || k === region) { if (!k && region && region !== 'garden') region = null; return; } come(k);
+  }
+  // he is there now: with the feet, or coming down from the planet
+  function come(k) {
+    region = k; const new_ = !A().seen[k]; if (new_) { A().seen[k] = 1; save(); }
     const e = el('place'); e.innerHTML = `<b>${PLACES[k].n}</b>${new_ ? `<span>New place, ${found()} of ${Object.keys(PLACES).length}</span>` : ''}`; e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; placeT = K.t + 2.6; if (new_) MiniGames.api.snd.good();
   }
+
+  X.come = k => { if (k !== region) come(k); };
 
   /* ---------- one goal at a time ---------- */
   const NAMES = { poo: ['poo-2', 'Poo patrol'], food: ['food-2', 'Drop it!'], walk: ['walkies-2', 'Squirrel'], itchy: ['itchy-2', 'Itchy!'], lily: ['lily', 'Lily pads'] }, played = k => A().done[k] || stat().games?.[NAMES[k][0]];
@@ -96,6 +103,7 @@ const Quest = (() => {
     const a = A(), D = a.done, gate = { x: PARK.stand[0], z: PARK.stand[1], go: () => travel('park') }, wp = K.put_('water'), late = K.out && troubles().find(q => mine(q) && !q.mess);
     if (late) return { k: 'late', w: `${S.name} ${JOBS[late.kind][1] || 'is waiting'}`, i: 'm-home', x: 30, z: -40, go: () => ACT.in() };
     if (chase) return { k: 'chase', w: `Catch Bella! ${chase.n} of 3`, i: 'm-dogs' };
+    { const w = window.Wild?.goal(); if (w) return w; }   // an adventure with one of the friends (wild.js)
     // round 18: a game is near, or the next of the first steps (steps.js). These have a place to go to
     const nr = window.Steps?.near(); if (nr) return nr; const step = window.Steps?.next(), b_ = K.put_('bucket');
     const BASIC = {
@@ -124,14 +132,14 @@ const Quest = (() => {
     if (!canShop()) return null; const c_ = stat().coins, w_ = SHELF.find(q => q[0] === 'fun')[2].filter(q => !S.own.includes('fun-' + q[0])).sort((p, q) => p[2] - q[2])[0]; return w_ ? { k: 'save-' + w_[0], w: c_ >= w_[2] ? `You can buy the ${w_[1].toLowerCase()}` : `${w_[2] - c_} more coins for the ${w_[1].toLowerCase()}`, i: 'm-bonecoin', go: () => Home.things('shop') } : null;
   }
   // when the line at the top is there
-  const shown = () => home() && !Tour_() && !carer() && S.hints !== false && S.tab === 'dog' && !st.chip && !P && !M && K.mode !== 'follow' && !K.inside && !['game', 'toys', 'care', 'trip', 'room'].includes(st.step) && !K.asleep() && !K.fly && (K.out || st.open || !K.jobs().some(q => !K.closed(q))) && !(parent() && test() && !S.kid.joined);
+  const shown = () => home() && !Tour_() && !carer() && S.hints !== false && S.tab === 'dog' && !st.chip && !P && !M && K.mode !== 'follow' && !['game', 'toys', 'care', 'trip', 'room'].includes(st.step) && !K.asleep() && !K.fly && (K.out || st.open || !K.jobs().some(q => !K.closed(q))) && !(parent() && test() && !S.kid.joined);
   // it comes when there is something new, when you go out or in, and it goes after a while. The hearts show it again. Closed: gone for today
   let gKey = '', gTill = 0; const wanted = () => G && shown() && !S.shut?.['g-' + G.k];
-  X.goal = () => { const f = shown() && window.Steps?.flash(); if (f) return f; const g = goal_(); if (!g) return null; if (st.open || g.k === 'chase') return g; const k = g.k + g.w + !!K.out; if (k !== gKey) { gKey = k; gTill = performance.now() + 16000; } else if (g.step && performance.now() > gTill + 30000) gTill = performance.now() + 12000; return performance.now() < gTill ? g : null; };
+  X.goal = () => { const f = shown() && window.Steps?.flash(); if (f) return f; const g = goal_(); if (!g) return null; if (st.open || g.k === 'chase' || g.quest) return g; const k = g.k + g.w + !!K.out; if (k !== gKey) { gKey = k; gTill = performance.now() + 16000; } else if (g.step && performance.now() > gTill + 30000) gTill = performance.now() + 12000; return performance.now() < gTill ? g : null; };
   const goal_ = () => wanted() && !(!K.out && ['water', 'out'].includes(G.k)) && !(['park', 'edge'].includes(st.spot) && G.k !== 'chase') ? G : null; X.goalTap = () => { menu = null; if (G && !chase) G.go?.(); };
   X.travel = to => travel(to); X.quiet = () => !!(window.Steps?.next() || Tour_() || P || M || chase || menu || !A().done.water && !K.out || st.spot === 'park');
   // Max runs there by himself. From the room he goes out first
-  function travel(to) { menu = null; const part_ = PLACES[to]?.p ?? PART_OF[to] ?? (['bella', 'inpark'].includes(to) ? 2 : 9); if (part_ < 9 && !window.Walk.opened(part_)) return ACT.walk(); if (S.tab !== 'dog') go('dog'); X.map = false; window.Walk.sync(); if (P || M) return; if (!K.out) { after = to; went = K.t; ACT.out(); } else if (K.mode === 'garden') run(to); }
+  function travel(to) { menu = null; const part_ = PLACES[to]?.p ?? PART_OF[to] ?? (['bella', 'inpark'].includes(to) ? 2 : 9); if (part_ < 9 && !window.Walk.opened(part_)) return ACT.walk(); if (X.flyTo?.(to)) return; if (S.tab !== 'dog') go('dog'); X.map = false; window.Walk.sync(); if (P || M) return; if (!K.out) { after = to; went = K.t; ACT.out(); } else if (K.mode === 'garden') run(to); }
   function run(to) {
     if (DIGS[to]) return K.walkTo({ x: DIGS[to][0], z: DIGS[to][1] + 26 }, () => dig_(to)); if (SPOTS[to]) return K.goTo(to); if (to === 'park' || to === 'bella' && !A().open) return K.walkTo({ x: PARK.stand[0], z: PARK.stand[1] }, () => { d.h = PARK.yaw; d.p = 'sit'; no_ = false; if (!A().open) atGate(); });
     if (to === 'bella') return dist(d, B) < 60 ? hello() : K.walkTo({ x: B.x - 26, z: B.z }, hello); if (to === 'home') return ACT.in(); if (to === 'inpark') K.walkTo({ x: 1330, z: 84 }, null);
@@ -212,8 +220,9 @@ const Quest = (() => {
   }
   ACT.bella = k => { menu = null; if (k === 'chase') { if (!K.out) { B.p = 'bow'; B.fun = K.t + 3; K.stop(); K.rest(); Object.assign(d, { p: 'bow', h: Math.atan2(B.x - d.x, d.z - B.z) }); K.busy = 'pose'; hearts_(); K.later(1600, () => { if (K.busy === 'pose') { d.p = 'jump'; B.p = 'jump'; } }); K.later(2300, () => { if (K.busy === 'pose') { K.stop(); K.rest(); B.p = 'sit'; } }); return K.say('Good friends', 2200); } if (!inPark(d.x, d.z)) K.walkTo({ x: 1300, z: 80 }, startChase); else startChase(); return; } if (k === 'come') { A().with = 1; B.way = null; save(); hearts_(); K.say('Bella comes with you', 2000); } if (k === 'stay') { A().with = 0; B.way = null; B.at = null; save(); K.say(K.out ? 'See you soon, Bella' : 'Bella went back to the park', 2200); } K.draw(); };
   function bellaTalk() {
-    const with_ = A().with; if (!K.out) return { w: 'Bella feels at home here', L: [['Play', 'bella:chase', 1], ['Bye, Bella', 'bella:stay']] };
-    return { w: A().done.bella ? 'Bella wants to be with you' : 'Bella wants to play!', L: [['Catch her', 'bella:chase', 1], with_ ? ['Stay here', 'bella:stay'] : ['Come with us', 'bella:come']] };
+    if (window.Emo && !Emo.on(B)) Emo.say(B, A().done.bella ? ['paw', 'heart', 'ask'] : ['ball', 'ask'], { high: 34, stay: 3 });   // she asks with pictures, the words are only the game's
+    const with_ = A().with; if (!K.out) return { w: 'This is Bella', L: [['Play', 'bella:chase', 1], ['Bye, Bella', 'bella:stay']] };
+    return { w: 'This is Bella', L: [['Catch her', 'bella:chase', 1], with_ ? ['Stay here', 'bella:stay'] : ['Come with us', 'bella:come']] };
   }
   const about_ = p => `${FENCED[p.fence] || ''}, ${FREE[p.lead] || ''}, ${OPEN[p.hours] || ''}`;
 
@@ -277,7 +286,7 @@ const Quest = (() => {
     return undefined;
   };
   const tag_ = n => { const q = ATLAS.r[n], s = Math.max(1, Math.min(3, Math.floor(42 / Math.max(q[2], q[3])))); return K.tag(n, {}, s); };
-  Object.assign(ACT, { shutmenu: () => { menu = null; K.draw(); }, pk2: () => { A().form = { s: 0 }; menu = 'form'; K.draw(); }, run: k => { if (S.tab !== 'dog') go('dog'); menu = null; travel(k === 'garden' ? 'poo' : k === 'park' ? (A().open ? 'inpark' : 'park') : PLACES[k].k || k); } });
+  Object.assign(ACT, { shutmenu: () => { menu = null; K.draw(); }, pk2: () => { A().form = { s: 0 }; menu = 'form'; K.draw(); }, run: k => { if (S.tab !== 'dog' && !K.gl.on) go('dog'); menu = null; travel(k === 'garden' ? 'poo' : k === 'park' ? (A().open ? 'inpark' : 'park') : PLACES[k].k || k); } });
   // a place counts as visited for the goals once its game was started
   { const was = ACT.play; ACT.play = (...q) => { if (SPOTS[st.spot] && window.Steps && !Steps.open(st.spot)) return; if (SPOTS[st.spot]) { A().done[st.spot] = 1; save(); } was(...q); }; }
 
@@ -294,7 +303,7 @@ const Quest = (() => {
   };
 
   /* ---------- the map: the real world from high up, with names, and a list under it ---------- */
-  X.openMap = () => { K.knows('map'); if (S.tab === 'map' || Walk.on || Walk.room) return true; if (!home() || K.mode === 'follow' || P || M || K.asleep()) return false; menu = null; st.open = false; if (K.stick) return false; Page.close(); X.map = true; mapT = K.t; X.card = 1; K.zoom = 1; Object.assign(ball, { x: c.x, z: c.z, vx: 0, vz: 0, id: null }); go('map'); return true; };
+  X.openMap = () => { if (!K.gl.ready) K.knows('map'); if (S.tab === 'map' || Walk.on || Walk.room) return true; if (!home() || K.mode === 'follow' || P || M || K.asleep()) return false; menu = null; st.open = false; if (K.stick) return false; Page.close(); X.map = true; mapT = K.t; X.card = 1; K.zoom = 1; X.low = false; X.far?.(); Object.assign(ball, { x: c.x, z: c.z, vx: 0, vz: 0, id: null }); go('map'); return true; };
   // the card with the places: the cross closes only the card, a tap on the world brings it back (round 27)
   X.card = 1; X.mapCard = (on, now) => { const f = () => { if (S.tab !== 'map') return; X.card = on; if (on) Page.close(); render(); }; if (on || now) f(); else Page.away(f); };
   // the map is a globe (round 23): a finger spins it, and it runs on for a while when you let go. ball: the spot you look at
@@ -315,7 +324,7 @@ const Quest = (() => {
   }
   TABS.map = [null, 0, 0, 'Map', mapPage];
   X.cam = want => {
-    { const w = window.Walk?.cam(want); if (w) return w; }
+    { const w = window.Walk?.cam(want); if (w) return w; } if (K.gl.on) return { x: c.x, z: c.z, yaw: c.yaw, k: c.k, q: c.q, m: c.m, row: c.row };   // the planet stands in front: here nothing moves
     if (X.map) { const h = Math.max(60, K.V - 66), round_ = K.bow > 0 || Home.fine, m = (round_ ? Math.min(.072, Math.min(K.W, h) * .47 / K.BALL) : Math.min(K.W / 3560, h / 3440)) * K.over; return { x: round_ ? ball.x : 0, z: round_ ? ball.z : 30, yaw: round_ ? want.yaw : 2 * Math.PI * Math.round(c.yaw / (2 * Math.PI)), k: 1, q: 0, m, row: K.mid }; }   // always in the middle of the screen, the card floats over it (round 27)
     if (P || M) { const q = P || M; return { x: q.x - 9, z: q.z + 2, m: 1.7, k: K.above ? 1 : .5, row: want.row - (P ? 6 : 8) }; } if (st.spot === 'park') return { row: want.row + 4, x: d.x + 8, z: d.z - 15, m: 1 }; if (SPOTS[st.spot] && K.mode === 'garden' && !K.above) return { row: want.row + 14 }; return null;
   };
@@ -323,6 +332,7 @@ const Quest = (() => {
   const pin_ = k => { const n = PLACES[k].i, q = ATLAS.r[n]; return k === 'garden' ? '' : K.tag(n, {}, Math.max(1, Math.min(2, Math.floor(30 / Math.max(q[2], q[3]))))); };
   let namesFor = '', mapT = 0;
   function names() {
+    if (K.gl.on) return;   // planet.js puts them down itself
     const e = el('names'); if (!X.map || c.m > .3 || K.t - mapT < .5 && !window.Walk?.on) { if (!e.hidden) e.hidden = true; return; } const L = [...Object.entries(PLACES).filter(([k]) => window.Walk?.on ? openAt(k) : seenAt(k)).map(([k, p]) => [k, p.x, p.z]), ['me', ...(window.Walk?.on ? Walk.spot() : [d.x, d.z])]], key = World3.open.join() + !!window.Walk?.on + L.length; if (key !== namesFor) { namesFor = key; e.hidden = true; }
     if (e.hidden) { e.hidden = false; e.innerHTML = L.map(([k]) => k === 'me' ? `<button class="me" data-do="leavemap" aria-label="Back to ${N()}"><img class="sq" src="${Skin.art(TABS.dog[0])}" alt="" style="width:${TABS.dog[1]}px;height:${TABS.dog[2]}px"></button>` : `<button data-do="run:${k}">${k === 'park' && !A().open ? K.tag('m-lock', {}, 1) : pin_(k)}<span>${PLACES[k].n}</span></button>`).join(''); }
     L.forEach(([k, x, z], i) => { const p = K.on(x, z), q = e.children[i], hid = !p || p.far > .975; if (q.dataset.hid !== (hid ? '1' : '')) q.dataset.hid = hid ? '1' : ''; if (p) q.style.transform = `translate(${Math.round(p.x * 3)}px,${Math.round((p.y - K.U) * 3 + (k === 'me' ? window.Walk?.on ? -6 : inPark(d.x, d.z) ? -30 : -14 : 0))}px) translate(-50%,-50%)`; });
@@ -342,7 +352,7 @@ const Quest = (() => {
     if (st.spot === 'park' && (K.stick && !a.met)) st.spot = null;
     if (home() && here_() && !(K.mode === 'follow' && !a.with)) busy = bellaTick(dt) || busy; else if (!a.open) bellaTick(dt); if (a.with && K.out !== went2) { const q = K.out; if (!q) { Object.assign(B, { x: 30, z: 18, at: null, way: null, stay: t + .8 }); if (!a.done.friend && home()) { a.done.friend = 1; save(); K.later(2600, () => { if (!K.out && !st.words) K.say('Bella is at your house!', 2600); }); } } else if (q === 2) { Object.assign(B, { ...World3.near(d.x - 34, d.z + 18), way: null }); } went2 = q; busy = true; } else went2 = K.out;
     if (K.out === 2 && K.mode === 'garden') { arrive(); if (World3.isOpen(2) && !a.open && !st.words && a.done.out && Math.abs(d.x) + Math.abs(d.z) > 500 && t > barkAt) { barkAt = t + (dist(d, B) < 260 ? 3.4 : 6); woof = t + 1; const v = Math.max(0, 1 - dist(d, B) / 900) * .05; if (v > .004 && S.tab === 'dog' && st.step !== 'game') { beep(330, .09, 'sawtooth', v, 210); setTimeout(() => beep(350, .1, 'sawtooth', v, 200), 170); } busy = true; } } else region = K.out ? region : null;
-    if (!el('place').hidden && (t > placeT || S.tab !== 'dog' || st.step === 'game')) el('place').hidden = true;
+    if (!el('place').hidden && (t > placeT || S.tab !== 'dog' && !K.gl.on || st.step === 'game')) el('place').hidden = true;
     if (bits.length) { busy = true; bits = bits.filter(b => { b.life -= dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt; b.vy -= (b.g ?? 330) * dt; return b.life > 0 && b.y > -1; }); }
     if (S.tab === 'things' && S.shelf === 'shop' && !A().done.shop) { A().done.shop = 1; if (menu === 'shoptip') menu = null; save(); }
     if (G?.k === 'shop' && !A().done.told && !K.out && K.mode === 'room' && !menu && !st.words && !st.open && shown() && !K.way) { A().done.told = 1; menu = 'shoptip'; save(); K.draw(); }
@@ -363,5 +373,5 @@ const Quest = (() => {
     if (gift?.ball) { push('t-pink', gift.ball.x, gift.ball.y || 0, gift.ball.z, { id: 46, shade: 4, hot: 1, star: 1, front: 3, grow: 1 }); if (gift.ph === 'sit') push('here', gift.ball.x, 15 + bob, gift.ball.z + 1, { front: 5, id: 46, hot: 1 }); }
     if ((menu === 'bella' || G && ['bella', 'friend'].includes(G.k) && !a.with) && K.out === 2 && a.open && !chase) push('here', B.x, 34 + bob, B.z, { front: 6 });
   };
-  return { pour, bowl, get goal() { return G; }, get B() { return B; }, get P() { return P; }, get chase() { return chase; }, get gift() { return gift; }, giftStart, get menu() { return menu; }, travel, level, openGate, places: PLACES, seen: seenAt, open: openAt, way: WAY, set menu(v_) { menu = v_; }, reset: () => { P = M = menu = after = chase = gift = G = path = region = fresh = null; bits = []; swing = null; shutWas = null; } };
+  return { run, tagOf: k => pin_(k), pour, bowl, get goal() { return G; }, get B() { return B; }, get P() { return P; }, get chase() { return chase; }, get gift() { return gift; }, giftStart, get menu() { return menu; }, travel, level, openGate, places: PLACES, seen: seenAt, open: openAt, way: WAY, set menu(v_) { menu = v_; }, reset: () => { P = M = menu = after = chase = gift = G = path = region = fresh = null; bits = []; swing = null; shutWas = null; } };
 })();

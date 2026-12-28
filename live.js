@@ -3,19 +3,21 @@
 const Live = window.Live = (() => {
   const K = Home.kit, { X, c, d, st } = K, ACT = Home.ACT, N = () => esc(S.name), r = (a, b) => a + Math.random() * (b - a), one = L => L[Math.random() * L.length | 0], dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), to = (a, b) => Math.atan2(b.x - a.x, a.z - b.z), beep = (...q) => MiniGames.api.beep(...q);
   const right = () => [Math.cos(c.yaw), Math.sin(c.yaw)], calm = () => K.calm.matches, here = () => K.out === 2 && K.mode === 'garden' && !X.map && S.tab === 'dog', hearts_ = q => K.bit('heartp', q.x + r(-5, 5), 30, q.z + 3, 12, 1.4);
-  let sw = null, toss = null, act = null, at = 0, last = '', wet = false, fly = null, own = null;   // own: where you are going by yourself, { x, z, h, to }
+  let sw = null, toss = null, act = null, at = 0, last = '', wet = false, fly = null, own = null, watch = false;   // own: where you are going by yourself, { x, z, h, to }
 
   /* ---------- the swing on the old oak ---------- */
-  // the branch is part of the picture of the tree, and a picture always turns to you. So the swing hangs to the right of the trunk (left when the tree is turned round), whichever way you look
-  const ROPE = 54, TOP = 76, OFF = 40, oaks = () => World3.things.filter(q => q.n === 'oak' && !q.gone && World3.isOpen(q.part)), hang = t => { const s = t.flip ? -1 : 1, [a, b] = right(); return { s, x: t.x + a * OFF * s - b * 2.5, z: t.z + b * OFF * s + a * 2.5, a, b }; };
+  // the oak stands there for real, so the swing hangs from its branch and not beside it. ang: which way the branch points. When there is water or a wall under it, the tree is turned until there is room. (Flat pictures, on an old phone: to the right of the trunk as you see it)
+  const room_ = (t, a) => World3.dry(t.x + Math.cos(a) * 70, t.z + Math.sin(a) * 70), ang = t => { const a0 = VOX.turn('oak', t), k = [t.x, t.z, a0, World3.map.v].join(); if (t.swK !== k) { t.swK = k; t.swA = [0, Math.PI, Math.PI / 2, -Math.PI / 2].map(q => a0 + q).find(a => room_(t, a)) ?? a0; } return t.swA; };
+  const ROPE = 54, TOP = 76, OFF = 40, oaks = () => World3.things.filter(q => q.n === 'oak' && !q.gone && World3.isOpen(q.part)), hang = t => { const real = !!VOX.at.oak, s = !real && t.flip ? -1 : 1, [a, b] = real ? [Math.cos(ang(t)), Math.sin(ang(t))] : right(); return { s, x: t.x + a * OFF * s - b * 2.5, z: t.z + b * OFF * s + a * 2.5, a, b, see: Math.cos(c.yaw) * a + Math.sin(c.yaw) * b < 0 ? -1 : 1 }; };
   const canSwing = t => { const p = hang(t), e = { x: p.x + p.a * p.s * 30, z: p.z + p.b * p.s * 30 }; return World3.dry(e.x, e.z) ? e : null; };
   function swing(t, secs = 0) {
-    const e = canSwing(t); if (!e || !K.u || K.asleep()) { if (!secs) K.say('No room to swing here. Turn the view', 2200); return false; } if (!secs) K.knows('swing'); K.stop(); st.spot = null; own = null; sw = { t, a: 0, v: 0, on: 0, you: 0, dog: 0, until: secs, n: 0 }; K.busy = 'swing';
-    const L = World3.route(d, e); K.go_(L, () => { if (sw) { sw.dog = 1; d.p = 'stand'; } }, dist(d, e) > 200 ? 170 : 110); K.busy = 'swing'; K.draw(); return true;
+    const e = canSwing(t); if (!e || !K.u || K.asleep()) { if (!secs) K.say(VOX.at.oak ? 'No room to swing here' : 'No room to swing here. Turn the view', 2200); return false; } if (!secs) K.knows('swing'); K.stop(); st.spot = null; own = null; sw = { t, a: 0, v: 0, on: 0, you: 0, dog: 0, until: secs, n: 0 }; K.busy = 'swing';
+    const L = World3.route(d, e); K.go_(L, () => { if (sw) { sw.dog = 1; d.p = 'stand'; } }, dist(d, e) > 200 ? 170 : 110); K.busy = 'swing'; if (!secs && VOX.at.oak) { const a = ang(t); sw.look = Math.cos(c.yaw - a) < 0 ? a + Math.PI : a; } K.draw(); return true;
   }
   function off() { if (!sw) return; const u = K.u, was = sw; sw = null; if (u) { u.sit = null; u.y = 0; const p = hang(was.t), q = World3.near(p.x - p.b * 14, p.z + p.a * 14); u.x = q.x; u.z = q.z; } d.y = 0; at = K.t + r(4, 7); if (K.busy === 'swing') { K.busy = null; if (!K.stick) { d.p = 'sit'; Object.assign(d, World3.near(d.x, d.z, World3.swim)); } } K.draw(); }
   function swingTick(dt, u) {
-    if (!here() || K.stick || K.busy !== 'swing') { off(); return false; } const p = hang(sw.t), face = c.yaw - p.s * Math.PI / 2;
+    if (!here() || K.stick || K.busy !== 'swing') { off(); return false; } if (sw.look !== undefined) { K.face_(sw.look); if (Math.abs(Math.sin((c.yaw - sw.look) / 2)) < .02 && sw.on) sw.look = undefined; }   // you look at the swing from the side. After that the camera is yours
+    const p = hang(sw.t), face = c.yaw - p.s * p.see * Math.PI / 2;
     if (!sw.you) { if (walk(dt, u, { x: p.x - p.b * 8, z: p.z + p.a * 8 }, 95)) sw.you = 1; u.h = sw.you ? face : u.h; return true; }
     if (!sw.on) { if (!sw.dog) { u.sit = 1; seat(u, p, face); return true; } sw.on = 1; sw.t0 = K.t; sw.v = -.62; push(); }
     // a pendulum. At the top of the way back he gives it a push, so it goes higher and higher, up to a point
@@ -33,7 +35,9 @@ const Live = window.Live = (() => {
   /* ---------- you, on your own feet ---------- */
   function walk(dt, u, p, sp = 80) { const l = dist(u, p); if (l < 3) { u.walk = 0; return true; } let g = p; if (!World3.sight(u, p)) { if (!u.r2 || K.t > u.rt2) { u.r2 = World3.route(u, p, false); u.rt2 = K.t + .6; } while (u.r2.length > 1 && dist(u.r2[0], u) < 5) u.r2.shift(); g = u.r2[0]; if (u.r2.length === 1 && dist(g, u) < 3) { u.walk = 0; return true; } } const gx = g.x - u.x, gz = g.z - u.z, m = Math.hypot(gx, gz) || 1, s = Math.min(m, sp * dt); u.x += gx / m * s; u.z += gz / m * s; u.walk = 1; const a = Math.atan2(gx, -gz) - u.h; u.h += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 9); return false; }
   X.you = (dt, u) => {
-    if (sw) return swingTick(dt, u); u.sit = null; u.y = 0; if (!here() || K.stick) { own = null; return false; }
+    if (sw) return swingTick(dt, u); u.sit = null; u.y = 0; if (!here() || K.stick) { own = null; watch = false; return false; }
+    // round 32: he goes to look at a tree. You stay where you are and watch, unless you would stand in front of him
+    if (window.Acts?.on && Acts.act.a.name.startsWith('near')) watch = true; if (watch) { const [a, b] = right(), x = (u.x - d.x) * a + (u.z - d.z) * b, z = (u.z - d.z) * a - (u.x - d.x) * b; if (Math.hypot(x, z) < 110 && (z < 0 || Math.abs(x) > 24) && (Acts.on || !K.way)) { u.walk = 0; const q = to(u, d) - u.h; u.h += Math.atan2(Math.sin(q), Math.cos(q)) * Math.min(1, dt * 7); return true; } if (!Acts.on) watch = false; }
     if (toss) { u.walk = 0; const q = toss.ph === 'fly' ? toss.b : d, a = to(u, q) - u.h; u.h += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 8); return true; }
     if (own) { if (K.t > own.till || !act) { own = null; return false; } if (walk(dt, u, own, 62) && own.h !== undefined) { const a = own.h - u.h; u.h += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 7); } return true; } return false;
   };
@@ -58,10 +62,10 @@ const Live = window.Live = (() => {
     if (!wet) return false; if (!K.way && !K.stick) d.p = Math.floor(K.t * 3) % 2 ? 'walk1' : 'walk2'; if ((K.way || K.stick) && Math.random() < dt * 5) K.bit('pour-w', d.x - Math.sin(d.h) * 10, 3, d.z + Math.cos(d.h) * 10, r(10, 22), .4); return true;
   }
   // out of the water he shakes himself dry
-  function shake() { if (wet || !here() || K.stick || K.way || K.busy && K.busy !== 'life') return; const mine = K.busy; K.busy = 'pose'; const h = d.h; for (let i = 0; i < 18; i++) K.later(i * 42, () => { if (K.busy !== 'pose') return; d.p = 'stand'; d.h = h + (i & 1 ? .34 : -.34); if (i % 2) K.bit('pour-w', d.x + r(-13, 13), r(12, 24), d.z + 2, r(8, 26), .5); K.dirty(); }); K.later(800, () => { if (K.busy === 'pose') { K.busy = mine || null; d.h = h; } }); }
+  function shake() { if (wet || !here() || K.stick || K.way || K.busy && K.busy !== 'life' || window.Acts?.on) return; window.Acts?.dry(); const mine = K.busy; K.busy = 'pose'; const h = d.h; for (let i = 0; i < 18; i++) K.later(i * 42, () => { if (K.busy !== 'pose') return; d.p = 'stand'; d.h = h + (i & 1 ? .34 : -.34); if (i % 2) K.bit('pour-w', d.x + r(-13, 13), r(12, 24), d.z + 2, r(8, 26), .5); K.dirty(); }); K.later(800, () => { if (K.busy === 'pose') { K.busy = act && mine || null; d.h = h; } }); }
 
   /* ---------- left alone ---------- */
-  const alone = () => here() && !calm() && S.setup && st.step === 'free' && !K.stick && !K.held && !st.spot && !st.open && !st.words && !sw && !toss && !window.Pool?.on && !Walk.on && !Walk.room && !Edit.on && !Quest.P && !Quest.chase && !Quest.menu && !Tour_() && !K.asleep() && $('mini').hidden;
+  const alone = () => here() && !calm() && S.setup && st.step === 'free' && !K.stick && !K.held && !st.spot && !st.open && !st.words && !sw && !toss && !window.Pool?.on && !Walk.on && !Walk.room && !Edit.on && !Quest.P && !Quest.chase && !Quest.menu && !window.Wild?.hush && !Tour_() && !K.asleep() && $('mini').hidden;
   const end = (s = r(4, 8)) => { act = null; own = null; K.gait = null; d.y = 0; if (K.busy === 'life') K.busy = null; at = K.t + s; if (!wet) d.p = 'sit'; }, go = (p, f, sp = 74, swim) => { K.go_(World3.route(d, p, swim), () => { if (act) f(); }, sp); K.busy = 'life'; }, wait = (s, f) => { const me = act; K.later(s * 1000, () => { if (act === me && me && K.busy === 'life' && here()) f(); }); }, pose = (p, h = d.h) => { d.p = p; d.h = h; };
   const about = (m, n = 14, ok = World3.dry) => { for (let i = 0; i < n; i++) { const a = r(0, 6.28), l = r(m * .5, m), p = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l }; if (ok(p.x, p.z) && World3.sight(d, p, ok)) return p; } return null; };
   let seen_ = null; const LIFE = {
@@ -92,7 +96,7 @@ const Live = window.Live = (() => {
   { const was = X.tick; X.tick = dt => { let b = was?.(dt); if (water(dt)) b = true; if (toss) { tossTick(); b = true; } if (sw && !K.u) sw = null; life(); if (sw || act || fly || !calm() && here() && oaks().some(t => Math.hypot(t.x - c.x, t.z - c.z) < 420)) b = true; return b; }; }
   { const was = X.faces; X.faces = F => { was?.(F); ropes(F); }; }
   { const was = X.things; X.things = T => {
-    was?.(T); for (let i = 0; i < T.length; i++) { const q = T[i]; if (q.n === 'oak') T[i] = { ...q, n: 'oak-bare' }; }
+    was?.(T); for (let i = 0; i < T.length; i++) { const q = T[i]; if (q.n === 'oak') T[i] = { ...q, n: 'oak-bare', ...(VOX.at.oak ? { a: ang(q) } : {}) }; }
     if (K.out === 2) for (const q of World3.movers) if (q.n === 'bucket' && !q.gone && Math.hypot(q.x - c.x, q.z - c.z) < 420) S.own.filter(o => o.startsWith('toy-') && !(toss && 't-' + o.slice(4) === toss.n)).slice(0, 5).forEach((o, i) => { const [x, z, y] = [[-5, -3, 12], [5, -4, 12], [6, 3, 10], [-4, 4, 10], [0, 0, 13]][i]; T.push({ n: 't-' + o.slice(4), x: q.x + x, z: q.z + z, y: (K.deep ? y : y + 7) + (q.y || 0), id: q.id, shade: 0, solid: 1, tiny: 1 }); });
     if (wet) { const n = Math.floor(K.t * 2.2) % 2; T.push({ n: n ? 'ripple2' : 'ripple', x: d.x, z: d.z + 1, low: 7, front: 1, shade: 0, solid: 1, star: 1 }); }
     if (toss && toss.ph === 'fly') T.push({ n: toss.n, x: toss.b.x, z: toss.b.z, y: toss.b.y, shade: 4, solid: 1, star: 1 });

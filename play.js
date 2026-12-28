@@ -55,7 +55,7 @@ const Play = window.Play = (() => {
     } },
     'f-desk': { at: q => [[0, q.lb + 14], [-12, q.lb + 14], [12, q.lb + 14]], s: 6.4, f(e, beat) {
       if (e < 3) { d.h = to(p.q); d.p = e > .3 ? 'jump' : 'stand'; d.y = e > .3 ? 5 + (p.n % 4 > 1 ? 1.5 : 0) : 0; if (e > .5 && beat && p.n % 2 === 0) { const o = at(r(-8, 8), 4); beep(r(700, 1100), .025, 'square', .015); if (p.n % 6 === 0) K.bit('spark', o.x, 34, o.z, 12, .6); } }
-      else { d.y = 0; d.h = see(); d.p = 'sit'; K.carry = 't-letter'; once('say', () => { chime(); K.say(`${N()} wrote you a letter: Woof woof!`, 3200); joy(2); }); }
+      else { d.y = 0; d.h = see(); d.p = 'sit'; K.carry = 't-letter'; once('say', () => { chime(); K.say(`${N()} wrote you a letter`, 3200), window.Emo?.say(d, ['letter', 'heart'], { high: 44, stay: 2.6 }); joy(2); }); }
     } },
     'f-sink': { at: q => [[0, q.lb + 11]], s: 7, f(e, beat) {
       const m = at(0, p.q.lb + 7); p.stool = m; if (e < .35) return hop(p.back, m, e / .35, 9, 0, 9); if (e < 6.6) {

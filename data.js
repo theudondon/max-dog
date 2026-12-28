@@ -5,6 +5,8 @@ const APP = { name: 'Pexel', dog: 'Pexel' };
 // every amount of coins in the app (round 24). Every round of a game pays, as often as you like (round 25): play for taking part, beat for a better score than last time or than somebody else, record for the best score of everyone here. A real job pays the most. The medals stand right below, in ACHIEVE; what things cost is in SHELF
 // job: a real job on time. late: done late, or a toilet break that was too short. lesson: once for each lesson. subject: all lessons of a subject done. game: a good round, games: the most in one day
 // goal: the goals in the games, from easy to hard. steps: a set of first steps. challenge: a small one. paws: wiped before the message. dig, guest: found in the garden. present: when all presents are used up
+// for now every game is open, without a lesson, and so is the part of the map it stands in (28 Dec 2026, round 31). To go back: false. Nothing is written into the saved dog
+const GAMES_OPEN = true;
 const COINS = { job: 10, late: 4, lesson: 6, subject: 8, play: 1, beat: 2, record: 3, goal: [1, 2, 3, 5], steps: 3, challenge: 1, paws: 2, dig: 2, guest: 1, present: 10 };
 // a toilet break: this many minutes outside (outside.js)
 const BREAK = 5;
