@@ -239,7 +239,7 @@ const World3 = (() => {
     if (ring && !open.every(Boolean)) { const H = d.length / w; for (let x = 0; x < w; x++) d[x] = d[(H - 1) * w + x] = 11; for (let z = 0; z < H; z++) d[z * w] = d[z * w + w - 1] = 11; } map.v++; seen_ = null;
   }
   // which parts are open now
-  let ring = 0; function show(list, onMap = 0) { const n = Array.from({ length: 8 }, (_, i) => !!list[i]); if (n.join() === open.join() && ring === onMap) return; open = n; ring = onMap; plan = null; if (rooms.length) paintLand(); puff(); }
+  let ring = 0; function show(list, onMap = 0) { const n = Array.from({ length: 8 }, (_, i) => !!list[i]); if (n.join() === open.join() && ring === onMap) return; open = n; ring = onMap; plan = null; puff(); }   // walk.js builds the house right after this, and that paints the land
   const puff = () => { seen_ = null; clouds = cloud.filter(c => !open[c.q] && (c.by === undefined || open[c.by])).map(c => ({ n: c.n, x: c.x, z: c.z, flip: c.flip, shade: 0, mist: c.q, id: 29 })); }
   const inside = (x, z) => { for (const r of rooms) if (x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2) return r.i + 1; return 0; }, indoors = (x, z) => inside(x, z) || gaps.some(g => g.v ? Math.abs(x - g.c) < GAP && z >= g.p && z <= g.q : Math.abs(z - g.c) < GAP && x >= g.p && x <= g.q);
   // things you cannot walk through in the other rooms: x, z, half as wide, half as deep, high, and the pictures of their sides

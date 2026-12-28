@@ -235,9 +235,9 @@ background:radial-gradient(circle at 36% 20%,rgba(255,255,255,.95),rgba(255,255,
 .snap{position:relative;display:flex;align-items:center;gap:9px;min-height:45px;margin-top:6px;font:400 19px/21px var(--f);text-transform:none;color:var(--mut)}.snap .i{width:27px;height:27px}.snap img{width:45px;height:45px;object-fit:cover;clip-path:var(--r1)}.snap input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 /* the keyboard covers the bottom of the phone: while you type, the box stands at the top */
 #bubble.typing{animation:none}#bubble.typing .tip{display:none}
-#names{position:absolute;z-index:4;left:0;top:0}#names>*{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap}#names button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 6px;font:400 9px/12px var(--p);text-transform:uppercase;color:inherit;text-shadow:inherit}#names .me{pointer-events:none;animation:bobme 1s steps(2) infinite}@keyframes bobme{50%{margin-top:-3px}}
+#names{position:absolute;z-index:4;left:0;top:0}#names>*{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap}#names button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 6px;font:400 9px/12px var(--p);text-transform:uppercase;color:inherit;text-shadow:inherit}#names .me{padding:0;min-height:0;animation:bobme 1s steps(2) infinite}@keyframes bobme{50%{margin-top:-3px}}
 .spots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}.spots button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:60px;padding:3px;background:var(--tile);clip-path:var(--r2);color:var(--ink)}.spots img,.spots canvas{flex:none;max-width:27px;max-height:27px;object-fit:contain}.spots b{font-size:14px;line-height:1.1}.spots .chev{position:absolute;right:5px;top:5px}.spots .shut{opacity:.62}
-@media (prefers-reduced-motion:reduce){#place,#names .me{animation:none}}
+@media (prefers-reduced-motion:reduce){#place,#names,#names .me,.nav.low #page{animation:none!important}}
 #aim{position:absolute;z-index:3;top:42%;pointer-events:none}#aim img{display:block}#aim[data-s=l]{left:15px;animation:aiml .8s steps(2) infinite}#aim[data-s=r]{right:15px;animation:aimr .8s steps(2) infinite}#aim[data-s=u]{left:50%;margin-left:-12px;top:27%;animation:aimu .8s steps(2) infinite}#aim[data-s=u] img{transform:rotate(180deg)}@keyframes aimu{50%{transform:translateY(-6px)}}#aim[data-s=l] img{transform:rotate(90deg)}#aim[data-s=r] img{transform:rotate(-90deg)}@keyframes aiml{50%{transform:translateX(-6px)}}@keyframes aimr{50%{transform:translateX(6px)}}@media (prefers-reduced-motion:reduce){#aim{animation:none!important}}
 
 .faces .fc{font:500 15px/20px -apple-system,system-ui,sans-serif!important;text-transform:none!important}.faces .fg{font:400 10px/15px "Press Start 2P",monospace!important;text-transform:uppercase!important}.set .faces+.foot{padding-top:6px}
@@ -329,9 +329,9 @@ html:has(.touring),html:has(.touring) body{background:color-mix(in srgb,var(--bg
 /* round 14: the pop-ups hang under the hearts, so the joysticks and the menu stay where they are */
 @keyframes cardin{from{transform:translateY(-24px);opacity:0}}
 .nav:not(.solid) #page{top:calc(var(--top) + 66px);bottom:auto;height:min(48%,450px);animation-name:cardin}.nav:not(.solid) #pull{order:9;margin-bottom:3px}
-.nav:not(.solid) #page,.first #page{left:12px;right:12px;padding:0 0 6px;clip-path:var(--r2);box-shadow:inset 0 -6px 0 var(--lo)}
+.nav.low main{flex:0 0 auto;overflow:hidden}@media (max-width:385px){.mapt{font-size:11px}}@media (max-width:340px){.mapt{font-size:10px}}.nav:not(.solid) #page,.first #page{left:12px;right:12px;padding:0 0 6px;clip-path:var(--r2);box-shadow:inset 0 -6px 0 var(--lo)}
 .first #page{bottom:max(calc(var(--bot) - 10px),12px);max-height:57%}.first.long #page{max-height:calc(100% - var(--top) - 150px)}
-.nav.low #page{height:min(39%,360px)}.nav:not(.solid) .pad{padding-bottom:33px}.nav:not(.solid) #shutp{right:3px;top:3px}
+.nav.low #page{height:auto;animation:cardin .32s cubic-bezier(.2,.8,.3,1) .28s backwards}.nav.low #page::after{display:none}.nav.low:not(.solid) .pad{padding:15px 15px 6px}.mapt{margin:0 48px 0 0;white-space:nowrap}#names{animation:namesin .3s ease-out}@keyframes namesin{from{opacity:0}}.nav:not(.solid) .pad{padding-bottom:33px}.nav:not(.solid) #shutp{right:3px;top:3px}
 .nav:not(.solid) #page::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:27px;height:27px;pointer-events:none;background:linear-gradient(to top,var(--bg),color-mix(in srgb,var(--bg) 0%,transparent))}
 #buybar{left:9px;right:9px;bottom:30px}.first main{padding-bottom:0}
 dialog{width:calc(min(100vw,430px) - 24px);margin:calc(var(--top) + 66px) auto auto;animation-name:cardin!important;clip-path:var(--r2);max-height:min(calc(100dvh - 180px),720px);padding-bottom:27px;box-shadow:inset 0 -6px 0 var(--lo)}
@@ -460,5 +460,6 @@ background:radial-gradient(circle at 36% 20%,rgba(255,255,255,.95),rgba(255,255,
 /* round 20: two buttons in the bar of the shop: the name stands above them */
 #buybar:has([data-do="tryout"]){display:grid;grid-template-columns:1fr 1fr;gap:9px;padding-left:9px}#buybar:has([data-do="tryout"]) span{grid-column:1/-1;padding:3px 6px 0}#buybar:has([data-do="tryout"]) button{margin:0;width:100%;padding-left:6px;padding-right:6px;text-align:center;justify-content:center}
 #page:has([data-do="tryout"]) .shop_{padding-bottom:129px!important}
-/* round 23: the map is a globe */
+/* round 23: the map is a globe. Round 27: the places in one row you push sideways */
+.spots{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:9px -15px 0;padding:0 15px}.spots::-webkit-scrollbar{display:none}.spots button{flex:none;width:99px}.spots b,.spots button small{white-space:nowrap}
 #names>[data-hid="1"]{visibility:hidden}

@@ -461,7 +461,7 @@ function render() {
   Home.suit(); TABS.dog.splice(1, 2, ...Skin.size('max'));
   $('tabs').innerHTML = L.map(k => { const [i, w, h, t] = TABS[k]; return `<button data-tab="${k}"${cur === k ? ' aria-current="page"' : ''}>${MENU[k] ? menuIcon(k) : ic('cross')}${k === 'dog' ? esc(S.name) : k === 'today' && kidView() ? 'My jobs' : k === 'you' && kidView() ? esc(S.kid.name) : t}<i class="n" hidden></i></button>`; }).join(''); if (S.tab === 'learn' && S.saw?.learn !== todayKey()) { S.saw = { ...S.saw, learn: todayKey() }; save(); }
   on('[data-tab]', b => b.dataset.tab === 'sos' ? emergency() : b.dataset.tab === 'dog' && S.tab === 'dog' && !carer() ? Home.page() : go(b.dataset.tab), $('tabs'));
-  if (shown !== S.tab) { shown = S.tab; page.hidden = true; void page.offsetWidth; } page.hidden = S.tab === 'dog'; $('shelfbar').hidden = S.tab !== 'things'; $('buybar').hidden = true; shape(S.tab === 'dog' ? '' : ['today', 'learn', 'guide', 'you'].includes(S.tab) ? 'big solid nav' : S.tab === 'map' ? 'low nav' : 'nav');
+  if (shown !== S.tab) { shown = S.tab; page.hidden = true; void page.offsetWidth; } page.hidden = S.tab === 'dog' || S.tab === 'map' && !Home.X.card; $('shelfbar').hidden = S.tab !== 'things'; $('buybar').hidden = true; shape(S.tab === 'dog' ? '' : ['today', 'learn', 'guide', 'you'].includes(S.tab) ? 'big solid nav' : S.tab === 'map' ? 'low nav' : 'nav');
   const y = main.scrollTop; (S.tab === 'things' ? things : TABS[S.tab][4])(); main.scrollTop = y; Home.draw(); if (typeof Tour !== 'undefined') Tour.check();
 }
 // the small numbers on the menu: what still waits for you there. Today: jobs whose time has come (in the test only the late ones, nobody reminds a child on time) and photos to look at.
