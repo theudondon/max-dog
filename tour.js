@@ -16,7 +16,7 @@ const Tour = (() => {
       { tab: 'dog', at: ['#joy'], w: 'Walk with me', t: 'Push the stick and I go with you. You can also hold a finger on the picture and slide.' },
       { tab: 'dog', at: ['#eyes'], w: 'The camera', t: 'Push it to look around. Tap it and you look where I look. Outside it follows me by itself.' },
       { tab: 'dog', at: ['dog'], w: 'See more', t: `${fine_ ? 'Scroll' : 'Pinch with two fingers'} to zoom out. Go on until you are all the way out: there is the whole world. That is the map. Spin it with a finger.` },
-      { tab: 'dog', at: ['dog'], w: 'My tricks', t: 'Double tap me and I’ll do a trick. Come back every day for a new one. Hold a finger on me to stroke me. I love that.' },
+      { tab: 'dog', at: ['dog'], w: 'Touch me', t: 'Double tap me to stroke me. I love that. Hold a finger on me and I’ll do a trick, a new one every day. Tap me once to see my page.' },
       { tab: 'dog', at: ['@bowl'], w: 'My bowls', t: 'First you feed me for real. Then you fill my bowl here, and your coins come. The water works the same way.' },
       { tab: 'dog', at: ['@bucket'], w: 'My toys', t: 'Tap the basket and throw me something.' },
       ...(canShop() ? [{ tab: 'dog', at: ['bed'], w: 'Build my house', t: 'Hold a thing until it comes up, then drag it. To change a room, a fence or a path, zoom out and hold it. The shop has a pool, too.' }] : []),

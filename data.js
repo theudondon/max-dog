@@ -2,10 +2,10 @@
 // everything the draft knows about the example dog, the tasks and the lessons
 // the name of the app, and what the example dog is called. Change it here, then run python3 link.py: it puts the name in index.html and app.webmanifest too
 const APP = { name: 'Pexel', dog: 'Pexel' };
-// every amount of coins in the app (round 24). A real job pays the most. The medals stand right below, in ACHIEVE; what things cost is in SHELF
+// every amount of coins in the app (round 24). Every round of a game pays, as often as you like (round 25): play for taking part, beat for a better score than last time or than somebody else, record for the best score of everyone here. A real job pays the most. The medals stand right below, in ACHIEVE; what things cost is in SHELF
 // job: a real job on time. late: done late, or a toilet break that was too short. lesson: once for each lesson. subject: all lessons of a subject done. game: a good round, games: the most in one day
 // goal: the goals in the games, from easy to hard. steps: a set of first steps. challenge: a small one. paws: wiped before the message. dig, guest: found in the garden. present: when all presents are used up
-const COINS = { job: 10, late: 4, lesson: 6, subject: 8, game: 1, games: 3, goal: [1, 2, 3, 5], steps: 3, challenge: 1, paws: 2, dig: 2, guest: 1, present: 10 };
+const COINS = { job: 10, late: 4, lesson: 6, subject: 8, play: 1, beat: 2, record: 3, goal: [1, 2, 3, 5], steps: 3, challenge: 1, paws: 2, dig: 2, guest: 1, present: 10 };
 // a toilet break: this many minutes outside (outside.js)
 const BREAK = 5;
 const KINDS = {

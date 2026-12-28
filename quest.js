@@ -20,14 +20,14 @@ const Quest = (() => {
   const jobFor = k => S.tasks.filter(q => q.kind === k && !q.done && mine(q) && S.t >= q.at - 30).sort((a, b) => a.at - b.at)[0];
   // a tap on a bowl. First the real job, then the one in the game (round 24): an empty bowl asks, and it is only filled when the job is written down
   function bowl(k) {
-    if (K.place !== 'home' || K.out) return; if (K.asleep()) return K.say(`${N()} is asleep`, 1800); const o = owed(k); if (o) return pour(k, o); const q = jobFor(k);
+    if (K.place !== 'home' || K.out) return; const o = owed(k); if (o) return pour(k, o); const q = jobFor(k); if (K.asleep() && !q) return K.say(`${N()} is asleep`, 1800);   // no hearts left: his food and water wake him
     if (q && how(q) !== 'tap') return record(q.id); if (!q && (k === 'food' || A().done.water)) { const nx = S.tasks.some(t => t.kind === 'food' && t.done); return K.say(k === 'water' ? 'The water is still fresh' : nx ? `${N()} has had his food` : `${N()} has had enough food`, 2400); } pour(k, q);
   }
   function pour(k, job_) {
-    if (P || M || !(k in THING) || !home() || K.out || K.mode !== 'room' || K.fly || K.asleep() || document.hidden) return false; if (S.tab !== 'dog') go('dog'); if (sheet.open) sheet.close();
+    if (P || M || !(k in THING) || !home() || K.out || K.mode !== 'room' || K.fly || K.asleep() && !job_ || document.hidden) return false; if (S.tab !== 'dog') go('dog'); if (sheet.open) sheet.close();
     K.stop(); Object.assign(st, { open: false, step: 'pour', words: null, sel: null }); menu = null; const was = level(k), [x, z] = K.put_(THING[k]), q = K.side_(THING[k]);
     P = { k, job: job_, x, z, q, a: 0, on: false, ph: !job_?.done ? 'ask' : k === 'water' ? 'old' : 'bag', t: 0, was, show: was, up: 0 };
-    K.go_([q], () => { K.busy = 'pour'; Object.assign(d, { p: k === 'food' ? 'thirsty' : 'sit', h: q.h }); }, K.calm.matches ? 1e4 : 118); K.busy = 'pour'; K.draw(); return true;
+    noteTick(); K.go_([q], () => { K.busy = 'pour'; Object.assign(d, { p: k === 'food' ? 'thirsty' : 'sit', h: q.h }); }, K.calm.matches ? 1e4 : 118); K.busy = 'pour'; K.draw(); return true;
   }
   const hold = on => { if (!P || P.ph !== 'pour' || P.on === on) return; P.on = on; if (!on) check(); else P.said = null; };
   function check() {
@@ -268,7 +268,6 @@ const Quest = (() => {
   /* ---------- the bubble ---------- */
   X.talk = moving => {
     { const w = window.Walk?.talk(); if (w) return w; } if (P) return pourTalk(); if (M) return { w: M.end ? M.k === 'food' ? 'Burp!' : 'Brrr!' : M.k === 'food' ? 'Yum!' : 'Slurp!' }; if (chase) return st.words && !moving ? undefined : null; if (st.words || moving || !home()) return undefined;
-    if (menu === 'tricks') return trickTalk();
     // once, after the first game: there is a shop, and he uses what you buy
     if (menu === 'shoptip') return { w: `${N()} likes new things`, small: 'A TV, a tea table, a hot tub: he uses them by himself. Tap the toy basket and then More, or tap your coins.', toys: ['i-tv', 'i-kettle', 'i-tub'].filter(q => ATLAS.r[q]).map(q => `<span class="spot pic_">${tag_(q)}</span>`).join(''), L: [['See the shop', 'shop', 1]], x: 'shutmenu' };
     if (K.out === 2) {
@@ -335,13 +334,6 @@ const Quest = (() => {
 
   /* ---------- every moment ---------- */
   X.fling = fling; X.meal = (kind, q) => meal(kind === 'bowl' ? 'food' : kind, q);
-  // a tap on Max: what he can do, and what comes next
-  X.pet = () => { if (carer() || !home() || P || M || chase || K.mode === 'follow') return false; if (menu === 'tricks') { menu = null; Home.things('max'); return true; } menu = 'tricks'; st.open = false; st.words = null; K.draw(); return true; };
-  function trickTalk() {
-    const L = known().filter(k => !K.out || !['crawl', 'slippers'].includes(k)), page = [`About ${N()}`, 'max'], fun = window.Fun && !K.out && !Fun.on && !K.asleep() ? [['Invite his friends', 'party']] : [];
-    return { w: `What can ${N()} do?`, small: known().length < ALLTRICKS.length ? 'Come back tomorrow for a new trick' : '', toys: L.map(k => `<button class="spot trk" data-do="do:${k}"><span><img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt=""></span>${TRICKS[k][1]}</button>`).join(''), L: [...fun, page] };
-  }
-  ACT.do = k => { menu = null; ACT.trick(k); };
   X.fill = () => ({ bowl: level('food'), water: level('water') }); X.up = k => P && THING[P.k] === k ? P.up : 0; X.gate = () => A().open ? swing ?? 1 : 0;
   let shutWas = null;
   X.tick = dt => {

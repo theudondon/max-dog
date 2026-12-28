@@ -83,7 +83,7 @@ function trk() {
   return S.trk = { L: ALLTRICKS.filter(k => TEACHES.indexOf(k) in M || old.includes(k) || S.moves?.includes(k)), d: '' };
 }
 const canDo = k => trk().L.includes(k), known = () => ALLTRICKS.filter(canDo), nextLesson = () => { const M = marks(), i = LESSONS.findIndex((_, i) => !(i in M)); return kidView() && !S.kid.rules.play ? -1 : i; };
-const tricks = () => { const L = known(), n = ALLTRICKS.length - L.length; return `<h3 class="sh">Tricks</h3><div class="tricks">${L.map(k => `<button class="two" data-do="trick:${k}">${TRICKS[k][0]}</button>`).join('')}<p class="mut">${n ? 'Come back tomorrow for a new one.' : 'He knows them all. Double tap him and he does two in a row.'}</p></div>`; };
+const tricks = () => { const L = known(), n = ALLTRICKS.length - L.length; return `<h3 class="sh">Tricks</h3><div class="toys">${L.map(k => `<button class="spot trk" data-do="trick:${k}"><span><img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt=""></span>${TRICKS[k][1]}</button>`).join('')}</div><p class="mut" style="margin-top:9px">${n ? 'Come back tomorrow for a new one.' : 'He knows them all. Hold a finger on him and he does two in a row.'}</p>${window.Fun && !Fun.on && !Home.kit.asleep() ? '<button class="two" data-do="party" style="margin-top:12px">Invite his friends</button>' : ''}`; };
 const teachHim = k => { const T = trk(); if (!T.L.includes(k)) T.L = [...T.L, k]; };
 // looked at when the app opens, when it comes back to the front, and when a day ends
 function newTrick() {
@@ -92,7 +92,7 @@ function newTrick() {
 // said when you are with him and nothing else is on the screen (steps.js asks)
 function tellTrick() {
   const T = trk(); if (!T.new && !T.all || T.said === T.d || test() && parent()) return false; T.said = T.d; T.all = 0; save(); const k = T.new;
-  note('star', k ? `New trick: ${TRICKS[k][0].toLowerCase()}` : 'He knows every trick', k === 'free' ? 'Outside, tap him once and choose No lead.' : k ? 'Double tap him to see it.' : 'Double tap him and he does two in a row.', () => { go('dog'); if (k && k !== 'free') Home.ACT.trick(k); }, null, k ? { img: `<img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt="" style="height:48px">` } : null); return true;
+  note('star', k ? `New trick: ${TRICKS[k][0].toLowerCase()}` : 'He knows every trick', k === 'free' ? 'Outside, tap him once and choose No lead.' : k ? 'Hold a finger on him to see it.' : 'Hold a finger on him and he does two in a row.', () => { go('dog'); if (k && k !== 'free') Home.ACT.trick(k); }, null, k ? { img: `<img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt="" style="height:48px">` } : null); return true;
 }
 document.addEventListener('visibilitychange', () => document.hidden || newTrick()); addEventListener('focus', () => newTrick()); setInterval(() => document.hidden || newTrick(), 60000); setTimeout(newTrick, 0);
 Object.assign(Home.ACT, { showtrick: k => { busy = false; go('dog'); setTimeout(() => Home.ACT.trick(k), 420); }, trickday: () => { trk().d = trk().said = ''; newTrick(); save(); go('dog'); }, prizes: () => { if (sheet.open) sheet.close(); Home.things('prizes'); } });
