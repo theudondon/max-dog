@@ -135,7 +135,7 @@ const Season = window.Season = (() => {
   }
   // outside, under the edge of the roof of your own house, and something on the front door
   function eave(F, x1, z1, x2, z2, o) { const k = deco(); if (k) F.push(World3.side('gl-' + k, x1, z1, x2, z2, 16, { ...o, y: 77, rep: 1, thing: 1, bias: -.5 })); }
-  function door(F, x, z, ux, uz, o) { const k = deco(); if (!k) return; const n = DAYS[k].door, [, , w, h] = DECOPICS[n], m = (31 - w) / 2, L = 31; for (const e of [-.5, .5]) { const X = -uz / L * e, Z = ux / L * e; F.push({ ...o, n, o: [x + ux * m / L + X, 36, z + uz * m / L + Z], u: [ux * w / L, 0, uz * w / L], v: [0, h, 0], two: 1, thing: 1, bias: -.3 }); } }
+  function door(F, x, z, ux, uz, o) { const k = deco(); if (!k) return; const n = DAYS[k].door, [, , w, h] = DECOPICS[n], m = (31 - w) / 2, L = 31; for (const e of [-3.5, .5]) { const X = -uz / L * e, Z = ux / L * e; F.push({ ...o, n, o: [x + ux * m / L + X, 36, z + uz * m / L + Z], u: [ux * w / L, 0, uz * w / L], v: [0, h, 0], two: 1, thing: 1, bias: -.3 }); } }
 
   /* ---------- snow and leaves in the air, and his paws in the snow ---------- */
   const N_ = 260, paws = []; let lastP = null; const md = (a, n) => ((a % n) + n) % n;

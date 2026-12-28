@@ -181,6 +181,8 @@ const Make = (() => {
     // the outside of the house in any colour of wall paint: the boards become paint (slot 1), the frames and the stone stay
     const sidingOf = n => { const q = read(n), S_ = { 'e8dcb9': 2, 'eae0c0': 3 }; return pic(q.w, q.h, (x, y) => { const c = q.d[y * q.w + x]; if (!c) return null; const [r, g, b] = c, l = r * .3 + g * .59 + b * .11, tan = r - b > 26 && r >= g && g > b && r < 246; if (!tan) return c; if (n === 'h-home') { if (x >= 43 && x <= 83 && y >= 16 || x >= 83 && x <= 157 && y >= 5 && y <= 77) return c; } return slot(1, l < 172 ? 5 : l < 196 ? 0 : l < 210 ? 1 : l < 226 ? 3 : 4); }); };
     L.push(['s-paint', sidingOf('s-cream')], ['h-paint', sidingOf('h-home')]);
+    // the edge of the front door: it is a real board now (round 26), in the red of its own rim
+    { const q = read('leaf'), c = q.d[(q.h >> 1) * q.w + 1]; L.push(['leaf-e', pic(8, 8, () => c)]); }
     // roofs: the red one again in other colours
     { const q = read('r-red'), lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11, V = [...new Set(q.d.filter(Boolean).map(lum))], a = Math.min(...V), z = Math.max(...V); for (const [n, R_] of [['r-grey', ['#3d444d', '#515a64', '#68727c', '#7f8a93']], ['r-plum', ['#43304f', '#5c4369', '#775985', '#92739f']], ['r-gold', ['#8a6126', '#b1832f', '#d1a344', '#e6c068']], ['r-pink', ['#96545f', '#b56d77', '#d18a91', '#e5a9ac']]]) { const c = R_.map(C); L.push([n, pic(q.w, q.h, (x, y) => { const v = q.d[y * q.w + x]; return v && c[Math.min(3, Math.floor((lum(v) - a) / (z - a + .01) * 4))]; })]); } }
     // the fence from above: a rail with a post on every point of the grid, so a piece that runs away from you is never a hair line

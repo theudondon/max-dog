@@ -1,11 +1,11 @@
-// What to do and where to go: the bowls you really fill, one goal at a time with a scent trail, the dog park with Bella, and the map.
+// What to do and where to go: the bowls you really fill, one goal at a time with an arrow at the edge of the screen, the dog park with Bella, and the map.
 // home.js calls the functions hung in Home.X (X.tick, X.talk, X.things ...). Home.kit is what this file may use of home.js.
 // Saved: S.adv = { done: {water, out, poo ...}, seen: {places}, parks: [{name, fence, lead, hours, where, img}], met, open, no, with, form }
 const Quest = (() => {
   const K = Home.kit, { X, d, c, st, el, put } = K, ACT = Home.ACT, N = () => esc(S.name), r = (a, b) => a + Math.random() * (b - a), one = L => L[Math.random() * L.length | 0];
   const A = () => S.adv ||= { done: {}, seen: {}, parks: [], met: 1, open: 1, no: 0, with: 0, form: null }, beep = (...q) => MiniGames.api.beep(...q), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const home = () => S.setup && K.place === 'home' && !el('app').classList.contains('first') && !(S.away && parent());
-  let P = null, M = null, menu = null, after = null, chase = null, G = null, gAt = 0, path = null, pathAt = 0, left = 1e9, good = 0, swing = null, region = null, placeT = 0, barkAt = 3, woof = 0, no_ = false, bits = [], went = null, fresh = null;
+  let P = null, M = null, menu = null, after = null, chase = null, G = null, gAt = 0, path = null, pathAt = 0, left = 1e9, swing = null, region = null, placeT = 0, barkAt = 3, woof = 0, no_ = false, bits = [], went = null, fresh = null;
 
   /* ---------- little flying drops ---------- */
   const fling = (n, x, y, z, k, sp = 40) => { for (let i = 0; i < k; i++) { const a = r(0, 6.28); bits.push({ n, x, y, z, vx: Math.cos(a) * r(sp * .3, sp), vz: Math.sin(a) * r(sp * .2, sp * .6), vy: r(50, 105), life: r(.35, .7) }); } };
@@ -41,18 +41,18 @@ const Quest = (() => {
     if (first) K.later(K.calm.matches ? 900 : 8200, wantsOut);
   }
   // he eats or drinks, without a job being ticked
-  function serve(k) { K.stop(); const q = K.side_(THING[k]); if (K.calm.matches) return K.say(`${N()} had a good drink`); K.busy = 'walk'; K.go_([q], () => { Object.assign(d, { p: 'eat', h: q.h }); K.later(meal(k, q), () => { K.stop(); K.go_([{ x: K.HM[0], z: K.HM[1] }], () => { K.stop(); K.rest(); }, 90); K.busy = 'wait'; K.say(`${N()} had a good drink`, 2400); }); K.busy = 'eat'; }, 110); K.busy = 'walk'; }
+  function serve(k) { K.stop(); const q = K.side_(THING[k]); if (K.calm.matches) return K.say(`${N()} had a good drink`); K.busy = 'walk'; K.go_([q], () => { Object.assign(d, { p: 'eat', h: q.h }); const h_ = K.hand; K.later(meal(k, q), () => { if (h_ !== K.hand) return; K.stop(); K.go_([{ x: K.HM[0], z: K.HM[1] }], () => { K.stop(); K.rest(); }, 90); K.busy = 'wait'; K.say(`${N()} had a good drink`, 2400); }); K.busy = 'eat'; }, 110); K.busy = 'walk'; }
   // the meal itself: 3.4 seconds. The food goes down, the water moves, he shakes the drops off
   function meal(k, q) { const [x, z] = K.put_(THING[k]); M = { k, x, z, q, dip: K.dip_(THING[k], q), t: 0, show: 4, sip: 0 }; st.words = null; K.draw(); return 3500; }
   function mealTick(dt) {
-    M.t += dt; const k = M.k, t = M.t; if (S.tab !== 'dog' || K.out) { M = null; return; }
+    M.t += dt; const k = M.k, t = M.t; if (S.tab !== 'dog' || K.out || K.stick) { M = null; return; }
     { const g = t < 2.35 ? M.dip : M.q, f = Math.min(1, dt * 11); d.x += (g.x - d.x) * f; d.z += (g.z - d.z) * f; if (t < 2.35) d.h = g.h; }
     if (t < 2.35) { d.p = 'eat'; M.show = k === 'food' ? Math.max(1, 4 - Math.floor(t / .6)) : 4 + Math.floor(t * 5) % 3; if (t > M.sip) { M.sip = t + (k === 'food' ? .3 : .24); beep(k === 'food' ? r(150, 210) : r(300, 380), .05, k === 'food' ? 'square' : 'sine', .04, k === 'food' ? 90 : 620); fling(k === 'food' ? 'pour-f' : 'pour-w', M.x, 6, M.z, 2, 26); } }
     else { M.show = k === 'food' ? t < 2.9 ? 1 : 1 : 4; d.p = 'stand'; if (k === 'water') { d.h = M.q.h + Math.sin(t * 34) * .5; if (Math.random() < .5) fling('pour-w', d.x + Math.sin(M.q.h) * 9, 18, d.z, 1, 60); } if (!M.end) { M.end = 1; if (k === 'food') { d.p = 'thirsty'; beep(130, .3, 'sawtooth', .05, 70); } K.draw(); } else if (k === 'food') d.p = 'thirsty'; }
     if (t > 3.4) { d.h = M.q.h; M = null; K.draw(); }
   }
   function pourTick(dt) {
-    if (S.tab !== 'dog' || K.out || st.step !== 'pour') { P = null; if (st.step === 'pour') st.step = 'free'; K.stop(); if (!K.out) K.rest(); return; }
+    if (S.tab !== 'dog' || K.out || st.step !== 'pour') { P = null; if (st.step === 'pour') st.step = 'free'; if (!K.stick) { K.stop(); if (!K.out) K.rest(); } return; }
     P.t += dt; const t = P.t, tip = K.calm.matches ? 0 : 1; P.up += ((P.ph === 'old' && t < .95 ? 11 : 0) - P.up) * Math.min(1, dt * 12);
     if (P.ph === 'old') { const s = Math.max(0, Math.min(P.was, Math.ceil(P.was * (1 - (t - .35) / .5)))); if (t > .35 && s < P.show) { fling('pour-w', P.x - 6, P.up + 5, P.z + 3, 5, 54); beep(420, .08, 'sine', .05, 200); } P.show = s; if (t > (P.was && tip ? 1.25 : .25)) next('pour'); }
     else if (P.ph === 'bag') { if (t > .75 * tip) next('pour'); }
@@ -138,20 +138,11 @@ const Quest = (() => {
   }
   function hello() { d.h = Math.atan2(B.x - d.x, d.z - B.z); d.p = 'sit'; if (dist(d, B) < 90) { B.way = null; B.stay = K.t + 3; menu = 'bella'; } K.draw(); }
 
-  /* ---------- the trail (round 23: little yellow arrows; it was paw prints) on the ground from Max to the goal ---------- */
-  function trail(dt) {
-    if (!G || G.room || !K.out || K.mode !== 'garden' || !shown() || chase || K.way || st.spot || menu) { path = null; good = 0; return; } const far = dist(d, G); if (far < 46) { path = null; return; }
-    if (!path || path.k !== G.k || K.t > pathAt && Math.hypot(d.x - path.x, d.z - path.z) > 8) { pathAt = K.t + .35; const L = World3.route(d, G); let l = 0, q = d; for (const p of L) { l += dist(p, q); q = p; } const same = path && path.k === G.k; good = same && l < path.l - 3 ? Math.min(3, good + .5) : same && l > path.l + 4 ? 0 : good; path = { k: G.k, L, l, x: d.x, z: d.z }; }
-    if (!K.stick) good = Math.max(0, good - dt * 1.4);
+  /* ---------- the way from him to the goal, round fences and houses (round 26: no trail on the ground any more, only the one arrow at the edge of the screen: aim) ---------- */
+  function trail() {
+    if (!G || G.room || !Number.isFinite(G.x) || !K.out || K.mode !== 'garden' || !shown() || chase || K.way || st.spot || menu || dist(d, G) < 46) { path = null; return; }
+    if (!path || path.k !== G.k || K.t > pathAt && Math.hypot(d.x - path.x, d.z - path.z) > 8) { pathAt = K.t + .35; path = { k: G.k, L: World3.route(d, G), x: d.x, z: d.z }; }
   }
-  // the arrows stand a little above the grass and look at you, each one points where the way goes from there. They hop one after the other towards the goal
-  { const was = X.faces; X.faces = F => {
-    was?.(F); if (!path || X.map || K.out !== 2 || S.tab !== 'dog' || K.mode !== 'garden') return; const big = Math.max(1, Math.min(4, .8 / c.m)), n = good > 2 ? 3 : 7, gap = 26 * big, w = 4.2 * big, l = 4.9 * big, cs = Math.cos(c.yaw), sn = Math.sin(c.yaw); let q = { x: d.x, z: d.z }, need = 32, i = 0;
-    for (const p of path.L) { const m = dist(p, q), sx = (p.x - q.x) / (m || 1), sz = (p.z - q.z) / (m || 1), a = sx * cs + sz * sn, b = (sx * sn - sz * cs) * .8, e = Math.hypot(a, b) || 1, dx = a / e, dy = b / e; while (need <= m && i < n) {
-      const f = K.calm.matches || S.calm ? 0 : Math.max(0, Math.sin(K.t * 5.2 - i * .85)), h = 3 * f * big, x = q.x + sx * need + dx * h * cs, z = q.z + sz * need + dx * h * sn, y = 8 * big + Math.max(0, dy) * h + f * 1.5, ox = dx * l + dy * w, oy = dy * l - dx * w;
-      F.push({ n: 'here', o: [x + ox * cs, y + oy, z + ox * sn], u: [-dy * 2 * w * cs, dx * 2 * w, -dy * 2 * w * sn], v: [-dx * 2 * l * cs, -dy * 2 * l, -dx * 2 * l * sn], peek: 0, thing: 1, two: 1, bias: -.9 }); need += gap; i++;
-    } need -= m; q = p; if (i >= n) return; }
-  }; }
 
   /* ---------- the dog park. The gate opens when you add a real one ---------- */
   const Q = { name: ['What is the park called?', 'A real one near you'], fence: ['Is there a fence round it?'], lead: ['Can dogs run free there?'], hours: ['When is it open?'], where: ['Where is it?', 'An address or a link. It stays on this phone'] }, ORDER = Object.keys(Q);
@@ -244,11 +235,14 @@ const Quest = (() => {
   function giftEnd() { const g = gift; gift = null; B.stay = K.t + 2; B.p = 'sit'; if (g.first) K.later(700, () => { if (K.out === 2 && dist(B, d) < 160 && !K.stick && !gift) { menu = 'bella'; K.draw(); } }); return true; }
   const to_ = (a, q) => Math.atan2(q.x - a.x, a.z - q.z);
 
-  // when the goal is not on the screen, an arrow at the left or right edge says which way to turn
+  // the one yellow arrow at the edge of the screen. left, right: turn that way. top: straight on, the goal is still too far to see. Gone when you see it
   function aim() {
-    const e = el('aim'), q = K.bow > .3 ? null : chase ? B : G && !G.room && goal_() && !K.way && !menu && !st.spot ? G : null; let side = '';
-    if (q && K.out === 2 && K.mode === 'garden' && dist(d, q) > 50) { const a = Math.atan2(q.x - c.x, c.z - q.z) - c.yaw, w = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(w) > .42) side = w > 0 ? 'r' : 'l'; }
-    if (e.dataset.s !== side) { e.dataset.s = side; e.hidden = !side; if (side && !e.firstChild) e.innerHTML = K.tag('here', {}, 3); }
+    const e = el('aim'), q = K.bow > .3 ? null : chase ? B : G && !G.room && goal_() && !K.way && !menu && !st.spot ? G : null, was = e.dataset.s; let side = '';
+    if (q && K.out === 2 && K.mode === 'garden' && !X.map && dist(d, q) > 50) {
+      const n = !chase && path?.L.find(p => dist(d, p) > 13) || q, p = K.E.at(q.x, q.z, c), seen = p && p.x > 0 && p.x < K.E.W && p.y > 0 && p.y < K.E.H * .88 && dist(d, q) < 600;
+      if (!seen) { const a = Math.atan2(n.x - d.x, d.z - n.z) - c.yaw, w = Math.atan2(Math.sin(a), Math.cos(a)); side = Math.abs(w) < (was === 'u' ? .55 : .42) ? 'u' : w > 0 ? 'r' : 'l'; }
+    }
+    if (was !== side) { e.dataset.s = side; e.hidden = !side; if (side && !e.firstChild) e.innerHTML = K.tag('here', {}, 3); }
   }
 
   /* ---------- something is buried ---------- */
@@ -350,7 +344,7 @@ const Quest = (() => {
     if (bits.length) { busy = true; bits = bits.filter(b => { b.life -= dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt; b.vy -= (b.g ?? 330) * dt; return b.life > 0 && b.y > -1; }); }
     if (S.tab === 'things' && S.shelf === 'shop' && !A().done.shop) { A().done.shop = 1; if (menu === 'shoptip') menu = null; save(); }
     if (G?.k === 'shop' && !A().done.told && !K.out && K.mode === 'room' && !menu && !st.words && !st.open && shown() && !K.way) { A().done.told = 1; menu = 'shoptip'; save(); K.draw(); }
-    window.Steps?.look(t); if (t > gAt || !G) { gAt = t + .3; const g = goal(), key = q => q && q.k + q.w; if (key(g) !== key(G) || el('bubble').hidden && !!X.goal() !== !el('hint').hidden && !K.hint) { G = g; K.draw(); } else G = g; } trail(dt); aim(); return busy;
+    window.Steps?.look(t); if (t > gAt || !G) { gAt = t + .3; const g = goal(), key = q => q && q.k + q.w; if (key(g) !== key(G) || el('bubble').hidden && !!X.goal() !== !el('hint').hidden && !K.hint) { G = g; K.draw(); } else G = g; } trail(); aim(); return busy;
   };
   let went2 = 0;
   X.things = T => {
