@@ -99,7 +99,7 @@ const Tour = (() => {
     else {   // a small phone: the card goes to the very bottom, over the menu, and the light stops where the card begins
       const low = app.getBoundingClientRect().bottom - o.top - 15 - h, all = low >= m.b + 18; y = all ? m.b + 24 : low; if (!all && low - 24 - m.y >= 54) m.b = Math.round((low - 24) / 3) * 3; else if (!all) y = Math.max(top, m.y - h - 30); if (y + h > low + h) y = low;
     }
-    if (m) { tip.classList.add(y > m.y ? 'up' : 'dn'); tip.style.left = Math.max(15, Math.min(c.offsetWidth - 42, (m.x + m.r) / 2 - 12 - 13)) + 'px'; } const floor = app.getBoundingClientRect().bottom - o.top - 12 - h, roof = Math.max(6, app.getBoundingClientRect().top - o.top + 6); if (!(y <= floor)) y = floor; if (y < roof) y = roof; if (m && (m.b < roof || m.y > floor + h)) tip.className = 'tip'; c.style.top = Math.round(y) + 'px';
+    if (m) { tip.classList.add(y > m.y ? 'up' : 'dn'); tip.style.left = Math.max(15, Math.min(c.offsetWidth - 42, (m.x + m.r) / 2 - c.offsetLeft - 13)) + 'px'; } const floor = app.getBoundingClientRect().bottom - o.top - 12 - h, roof = Math.max(6, app.getBoundingClientRect().top - o.top + 6); if (!(y <= floor)) y = floor; if (y < roof) y = roof; if (m && (m.b < roof || m.y > floor + h)) tip.className = 'tip'; c.style.top = Math.round(y) + 'px';
   }
   const lights = s => { const H = (s.at || []).map(hole).filter(Boolean); return s.one ? H.slice(0, 1) : H; };
   // a thing further down on a page comes up first, so there is room for the card

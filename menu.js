@@ -115,3 +115,20 @@ const Menu = window.Menu = (() => {
     top: () => app.clientHeight - (at === 'gone' || at === 'off' ? 12 : bar.offsetHeight || 84),
   };
 })();
+
+// A laptop (note, 30 Dec 2026, edits/wide.py): pinch on the trackpad and you zoom, wherever the pointer is; turn two fingers (Safari) and the view turns. With a page open, a click on the world beside it brings you back to him
+(() => {
+  const app = document.getElementById('app'), id = q => document.getElementById(q); let g = null, touch = 0, rest = 0, last = 0;
+  const seen = q => { const e = id(q); return e && !e.hidden; }, playing = () => ['dog', 'map'].includes(S.tab) && app.dataset.menu !== 'full' && S.setup && !app.classList.contains('fulled') && !seen('mini') && !document.querySelector('dialog[open]') && !window.Tour?.on, free = () => playing() && !window.Sub?.on && !window.Dip?.on;
+  const send = (dx, dy) => { const on = Home.kit.gl.on; (on && id('planet') || id('room')).dispatchEvent(new WheelEvent('wheel', { deltaX: dx, deltaY: dy, ctrlKey: true, bubbles: false, cancelable: true })); };
+  // k: how much bigger, like the distance between two fingers on the glass. Each world counts in its own way
+  // At the normal size he snaps to 1 when you are close to it (home.js), so there the small steps of a slow pinch are saved up until they count
+  const zoom = k => { const now = performance.now(); if (now - last > 400) rest = 0; last = now; const n = Math.max(-.5, Math.min(.5, Math.log(k) + rest)); rest = 0; if (!Home.kit.gl.on && Home.kit.zoom === 1 && Math.abs(n) < .045) { rest = n; return; } if (n) send(0, -n * (Home.kit.gl.on ? 43 : 111)); };
+  const turn = a => { if (!a) return; if (Home.kit.gl.on) { const s = window.Planet?.G?.st; if (s?.T && !s.fly) { s.T.applyAxisAngle(s.F, a).normalize(); s.keepUp = false; } } else send(-a / .006, 0); };
+  addEventListener('wheel', e => { if (!e.ctrlKey || !e.isTrusted) return; const pages = app.dataset.menu === 'full' || app.classList.contains('fulled') || !S.setup; if (pages) return; e.preventDefault(); e.stopPropagation(); if (free()) zoom(Math.exp(-e.deltaY / 100)); }, { capture: true, passive: false });
+  for (const k of ['touchstart', 'touchend', 'touchcancel']) addEventListener(k, e => { touch = e.touches.length; }, { capture: true, passive: true });
+  addEventListener('gesturestart', e => { g = touch ? null : [e.scale || 1, e.rotation || 0]; }, true);
+  addEventListener('gesturechange', e => { if (!g || touch || !free()) return; zoom(e.scale / g[0]); const a = e.rotation - g[1]; if (Math.abs(a) > .4) { turn(a * Math.PI / 180); g[1] = e.rotation; } g[0] = e.scale; }, true);
+  addEventListener('gestureend', () => { g = null; }, true);
+  const st = id('stage'); for (const k of ['pointerdown', 'pointermove', 'pointerup', 'click', 'wheel']) st.addEventListener(k, e => { if (app.dataset.menu !== 'full') return; e.stopPropagation(); if (k === 'wheel') e.preventDefault(); if (k === 'click' && !busy && !window.Tour?.on && !app.classList.contains('fulled')) go('dog'); }, { capture: true, passive: false });
+})();

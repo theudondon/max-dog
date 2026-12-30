@@ -285,7 +285,7 @@ const Home = (() => {
     }
     const n = Math.floor(t * 2); if (n !== beat) { beat = n; busy = true; }
     if (!calm.matches && !S.calm) { blow += dt; if (skyOn() && blow - blown > (fine ? .07 : .3)) { blown = blow; busy = true; } }   // the clouds drift
-    if (busy) { dirty = true; const sp_ = X.speaker?.() || d, p = E && E.at(sp_.x, sp_.z, c), q = Math.max(36, Math.min(box.w - 66, Math.round(p ? p.x : W / 2) * 3 - 12)); if (Math.abs(q - tail) > 5) { tail = q; el('bubble').style.setProperty('--tail', tail + 'px'); } }
+    if (busy) { dirty = true; const sp_ = X.speaker?.() || d, p = E && E.at(sp_.x, sp_.z, c), ml = Math.max(12, (box.w - (box.w > 480 ? 406 : 536)) / 2), q = Math.round(Math.max(36, Math.min(box.w - 2 * ml - 42, Math.round(p ? p.x : W / 2) * 3 - ml))); if (Math.abs(q - tail) > 5) { tail = q; el('bubble').style.setProperty('--tail', tail + 'px'); } }
   }
   const above_ = () => c.k > .8;
   // the clouds: they turn with you, stand almost still when the picture tips up or down, slide a little when you walk, and drift by themselves, the near ones fastest. [near, far, high, their own horizon]

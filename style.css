@@ -483,3 +483,12 @@ dialog{width:calc(min(100vw,430px) - 24px);margin:calc(var(--top) + 66px) auto a
 .spots.all .shut{opacity:1}.spots.all .shut b,.spots.all .shut .gp>:not(.lk){opacity:.35}.spots.all .lk{position:absolute;inset:0;display:grid;place-items:center}.spots.all .lk>*{max-width:none;max-height:none}
 @media (max-height:620px){.spots.all button{height:66px;padding-top:3px;gap:0}}
 @media (min-width:700px){.spots.all{grid-template-columns:repeat(7,minmax(0,1fr))}}
+/* wide.py, 30 Dec: a tablet or a laptop. The world fills the screen. The menu, its pages, messages and cards keep the size they have on a phone (430), in the middle */
+@media (min-width:481px){
+#app{left:0;top:0;width:100%;height:100vh;height:100dvh;transform:none}
+#app #mclip,#app #mlow{left:calc(50% - 215px);right:auto;width:430px}
+#msgs,#note,.nav:not(.solid) #page,.first #page,#etray,#tour .tc,#race .r-card,#g-start,#g-end{max-width:406px;margin-left:auto;margin-right:auto}
+#full#full>*{max-width:430px}#app:has(#menu:not([hidden])) #full{left:calc(50% - 215px);right:auto;width:430px}
+.spots.all.all{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:640px) and (max-height:480px){.nav:not(.solid) #page{max-width:860px}.spots.all.all{grid-template-columns:repeat(7,minmax(0,1fr))}}
