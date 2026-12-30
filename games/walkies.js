@@ -3,7 +3,7 @@
 // Started from brand/games/walkies.js, written by hand since 27 Dec (round 7): patch.py leaves it alone. Round 7 also made it easier: slower, more room, softer bumps
 G.add({
   id: 'walkies-2', name: 'Squirrel', get line() { return `${S.name} saw a squirrel. Catch him!`; },
-  steps: [[['@left', '@right'], '', 'Swipe left or right', 'To dodge, and to turn at a corner.'], [['@up'], '', 'Swipe up', 'To jump over a fallen tree. Close to the squirrel it catches him.'], [['@down'], '', 'Swipe down', 'To slide under a branch.'], [['t-treat'], '', 'Take the biscuits', '18 make him sprint.'], [['t-squirrel'], '', 'Don’t let him get away', 'Bump into something and he is further ahead.']],
+  steps: [[['@left', '@right'], '', 'Swipe left or right', 'Dodge things and turn corners.'], [['@up'], '', 'Swipe up', 'Jump over fallen trees. If you’re close, jump to catch the squirrel!'], [['@down'], '', 'Swipe down', 'Slide under branches.'], [['t-treat'], '', 'Take the biscuits', 'Collect 18 and he sprints.'], [['t-squirrel'], '', 'Don’t let him get away', 'Bump into something and the squirrel gets away faster.']],
   coach: [{ w: 'Take the biscuits: they make him sprint', i: ['t-treat'], from: 7, ok: s => s.t > 10 }],
   make(a) {
     const { W, H, g, rnd, pick, text, snd, calm } = a, LANE = 2.2, HALF = 3.5, DEG = Math.PI / 2, SEE = 150, FULL = 18;

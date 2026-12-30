@@ -3,8 +3,8 @@
 // Round 2: harder from the first second, a short intro, and somebody slips in it at the end.
 G.add({
   id: 'poo-2', name: 'Poo patrol', line: 'Pick it all up. Leave the moles alone.',
-  steps: [[['dirt'], 'yes', 'Tap the poo', 'Every one gives you more time.'], [['mole'], 'no', 'Leave the moles alone', 'They look like poo, but they move. Tap three and they come after you.'], [['@bar'], '', 'Watch the bar', 'That is your time. When it is empty, the game is over.']],
-  coach: [{ w: 'Tap the poo', i: ['dirt'], ok: s => s.score >= 2 }, { w: 'Not this one! It is a mole', i: ['mole'], ok: s => s.score >= 7 }, { w: 'Every poo gives you more time', i: ['dirt'], ok: s => s.score >= 14 }],
+  steps: [[['dirt'], 'yes', 'Tap the poo', 'Each one gives you more time.'], [['mole'], 'no', 'Leave the moles alone', 'They look like poo, but they move! Poke three and the mole police come.'], [['@bar'], '', 'Watch the bar', 'That’s your time. When it runs out, the game’s over.']],
+  coach: [{ w: 'Tap the poo', i: ['dirt'], ok: s => s.score >= 2 }, { w: 'Not this one! It’s a mole', i: ['mole'], ok: s => s.score >= 7 }, { w: 'Every poo gives you more time', i: ['dirt'], ok: s => s.score >= 14 }],
   make(a) {
     const { W, H, rnd, rect, text, oval, snd } = a, top = 96, mid = (top + H) / 2, full = 18;
     let phase = a.replay ? 'play' : 'intro', pt = 0, t = 0, time = 12, score = 0, pokes = 0, gang = [], items = [], pops = [], why = '', fx = [];
@@ -91,7 +91,7 @@ G.add({
         let hit = null, bd = 40;
         for (const i of items) { const d = Math.hypot(i.x - p.x, i.y - p.y); if (d < bd) { bd = d; hit = i; } }
         if (!hit && guest.tap(p)) return; if (!hit || hit.mad > 0 || hit.age > 6.8 && hit.kind === 'mole') { pops.push({ x: p.x, y: p.y, t: .3, s: '' }); return; }
-        if (hit.kind === 'poo') { items.splice(items.indexOf(hit), 1); score++; time = Math.min(full, time + Math.max(.22, .78 - t * .0085)); pops.push({ x: hit.x, y: hit.y, t: 0, s: '+1', c: '#111' }); snd.good(); if ([10, 25, 50, 75, 100].includes(score)) { snd.win(); a.tell(score + ' in the bag!'); } }
+        if (hit.kind === 'poo') { items.splice(items.indexOf(hit), 1); score++; time = Math.min(full, time + Math.max(.22, .78 - t * .0085)); pops.push({ x: hit.x, y: hit.y, t: 0, s: '+1', c: '#111' }); snd.good(); if ([10, 25, 50, 75, 100].includes(score)) { snd.win(); a.tell(score + ' bagged!'); } }
         else {
           pokes++; hit.mad = 1.5; hit.hit = 1; hit.age = Math.min(hit.age, 5); a.shake(.3); snd.bad(); growl(); for (const i of items) if (i.kind === 'mole' && i !== hit && i.age < 6) i.mad = Math.max(i.mad, 1);
           if (pokes >= 3) return anger(); pops.push({ x: hit.x, y: hit.y - 26, t: 0, s: pokes === 1 ? 'Hey!' : 'Grrr!', c: '#c00' });

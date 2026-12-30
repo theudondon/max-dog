@@ -73,7 +73,7 @@
   const LAND = new Map(), wideB = new Map();
   G.add({
     id: 'lily', name: 'Lily pads', line: 'Chase the frog up the stream.',
-    steps: [[['pad'], '', 'Jump', 'Tap a lily pad. The bright ones are close enough.'], [['frog'], '', 'Chase', 'Keep up. If he drops off the screen, it’s over.'], [['broken'], '', 'Broken', 'He falls in. Three times and it’s over.']],
+    steps: [[['pad'], '', 'Jump', 'Tap a lily pad. The bright ones are close enough.'], [['frog'], '', 'Chase', 'Keep up with the frog. If it leaves the screen, you lose.'], [['broken'], '', 'Broken', 'Three splashes and it’s game over.']],
     // the little pictures of the rules, 30 squares wide
     picture(i) {
       const c = make_(30, i === 1 ? 30 : 21), x = c.getContext('2d'), p = get(i === 2 ? 'broken1' : 'pad1', 26); x.drawImage(p, 2, c.height - 10 - (p.height >> 1));

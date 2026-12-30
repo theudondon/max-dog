@@ -2,7 +2,7 @@
 // Started from brand/games/food.js, written by hand since 27 Dec (round 7): patch.py leaves it alone
 G.add({
   id: 'food-2', name: 'Drop it!', get line() { return `The market is giving food away. Swipe the bad food before ${S.name} eats it.`; },
-  steps: [[['f-chocolate', 'f-grapes'], 'up', 'Swipe the bad food away', 'Dogs get very ill from it. New ones come every round.'], [['f-carrot', 'f-apple'], 'no', 'Leave the good food', 'He eats it by himself. Swipe it and more bad food comes.'], [['s-heart'], '', 'Three bad snacks', 'Then his tummy hurts and the game is over.']],
+  steps: [[['f-chocolate', 'f-grapes'], 'up', 'Swipe the bad food away', 'It makes dogs very ill. New kinds turn up every round.'], [['f-carrot', 'f-apple'], 'no', 'Leave the good food', 'He eats it himself. If you swipe good food away, more bad food comes.'], [['s-heart'], '', 'Three bad snacks', 'His tummy hurts and it’s game over.']],
   coach: [{ w: 'Swipe this away', i: ['f-chocolate'], ok: s => s.t > 5 }, { w: 'This is good for him. Leave it', i: ['f-carrot', 'f-apple'], ok: s => s.t > 11 }],
   make(a) {
     const { W, H, g, rnd, pick, rect, text, oval, snd } = a, floor = H - 40, GR = 440, SX = 90, feet = floor - 58, HAND = [SX + 48, feet - 101], MAD = 8;       // the seller: where he stands, and where the food leaves his hands

@@ -3,7 +3,7 @@
 // Itchy! Lots of dogs walk by. Some have a tick. Tap those before the time is up.
 G.add({
   id: 'itchy-2', name: 'Itchy!', line: 'Which dogs have a tick? Find them in time.',
-  steps: [[['i-tick'], '', 'Look for a tick', 'A small dark bug on the fur of a dog.'], [['e-stand-side'], 'yes', 'Tap that dog', 'You take the tick off, and he is happy.'], [['i-daisy', 'i-mud'], 'no', 'Not every spot is a tick', 'A wrong tap costs 2 seconds.'], [['@bar'], '', 'Find them all in time', 'Then the next round starts, with more dogs.']],
+  steps: [[['i-tick'], '', 'Look for a tick', 'A small dark bug on the fur of a dog.'], [['e-stand-side'], 'yes', 'Tap that dog', 'You take the tick off and the dog feels better.'], [['i-daisy', 'i-mud'], 'no', 'Not every spot is a tick', 'A wrong tap costs 2 seconds.'], [['@bar'], '', 'Find them all before time runs out', 'Then the next round starts, with more dogs.']],
   coach: [{ w: 'Find a dog with this on the fur, and tap', i: ['i-tick'], ok: s => s.score >= 1 }],
   make(a) {
     const { W, H, g, rnd, pick, rect, text, oval, snd } = a, TOP = 106, DW = 96, DH = 84;       // one dog is drawn 96 wide, 84 high, feet at the bottom
