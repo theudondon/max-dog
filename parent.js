@@ -86,3 +86,11 @@ const Kids = window.Kids = (() => {
   const back1 = () => { const o = read(), id = Object.keys(o).map(Number)[0]; if (id === undefined) return Full.to('start'); S.setup = false; to(id); };
   return { list, others, to, add, back: back1 };
 })();
+
+// Reset account (note, 30 Dec 2026): everything on this phone goes, and the app opens at the first choice: I have a dog, or I want a dog
+Full.P.reset = () => ({ html: `${Full.h1('Reset account?', 'Then you can choose again: “I have a dog” or “I want a dog”.')}<p style="margin-top:18px">This deletes everything on this phone: ${esc(S.name)}, the jobs, coins, trophies, scores, photos and papers${Kids.others() ? ', for every child' : ''}.</p><p style="margin-top:12px"><b>You can’t undo this.</b></p>`, foot: [['Reset account', async () => {
+  if (Full.gone) return; Full.gone = 1; const next = KEY.endsWith('-next') ? '-next' : '';
+  await Promise.race([Papers.clear(), new Promise(ok => setTimeout(ok, 1500))]);
+  for (const k of [KEY + '-kids', KEY + '-photos', 'dog-walk-again' + next]) localStorage.removeItem(k); localStorage.setItem('dog-app-games' + next, '{}'); sessionStorage.removeItem('kid5');
+  S = start(); save(); location.reload();
+}], ['Keep everything', () => Full.back(), 'q']] });

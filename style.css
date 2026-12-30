@@ -478,3 +478,8 @@ dialog{width:calc(min(100vw,430px) - 24px);margin:calc(var(--top) + 66px) auto a
 
 /* round 43: the costume in the animal book. Not his yet: only its shape */
 .fact .cos_{float:right;margin:0 0 4px 10px}.fact .cos_.no_{filter:brightness(0);opacity:.3}
+/* every game at once (30 Dec): four in a row. Locked: the picture and the name faint, the lock in front */
+.spots.all{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0 0;padding:0;overflow:visible}.spots.all button{width:auto;height:78px;padding:6px 2px;gap:4px;justify-content:flex-start}.spots.all .gp{position:relative;display:grid;place-items:center;width:42px;height:33px;flex:none}.clean.clean .spots.all b,.spots.all b{font-size:14px;line-height:15px;white-space:normal;text-align:center}
+.spots.all .shut{opacity:1}.spots.all .shut b,.spots.all .shut .gp>:not(.lk){opacity:.35}.spots.all .lk{position:absolute;inset:0;display:grid;place-items:center}.spots.all .lk>*{max-width:none;max-height:none}
+@media (max-height:620px){.spots.all button{height:66px;padding-top:3px;gap:0}}
+@media (min-width:700px){.spots.all{grid-template-columns:repeat(7,minmax(0,1fr))}}

@@ -24,6 +24,6 @@ const Papers = window.Papers = (() => {
         const b = new Blob([f.buf], { type: f.type }); URL.revokeObjectURL(url); url = URL.createObjectURL(b); const ext = (f.type.split('/')[1] || 'file').replace('jpeg', 'jpg').replace(/[^a-z0-9].*$/, ''), file = new File([b], `${q.n}.${ext}`, { type: f.type }), can = (() => { try { return navigator.canShare?.({ files: [file] }); } catch { return false; } })();
         box.innerHTML = `${/^image\//.test(f.type) ? `<img src="${url}" alt="${esc(q.n)}">` : `<a class="r5" href="${url}" target="_blank" rel="noopener"><span><b>Open the file</b></span>${GO}</a>`}${can ? `<button class="r5" id="pa-s"><span><b>Send or print</b><small>To the vet, or to a sitter</small></span>${GO}</button>` : ''}`; const s = $('pa-s'); if (s) s.onclick = () => navigator.share({ files: [file], title: q.n }).catch(() => {}); } }; };
   const drop = id => { S.papers = list().filter(q => q.id !== id); save(); run('readwrite', s => s.delete(id)).catch(() => {}); };
-  const clear = () => { S.papers = []; op = 'med'; bad = ''; run('readwrite', s => s.clear()).catch(() => {}); };
+  const clear = () => { S.papers = []; op = 'med'; bad = ''; return run('readwrite', s => s.clear()).catch(() => {}); };
   return { html, bind: bind_, list, put, drop, clear, DIR, get n() { return list().length; } };
 })();
