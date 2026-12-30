@@ -97,5 +97,5 @@ const Dip = window.Dip = (() => {
     D.view.far = near_; D.draw({ s, x: cam[0], y: Y0 + cam[1], cx: cam[0], cy: Y0 + cam[1], roll: Math.sin(t * .5) * .02, kick: 0, yaw: Math.sin(t * .35) * .06, pitch: 0, fast: 0, back: W.back }, dt, t, 0);
   }
   function loop(n) { if (!on) return; raf = requestAnimationFrame(loop); const dt = Math.min(.05, (n - last) / 1000 || .016); last = n; const m = Math.max(1, Math.ceil(dt / .02)); for (let i = 0; i < m && on; i++) step(dt / m); if (on) paint(dt); }
-  const api = { can, play, stop: () => up(true), finish, step: v => step(v), get on() { return on; }, get M() { return M; }, get A() { return A; }, get plan() { return plan; }, PLAY, want: null, WHO }; return api;
+  const api = { can, play, nessie, stop: () => up(true), finish, step: v => step(v), get on() { return on; }, get M() { return M; }, get A() { return A; }, get plan() { return plan; }, PLAY, want: null, WHO }; return api;
 })();

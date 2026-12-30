@@ -158,7 +158,7 @@ const Planet = window.Planet = (() => {
   let hold_ = 0; const calm_ = () => { clearTimeout(hold_); hold_ = 0; };
   function press(e) {
     calm_(); if (!gl.on || !G || e.button || G.hand.n > 1 || G.st.fly || window.Race?.on || !window.Edit) return; const f = cv.getBoundingClientRect(), k = (cv.clientWidth || 1) / (f.width || 1), x = (e.clientX - f.left) * k, y = (e.clientY - f.top) * k - TOP_();
-    hold_ = setTimeout(() => { hold_ = 0; if (!gl.on || !G.hand.tap || G.hand.n !== 1 || G.at().scale < .09) return; const q = holds(x, y); if (!q) return; navigator.vibrate?.(12); K.knows(q.t === 'room' ? 'rooms' : 'hold'); shut(); K.later(80, () => { Edit.open(q); if (!Edit.on) { const w = Edit.why?.(); if (w) K.say(w, 2200); } }); }, 520);
+    hold_ = setTimeout(() => { hold_ = 0; if (gl.on && G.hand.tap && G.hand.n === 1 && window.Sub?.dive(e)) return; if (!gl.on || !G.hand.tap || G.hand.n !== 1 || G.at().scale < .09) return; const q = holds(x, y); if (!q) return; navigator.vibrate?.(12); K.knows(q.t === 'room' ? 'rooms' : 'hold'); shut(); K.later(80, () => { Edit.open(q); if (!Edit.on) { const w = Edit.why?.(); if (w) K.say(w, 2200); } }); }, 520);
   }
   /* ---------- fingers and keys ---------- */
   // a finger that came down on one picture may still belong to it after the change over: then its moves are sent on

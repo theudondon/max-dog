@@ -427,6 +427,7 @@ const Home = (() => {
   }
   // round 41: hold any of your things and you are in Edit, with that thing picked. The fence at once, a pool and a path take longer: you walk there. n: how long you have been holding
   function holdEdit(p, n = 0) {
+    if (out === 2 && window.Sub?.dive()) return true;
     if (!window.Edit?.may() || !canShop()) return false; const i = under(p.x, p.y), go_ = q => { knows('hold'); navigator.vibrate?.(12); stop(); Edit.open(q); return Edit.on; };
     if (out === 2) { const g = E.ground(p.x, p.y); if (i === 39 && g) { let best = null; for (const k in World3.pieces) { const [a, b_, e, f] = World3.ends(k); for (const o of [0, 10, 20, 30]) { const x = g.x - Math.sin(c.yaw) * o, z = g.z + Math.cos(c.yaw) * o, l = Math.hypot(x - Math.max(a, Math.min(e, x)), z - Math.max(b_, Math.min(f, z))); if (l < 40 && (!best || l < best[0])) best = [l, k]; } } if (best) return go_({ t: 'fence', keys: [best[1]], kind: World3.pieces[best[1]] }); }
       if (n && !i && g) { const w = World3.poolAt(g.x, g.z, World3.RIM); if (w) return go_({ t: 'swim', id: w[0] }); } if (n > 1 && !i && g) { let way = null; for (const k in World3.ways) { const [a, b_, e, f] = World3.ends(k), l = Math.hypot(g.x - Math.max(a, Math.min(e, g.x)), g.z - Math.max(b_, Math.min(f, g.z))); if (l < 10 && (!way || l < way[0])) way = [l, k]; } if (way) return go_({ t: 'path', keys: [way[1]], kind: World3.ways[way[1]] }); } if (n > 1) return false; }
