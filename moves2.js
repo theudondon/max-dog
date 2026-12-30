@@ -118,7 +118,7 @@
     // cut off at the water, with two humps behind him
     nessie(o) {
       const t = tools(o), g = o.C('#479c7c'), G = o.C('#31765c'), y_ = o.C('#ffd24a'), w = o.C('#dff1fb');
-      all(o, (v, p, m) => { for (const [n, cut, k] of [['half1', o.leg + 2, 0], ['half2', o.leg + 3, 1], ['deep1', o.leg + 12, 0], ['deep2', o.leg + 13, 1]]) { const h = p.h - cut, hump = v === 'side' ? [[3, 6, 6], [17, 5, 4]] : v === 'front3' || v === 'back3' ? [[1, 5, 5], [11, 4, 3]] : [], f = 26, q = o.pic(p.w + f * 2, h, (x, y) => at(p, x - f, y)); let end = 0; for (let x = 0; x < q.w; x++) if (at(q, x, h - 1)) end = x;
+      all(o, (v, p, m) => { for (const [n, cut, k] of [['half1', o.leg + 2, 0], ['half2', o.leg + 3, 1], ['deep1', o.leg + 12, 0], ['deep2', o.leg + 13, 1]]) { const h = Math.max(p.h - cut, 8 - k) /* his head stays out */, hump = v === 'side' ? [[3, 6, 6], [17, 5, 4]] : v === 'front3' || v === 'back3' ? [[1, 5, 5], [11, 4, 3]] : [], f = 26, q = o.pic(p.w + f * 2, h, (x, y) => at(p, x - f, y)); let end = 0; for (let x = 0; x < q.w; x++) if (at(q, x, h - 1)) end = x;
         hump.forEach(([dx, rx, ry], i) => { const H = ry + (i + k & 1 ? 1 : -1), c = end + dx + rx; for (let x = -rx; x <= rx; x++) { const u = Math.round(H * Math.sqrt(1 - (x / (rx + .5)) ** 2)); for (let j = 0; j < u; j++) { const X = c + x, Y = h - 1 - j; if (X < q.w && Y >= 0) q.d[Y * q.w + X] = j === u - 1 && Math.abs(x) < 2 ? y_ : x > rx * .3 ? G : g; } } });
         for (let x = 0; x < q.w; x++) if (at(q, x, h - 1) && (x + k) % 3) q.d[(h - 1) * q.w + x] = w; o.add(`${n}-${v}`, q, m + f); } });
     },

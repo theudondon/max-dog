@@ -10,7 +10,7 @@ const Make = (() => {
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), C = h => [...rgb(h), 255], cloth = i => [3, 254, Math.max(0, Math.min(4, i)), 255], ramp = L => { const q = L.map(C); return i => q[Math.max(0, Math.min(q.length - 1, i))]; };
   // a picture: { w, h, d: [w*h colours or null] }
   const pic = (w, h, f) => { const d = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.push(f(x, y) || null); return { w, h, d }; }, grid = (rows, pal) => { const P = Object.fromEntries(Object.entries(pal).map(([k, v]) => [k, C(v)])), w = Math.max(...rows.map(r => r.length)); return pic(w, rows.length, (x, y) => P[rows[y][x]]); };
-  const read = n => { const [x0, y0, w, h] = R[n]; return pic(w, h, (x, y) => { const i = ((y0 + y) * W + x0 + x) * 4; return px[i + 3] ? [px[i], px[i + 1], px[i + 2], px[i + 3]] : null; }); };
+  const PUPS = {}, read = n => { if (PUPS[n]) return { ...PUPS[n], d: [...PUPS[n].d] }; const [x0, y0, w, h] = R[n]; return pic(w, h, (x, y) => { const i = ((y0 + y) * W + x0 + x) * 4; return px[i + 3] ? [px[i], px[i + 1], px[i + 2], px[i + 3]] : null; }); };
   const stamp = (q, x0, y0) => q.d.forEach((c, i) => { const o = ((y0 + (i / q.w | 0)) * W + x0 + i % q.w) * 4; if (c) { px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = c[3]; } else px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0; });
   // tight, highest first: every picture goes where it lies lowest (round 35; it was row by row, and the sheet has to stay under 8192 rows for older phones). Gives back how many rows it took
   function pack(L, y0) {
@@ -415,6 +415,7 @@ const Make = (() => {
       // his eyes are the only near-black squares high up in the plain drawing. The mixed breed has the Rottweiler's drawing in lighter colours, so his eyes are looked up there
       const F = Craft.wear('face', face, FACE[face]), g = grid(F.f, F.c), raw = read((pre === 'e-' ? 'd-' : pre) + p), dark = y => { const L = []; for (let x = 0; x < raw.w; x++) { const v = raw.d[y * raw.w + x]; if (v && v[0] + v[1] + v[2] < 75) L.push(x); } return L; };
       let y0 = 0; const few = pre === 'cs-' && view === 'side' ? 1 : 2; while (y0 < 13 && dark(y0).length < few) y0++; const E = y0 < 13 ? view === 'side' ? dark(y0) : [...dark(y0), ...dark(y0 + 1)] : [], a = Math.min(...E), mid = (a + Math.max(...E) + 1) / 2;
+      if (E.length && pre === 'mp-') for (const x of dark(y0)) { const v = q.d[(y0 - 1) * q.w + x]; if (v) for (const y of [y0, y0 + 1]) if (dark(y).includes(x)) set(x, y, v); }   // a puppy: his eyes go first, or a black square looks out beside the glass
       if (E.length && view === 'side') { for (let j = 0; j < g.h; j++) for (let i = 0; i < 6; i++) { const v = g.d[j * g.w + i]; if (v) set(a + i, y0 + j, v); } for (let i = 0; i < 5; i++) set(a + 5 + i, y0 + (F.f[0][0] === '.' ? 1 : 0), C(Object.values(F.c)[0])); }
       else if (E.length) for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) { const v = g.d[j * g.w + i]; if (v) set(Math.round(mid - g.w / 2) + i, y0 + j, v); }
     }
@@ -433,7 +434,7 @@ const Make = (() => {
   const worn_ = new Set(); // names dress() made itself. The house walls are called w-red, w-green, w-gold: never take those
   function dress(pre, neck, hat, c_, face, m, body) {
     px.fill(0, free * W * 4); stamp(portrait(pre, c_)[1], ...R.portrait); const L = [], tops = []; for (const n of worn_) { delete R[n]; delete MID[n]; } worn_.clear();
-    for (const n of Object.keys(R)) if (n.startsWith(pre)) { const p = n.slice(pre.length), q = worn(pre, p, neck, hat, c_, face, body); L.push(['w-' + p, q]); worn_.add('w-' + p); if (MID[n] !== undefined || q.pad) MID['w-' + p] = (MID[n] ?? R[n][2] / 2) + (q.pad || 0); } else if (n.startsWith('a-' + pre)) { const to = 'a-w-' + n.slice(2 + pre.length); worn_.add(to); if (c_?.paint) tops.push([to, String(R[n]), n]); else R[to] = R[n]; }
+    for (const n of Object.keys(R)) if (n.startsWith(pre)) { const p = n.slice(pre.length), q = worn(pre, p, neck, hat, c_, face, body); L.push(['w-' + p, q]); worn_.add('w-' + p); if (MID[n] !== undefined || q.pad) MID['w-' + p] = (MID[n] ?? R[n][2] / 2) + (q.pad || 0); } else if (n.startsWith('a-' + pre)) { const to = 'a-w-' + n.slice(2 + pre.length); worn_.add(to); if (c_?.paint || PUPS[n]) tops.push([to, String(R[n]), n]); else R[to] = R[n]; }
     // round 32. run1: legs stretched out, run2: legs drawn in under him
     for (const [v, k, at] of [['side', 1.45, 3], ['front3', .55, 3], ['back3', .6, 0]]) { const s = L.find(q => q[0] === 'w-stand-' + v); if (!s || s[1].glow) continue; const mid = MID[s[0]] ?? s[1].w / 2, split = Math.round(mid + at); for (const [n, a, low] of [['run1', k, .72], ['run2', -k * .7, .78]]) { const q = lean(s[1], a * 7 / (LEGS[pre] || 7), low, split, LEGS[pre] || 7), to = `w-${n}-${v}`; L.push([to, q]); worn_.add(to); MID[to] = mid + q.off; } }
     // round 41. his head with goggles and a snorkel: the tube goes up behind his ear
@@ -443,6 +444,7 @@ const Make = (() => {
     if (m) wearHair(m, L);
     window.Hang?.into(L, worn_, { pack, free, WEAR, in_ });   // the pictures on the walls
     window.Pup?.cut(L, MID, pre);
+    { const had = new Set(); for (const e of L) { if (had.has(e[1])) e[1] = { ...e[1] }; had.add(e[1]); } }   // each name its own copy, or the first place stays empty
     if (pack(L, free) > WEAR) console.warn('no room for his clothes'); for (const [, q] of L) stamp(q, ...q.at); for (const [to, at] of tops) R[to] = R[one[at]]; for (const [to, n] of same) if (R[n]) { R[to] = [...R[n]]; MID[to] = MID[n]; worn_.add(to); } return px;
   }
   // his picture in a golden frame, for the wall
@@ -568,5 +570,5 @@ const Make = (() => {
     const F = [['k-blanket', 'i-blanket'], ['k-cushion', 'i-cushion'], ['k-sofa', 'i-sofa'], ['k-royal', 'i-royal'], ['k-teddy', 'i-teddy'], ['k-bone', 'i-bone'], ['k-lamp', 'i-lamp'], ...['tv-1', 'mill', 'tub', 'kettle', 'bear', 'disco', 'piano', 'easel-2', 'runway', 'couch', 'cake', 'pool', 'house', 'cup'].map(k => ['k-' + k, 'i-' + k.split('-')[0]]), ['k-sink', 'f-sink'], ['k-loo', 'f-loo'], ['k-towels', 'f-towels']].map(q => flat(...q)).map(q => { if (q[0] !== 'i-house' || typeof BLOCKS === 'undefined') return q; const [w, h, s] = BLOCKS.house, d = atob(s), c = i => d.charCodeAt(i); return [q[0], pic(w, h, (x, y) => { const i = (y * w + x) * 3; return c(i) ? [c(i), c(i + 1), c(i + 2), 255] : null; })]; }).concat([bathIcon()], Furni.icons(pic)), y = h + 1 + rows; free = y + pack(F, y); for (const [, q] of F) stamp(q, ...q.at); R['i-round'] = R.bed; if (free > y + more) console.warn('no room for the shop pictures');
     px = px.slice(0, W * (free + WEAR) * 4); return px;
   }
-  return { worn, sh, ramp, wood: WOOD, gold: GOLD, sheet, tint, pic, grid, C, read, dress, head, figure, styles: STYLES, styleOf, bodyOf, person: portrait_, STEPS: STEPS_, NECK, HATS, FACE, BODY: COAT_, AIR, get height() { return free + WEAR; }, get wear() { return free; } };
+  return { pups: PUPS, forget: pre => { for (const M of [eyes_, hid_]) for (const k in M) if (k.startsWith(pre)) delete M[k]; }, worn, sh, ramp, wood: WOOD, gold: GOLD, sheet, tint, pic, grid, C, read, dress, head, figure, styles: STYLES, styleOf, bodyOf, person: portrait_, STEPS: STEPS_, NECK, HATS, FACE, BODY: COAT_, AIR, get height() { return free + WEAR; }, get wear() { return free; } };
 })();
