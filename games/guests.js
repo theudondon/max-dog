@@ -3,20 +3,20 @@ const GUESTPICS = {"sit": [0, 0, 18, 25], "run": [19, 0, 30, 17], "hog": [50, 0,
 // They never change the game: no points, nothing to avoid. Tap one and it runs off; the first time you find each one there is a coin for it.
 // A game makes them with a.guests({ where, top, floor }) and calls update(dt, busy), draw() and tap(p). The forest game asks for a() and draws it itself.
 MiniGames.guests = (() => {
-  const A = MiniGames.api, sheet = new Image(), R = GUESTPICS, { W, H } = A;
+  const A = MiniGames.api, sheet = new Image(), R = GUESTPICS;
   sheet.onload = () => { for (const k in R) { const [x, y, w, h] = R[k], c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(sheet, x, y, w, h, 0, 0, w, h); A.own('v-' + k, c); } on = true; }; sheet.src = PICS['guests']; let on = false;
   const NAME = { rabbit: 'a rabbit', hog: 'a hedgehog', robin: 'a robin', fly: 'a butterfly', cat: 'a cat', owl: 'an owl', mole: 'a party mole' }, last = { v: '' };
   // he found one: a short word, and the first time ever a coin
   function found(k) { const old = S.seen?.[k]; S.seen = { ...S.seen, [k]: (old || 0) + 1 }; if (!old) stat().coins += COINS.guest; save(); A.beep(620, .1, 'triangle', .06, 990); setTimeout(() => A.beep(880, .12, 'triangle', .06, 1240), 90); A.tell(old ? `Bye, ${NAME[k].split(' ').pop()}!` : `You found ${NAME[k]}! +${COINS.guest} coin`, 1.7, ['v-' + (k === 'rabbit' ? 'sit' : k)]); }
   const next = L => { const M = L.filter(k => k !== last.v), k = A.pick(M.filter(q => !S.seen?.[q]).length && Math.random() < .6 ? M.filter(q => !S.seen?.[q]) : M); return last.v = k; };
-  function make({ where = 'lawn', top = 110, floor = H - 40, first = [5, 10] } = {}) {
+  function make({ where = 'lawn', top = 110, floor = A.H - 40, first = [5, 10] } = {}) {
     let v = null, wait = A.rnd(...first), t = 0; const KIND = { lawn: ['rabbit', 'hog', 'robin', 'fly', 'cat'], party: ['rabbit', 'hog', 'robin', 'fly', 'cat', 'mole'], market: ['robin', 'fly', 'cat', 'hog'] }[where];
-    const low = () => where === 'market' ? floor - 2 : A.rnd(top + 70, H - 90);
+    const low = () => where === 'market' ? floor - 2 : A.rnd(top + 70, A.H - 90);
     function come(k = next(KIND)) {
-      const dir = Math.random() < .5 ? 1 : -1, x = dir > 0 ? -50 : W + 50; v = { k, x, dir, y: low(), a: 0, go: 0 };
-      if (k === 'mole') { v.x = A.rnd(70, W - 70); v.stay = 3.4; } else if (k === 'robin') { v.tx = A.rnd(70, W - 70); v.ty = v.y; v.y -= 190; v.stay = A.rnd(2.5, 4); } else if (k === 'fly') v.y = where === 'market' ? A.rnd(190, floor - 130) : A.rnd(top + 60, H - 120); else if (k === 'rabbit') { v.tx = A.rnd(80, W - 80); v.stay = A.rnd(1.6, 3); }
+      const dir = Math.random() < .5 ? 1 : -1, x = dir > 0 ? -50 : A.W + 50; v = { k, x, dir, y: low(), a: 0, go: 0 };
+      if (k === 'mole') { v.x = A.rnd(70, A.W - 70); v.stay = 3.4; } else if (k === 'robin') { v.tx = A.rnd(70, A.W - 70); v.ty = v.y; v.y -= 190; v.stay = A.rnd(2.5, 4); } else if (k === 'fly') v.y = where === 'market' ? A.rnd(190, floor - 130) : A.rnd(top + 60, A.H - 120); else if (k === 'rabbit') { v.tx = A.rnd(80, A.W - 80); v.stay = A.rnd(1.6, 3); }
     }
-    const scare = () => { if (!v || v.go) return; v.go = .01; if (v.k !== 'mole') v.dir = v.x > W / 2 ? 1 : -1; };
+    const scare = () => { if (!v || v.go) return; v.go = .01; if (v.k !== 'mole') v.dir = v.x > A.W / 2 ? 1 : -1; };
     return {
       get now() { return v; }, come, scare,
       // near: the dogs of the game. Whoever sits on the grass is off when one comes close
@@ -28,7 +28,7 @@ MiniGames.guests = (() => {
         else if (v.k === 'rabbit') { if (f) v.x += v.dir * 400 * dt; else if (!v.sat) { v.x += v.dir * 210 * dt; if ((v.tx - v.x) * v.dir <= 0) v.sat = .01; } else if ((v.sat += dt) > v.stay) scare(); }
         else if (v.k === 'robin') { if (f) { v.x += v.dir * 260 * dt; v.y -= 230 * dt; } else if (!v.sat) { const k = Math.min(1, v.a / 1.1); if (v.a === dt) v.x0 = v.x; v.x0 ??= v.x; v.y0 ??= v.y; v.x = v.x0 + (v.tx - v.x0) * k; v.y = v.y0 + (v.ty - v.y0) * k * k; if (k === 1) v.sat = .01; } else { if ((v.sat += dt) > v.stay) scare(); if (Math.floor(v.sat * 1.6) !== v.hop) { v.hop = Math.floor(v.sat * 1.6); if (v.hop) v.x += v.dir * 9; } } }
         else if (v.k === 'mole') { if (!f && v.a > v.stay) scare(); if (v.go > .35) v = null; }
-        if (v && (v.x < -80 || v.x > W + 80 || v.y < -60)) v = null;
+        if (v && (v.x < -80 || v.x > A.W + 80 || v.y < -60)) v = null;
       },
       draw() {
         if (!v) return; const f = v.go > 0, st = Math.floor(v.a * (f ? 14 : 7)) % 2, x = v.x, y = Math.round(v.y), flip = v.dir < 0, spr = (n, X, Y, o = {}) => A.spr('v-' + n, X, Y, { flip, ...o }), shade = w => A.oval(x, y - 1, w, 5, 'rgba(18,48,30,.26)');

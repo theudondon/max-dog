@@ -1,7 +1,7 @@
 // The mini games. Four from ../../../brand/games, inside the app: same rules, drawn with the app's own pictures on Max-sized squares.
 // A game is {id,name,line,how,make(api)}, and if it likes: picture(i) draws the little picture of rule i, unit stands after the score; make returns {update(dt),draw(g),down,move,up,swipe}. Words are drawn sharp on a second canvas.
 const MiniGames = (() => {
-  const $ = id => document.getElementById(id), W = 390, stage = $('g-stage');
+  const $ = id => document.getElementById(id), stage = $('g-stage'); let W = 390;
   const games = [], cv = $('g-c'), g = cv.getContext('2d'), tv = $('g-t'), tx = tv.getContext('2d');
   let H = 700, scale = 1, ts = 1, cur = null, run = null, over = true, paused = false, last = 0, shake = 0, OY = 0, TY = 0, plays = 0, session = 0, ox = 0, oy = 0, since = 0;
   // ---- the family's scores, on this phone
@@ -37,13 +37,15 @@ const MiniGames = (() => {
   const snd = { good: () => beep(660, .09, 'square', .05, 990), bad: () => beep(180, .25, 'sawtooth', .07, 70), tap: () => beep(420, .05, 'square', .03), up: () => beep(300, .1, 'sine', .08, 520), win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .12), i * 80)), tick: () => beep(900, .03, 'square', .03) };
 
   // ---- open, play, end
-  function size() {
+  function size(start) {
     // on a phone the picture runs on above and below the screen (under Safari's bars). H is what you see; OY squares lie above it
     const w = stage.clientWidth, h = stage.clientHeight, up = -cv.offsetTop, all = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 3); if (!w) return;
+    // W: how many squares wide. A phone: always 390. A wide screen: as many as it takes to see 520 to 700 squares from top to bottom. A little more or less room while you play changes nothing
+    { const n = w <= 480 ? 390 : Math.max(390, Math.round(w * Math.max(520, Math.min(700, h)) / h)); if (start || !run || Math.abs(n / W - 1) > .15) W = api.W = n; }
     cv.width = Math.round(w / 3); cv.height = Math.round(all / 3); scale = cv.width / W; H = h / 3 / scale; OY = Math.round(up / 3); api.H = H; tv.width = w * dpr; tv.height = all * dpr; ts = tv.width / W; TY = up * dpr; g.imageSmoothingEnabled = false;
   }
   function open(id) {
-    cur = games.find(q => q.id === id); if (!cur) return; since = Date.now(); imgs.clear(); $('mini').hidden = false; $('g-end').hidden = true; $('g-start').hidden = !!cur.open; cv.hidden = tv.hidden = !!cur.open; $('mini').classList.toggle('free', !!cur.open); size(); run = null; over = true; paused = false;
+    cur = games.find(q => q.id === id); if (!cur) return; since = Date.now(); imgs.clear(); $('mini').hidden = false; $('g-end').hidden = true; $('g-start').hidden = !!cur.open; cv.hidden = tv.hidden = !!cur.open; $('mini').classList.toggle('free', !!cur.open); size(1); run = null; over = true; paused = false;
     if (cur.open) return cur.open(stage);
     $('g-name').textContent = cur.name; $('g-all').textContent = cur.back || 'Back to the garden'; $('quit').setAttribute('aria-label', cur.back || 'Back to the garden'); howto(); Goals.begin(); $('g-goals').innerHTML = Goals.list(id); plays = 0; note = seen = null; run = cur.make(api);
   }
@@ -75,7 +77,7 @@ const MiniGames = (() => {
   for (const k of ['touchstart', 'touchmove']) cv.addEventListener(k, e => e.preventDefault(), { passive: false });
   addEventListener('keydown', e => { if (!cur || e.repeat) return; const k = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key]; if (k && !over) { e.preventDefault(); send('swipe', k); } if (e.key === ' ' && !over) { e.preventDefault(); send('down', { x: W / 2, y: H / 2, id: -1 }); } });
   addEventListener('keyup', e => { if (e.key === ' ') send('up', { x: W / 2, y: H / 2, id: -1 }); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && !over) paused = true; }); addEventListener('resize', () => { if (cur && !cur.open) size(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !over) paused = true; }); addEventListener('resize', () => { if (!cur || cur.open) return; const was = W; size(); if (W !== was) open(cur.id); });   // turned the tablet: the game begins again, in its new shape
 
   // hearts and small icons go on last, in the colours of the look. mk: where the dogs, people and things are, so a look with few colours can keep them clear of the grass
   let post = []; const mk = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), pics = {}, pic = s => { let q = pics[s]; if (!q) { q = pics[s] = new Image(); q.onload = () => { if (paused || over || !api.words) paint(); }; q.src = s; } return q; };
@@ -117,7 +119,7 @@ const MiniGames = (() => {
   function lawn(y = 0) { const c = img('lawn'), y0 = Math.round(y * scale); g.save(); g.setTransform(1, 0, 0, 1, ox, oy); for (let v = y0, i = 0; v < cv.height + 8; v += c.height, i++) for (let u = -8 - (i * 53) % c.width, j = i; u < cv.width + 8; u += c.width, j++) { if (j & 1) { g.save(); g.translate(u + c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, v); g.restore(); } else g.drawImage(c, u, v); } g.restore(); }
   function sky(y, hedge = true, move = 0) {
     const c = img('sky'), b = Math.round(y * scale), top = b - c.height + (hedge ? -66 : 14); g.save(); g.setTransform(1, 0, 0, 1, ox, oy); g.fillStyle = '#1c74cf'; g.fillRect(-9, -oy - 9, cv.width + 18, b + oy + 9); const m = ((move % (c.width * 2)) + c.width * 2) % (c.width * 2);
-    for (let i = -1; i < 4; i++) { const u = Math.round(i * c.width - m); g.save(); if (i & 1) { g.translate(u + c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, top); if (top > -oy) g.drawImage(c, 0, 0, c.width, 1, 0, -oy - 9, c.width, top + oy + 9); } else { g.drawImage(c, u, top); if (top > -oy) g.drawImage(c, 0, 0, c.width, 1, u, -oy - 9, c.width, top + oy + 9); } g.restore(); }
+    for (let i = -1; i < 4 || (i - 1) * c.width - m < cv.width; i++) { const u = Math.round(i * c.width - m); g.save(); if (i & 1) { g.translate(u + c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, top); if (top > -oy) g.drawImage(c, 0, 0, c.width, 1, 0, -oy - 9, c.width, top + oy + 9); } else { g.drawImage(c, u, top); if (top > -oy) g.drawImage(c, 0, 0, c.width, 1, u, -oy - 9, c.width, top + oy + 9); } g.restore(); }
     if (hedge) { const q = img('bank'), w = 128; for (let i = 0; i * w < cv.width; i++) g.drawImage(q, 0, 0, w, q.height, i * w, b - q.height, w, q.height); } g.restore();
   }
   // the view from the market towards home: the real world outside (Home.photo), drawn once for this screen. y: where the stones in front should stand
@@ -129,7 +131,7 @@ const MiniGames = (() => {
   // the inside of a dense forest, standing on y. move: how far you have turned
   function deep(y, move = 0) {
     const c = img('deep'), b = Math.round(y * scale), top = b - c.height, w = c.width * 2, m = ((Math.round(move) % w) + w) % w; g.save(); g.setTransform(1, 0, 0, 1, ox, oy); g.fillStyle = '#123f2b'; g.fillRect(-60, -oy - 9, cv.width + 120, top + oy + 10);
-    for (let i = 0; i < 4; i++) { const u = i * c.width - m; if (u > cv.width + 20 || u + c.width < -20) continue; g.save(); if (i & 1) { g.translate(u + c.width, 0); g.scale(-1, 1); g.translate(-u, 0); } g.drawImage(c, u, top); for (let v = top - 40; v > -oy - 49; v -= 40) g.drawImage(c, 0, 0, c.width, 40, u, v, c.width, 40); g.restore(); } g.restore();
+    for (let i = 0; i < 4 || (i - 1) * c.width - m < cv.width; i++) { const u = i * c.width - m; if (u > cv.width + 20 || u + c.width < -20) continue; g.save(); if (i & 1) { g.translate(u + c.width, 0); g.scale(-1, 1); g.translate(-u, 0); } g.drawImage(c, u, top); for (let v = top - 40; v > -oy - 49; v -= 40) g.drawImage(c, 0, 0, c.width, 40, u, v, c.width, 40); g.restore(); } g.restore();
   }
   function rect(x, y, w, h, c) { if (c === 'rgba(255,255,255,.82)') return; if (w >= W) { if (y + h >= H) h += 300; if (y <= 0) { y -= 300; h += 300; } } g.fillStyle = { '#ddd': '#cbbf9f', '#111': '#6ea83c', '#c00': '#c94a48' }[c] || c; g.fillRect(x, y, w, h); }
   const oval = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
