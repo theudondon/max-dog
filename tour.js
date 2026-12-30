@@ -15,25 +15,29 @@ const Tour = (() => {
       { at: ['dog'], w: `This is ${N()}`, t: 'This is where he lives.', L: ['Show me', 'Skip'], big: 1 },
       ...(carer() ? [] : [
         { at: ['dog'], w: 'Walk', t: S.steer === 'push' ? `Push the way ${N()} should go. Let go and he stops.` : mouse ? `Drag the floor and ${N()} walks.` : `Slide one finger and ${N()} walks.`, h: ['slide'] },
-        look().deep ? { at: ['dog'], w: 'Look round', t: mouse ? 'Drag with the right button to turn the view. Scroll to zoom out.' : 'Turn two fingers to turn the view. Pinch to zoom out.', h: ['turn', 'look'] } : { at: ['dog'], w: 'Look round', t: mouse ? 'Scroll to zoom out.' : 'Pinch to zoom out.', h: ['look'] }]),
+        S.looks[kidView() ? 'kid' : carer() ? 'carer' : 'you'].deep ? { at: ['dog'], w: 'Look round', t: mouse ? 'Drag with the right button to turn the view. Scroll to zoom out.' : 'Turn two fingers to turn the view. Pinch to zoom out.', h: ['turn', 'look'] } : { at: ['dog'], w: 'Look round', t: mouse ? 'Scroll to zoom out.' : 'Pinch to zoom out.', h: ['look'] }]),
       { at: ['@bowl', '.hearts'], w: 'Do it for real first', t: carer() ? 'Feed him for real. Then tick it on the page Today.' : `${own() ? 'Feed your real dog first. Then fill his bowl here, and ' + N() + ' eats too.' : 'Feed him for real. Then fill his bowl here, and he feels better.'} Real jobs pay the most coins.` },
-      { at: ['#mbar'], w: 'The menu', t: mouse ? 'Click a picture to open a page. Click the dog house to come back here.' : 'Tap a picture to open a page. Swipe down to come back here.', L: ['Start'] }] },
-    house: { n: 'Dog house', for: fun, when: page('things', '.gc5'), to: () => go('things'), L: () => [
-      { at: ['.gb5'], w: 'How strong he is', t: 'Walk, learn and be on time, and his bars fill up. A full bar unlocks a prize. Tap the green card for all his stats.' },
+      { at: ['#mbar'], w: 'The menu', t: mouse ? 'Click a picture to open a page. Drag the menu down to come back here.' : 'Tap a picture to open a page. Swipe down to come back here.', L: ['Start'] }] },
+    house: { n: 'Dog house', for: fun, when: page('things', '.cd5'), to: () => go('things'), L: () => [
+      { at: ['.cd5'], w: 'How strong he is', t: 'Walk, learn and do his jobs, and his bars fill up. A full bar unlocks a prize. Tap the card for all his stats.' },
+      ...(main.querySelector('.ge_5') ? [{ at: ['.ge_5'], w: 'Settings', t: may('look') ? 'Change the colours, the picture and the sound.' : 'Change the sound here.' }] : []),
       ...(main.querySelector('.ac5') ? [{ at: ['.ac5'], w: 'Achievements', t: 'Grey ones are still to find. Tap one to see how.' }] : []),
-      ...(canShop() || may('look') ? [{ at: [['#f-shop', '#f-look']], w: canShop() && may('look') ? 'Shop and look' : canShop() ? 'Shop' : 'Look', t: `${canShop() ? 'Spend your coins here.' : ''} ${may('look') ? 'Under Look you change the colours of the game.' : ''}`.trim() }] : [])] },
+      ...(canShop() ? [{ at: ['#shopin .parts'], w: 'Shop', t: `Spend your coins here. Tap ${N()} in the card to see what he is wearing.` }] : [])] },
     today: { n: 'Today', when: page('today', 'h1'), to: () => go('today'), L: () => [
       { at: ['.line5 li.late,.line5 li.now,.line5 li.next', '.line5 li'], one: 1, w: carer() ? 'Today' : 'His day', t: 'His jobs from morning to night. Do it for real and on time, then tick it.' },
-      ...(main.querySelector('.sm_5') ? [{ at: ['.sm_5'], w: 'How it’s going', t: 'Show more tells you how your week went.' }] : []),
+      ...(main.querySelector('.line5 [data-hold]') ? [{ at: ['.line5 li.next', '.line5 [data-hold]'], one: 1, w: 'Change a job', t: 'Hold a job to change it, or to move it up or down.' }] : []),
+      ...(main.querySelector('.cd5') ? [{ at: ['.cd5'], w: 'How it’s going', t: 'The same card as at home. Your steps and jobs of today light up here.' }] : []),
       ...(main.querySelector('.wt5') ? [{ at: ['.wt5'], w: 'When you have time', t: `Small things to find out about ${N()}. A finished one goes away.` }] : [])] },
-    learn: { n: 'Learn', for: () => !carer(), when: page('learn', '.gc5'), to: () => go('learn'), L: () => [
-      { at: ['.gc5'], w: 'Your next lesson', t: 'It takes about 2 minutes.' },
+    learn: { n: 'Learn', for: () => !carer(), when: page('learn', '.cd5'), to: () => go('learn'), L: () => [
+      { at: ['.cd5'], w: 'Smarts', t: `Every lesson makes ${N()} smarter. Here Smarts lights up.` },
+      ...(main.querySelector('.ls5.now') ? [{ at: ['.ls5.now'], w: 'Your next lesson', t: 'It takes about 2 minutes.' }] : []),
       { at: ['.pg5'], w: 'Your progress', t: 'Each lesson wins a trophy. Swipe to see the days you learned.' }] },
-    profile: { n: 'Profile', for: () => !carer(), when: page('you', '.rg3'), to: () => go('you'), L: () => [
-      { at: ['.rg3'], w: 'How you’re doing', t: 'Walking, everyday care and learning. Tap one to open it.' },
-      { at: ['#f-set'], w: 'Settings', t: 'They’re at the end. You can see every walkthrough again there.' },
+    profile: { n: 'Profile', for: () => !carer(), when: page('you', '.dy_'), to: () => go('you'), L: () => [
+      { at: ['.dy_3'], w: 'Your day', t: 'Steps, jobs and lessons. Tap a circle to see more.' },
+      { at: ['.dy_z'], w: 'Every day', t: 'A dot for each day. A flame is a day of your streak. Tap a dot to see that day.' },
+      { at: ['#f-set'], w: 'Settings', t: 'You can see every walkthrough again here.' },
       ...(main.querySelector('.em5') ? [{ at: ['.em5'], w: 'Emergency', t: 'Who to call, what to do first, and his medical history.' }] : [])] },
-    week: { n: 'Your last week', for: () => own() && !kidView(), when: () => page('today', '.sm_5')() && S.wd === 0 && (stat().log || []).length > 5, to: () => go('today'), L: () => [{ at: ['.sm_5'], w: 'Your last week', t: 'What went well and what slipped. Change one thing, like the time of a walk.' }] },
+    week: { n: 'Your last week', for: () => own() && !kidView(), when: () => page('today', '.cd5')() && S.wd === 0 && (stat().log || []).length > 5, to: () => go('today'), L: () => [{ at: ['.cd5'], w: 'Your last week', t: 'Tap the card, then Your last week: what went well and what slipped.' }] },
     shop: { must: 1, n: 'Shop', for: () => fun() && canShop(), when: page('things', '#shopin .tiles'), to: () => { S.shelf = 'shop'; Shop.at('dog', 'hat'); go('things'); }, L: () => [
       { at: ['#shopin .tiles .tile'], off: 108, w: 'Try it on', t: `Tap a thing and ${N()} shows it. Then you can buy it.` },
       { at: ['[data-do="shop_:mine"]'], w: 'Your things', t: 'Owned shows what you have.' }] },
@@ -61,8 +65,7 @@ const Tour = (() => {
     walls: { n: 'Walls', for: () => fun() && canShop() && !!window.Hang, when: () => editing() && !!X.wall, L: () => [{ at: ['[data-do="ed:wtab:photo"]', '#etray'], one: 1, w: 'Walls', t: 'Put in windows, and hang up photos of animals you met.' }] },
     move: { n: 'Moving things', for: () => fun() && canShop() && !!window.Edit, when: () => home() && S.own.some(q => /^(extra|fun|sleep|rug|bowl)-/.test(q) && !OWNED.includes(q)), to: () => go('dog'), L: () => [{ at: ['bed'], w: 'Move things', t: 'Hold a thing to move it or to build.', h: ['hold', 'edit'] }] },
     parent: { n: 'After the set-up', for: () => test() && (parent() || S.hello === 'tour'), when: () => S.hello === 'tour' && home(), L: () => [
-      { at: ['dog'], w: `${N()} asks, ${C()} does it`, t: `When a job is due, ${N()} asks for it. ${C()} does it for real, then ${Plan.get().food === 'photo' ? 'takes a photo of the food or water' : 'ticks it here'}.` },
-      { at: ['.money'], w: 'Why there’s a game', t: `Real jobs pay the most coins. Walks open new places, and lessons open games. So ${C()} comes back every day.` },
+      { at: ['dog'], w: `The dog asks, ${C()} does it`, t: `When a job is due, the dog asks for it. ${C()} does it for real, then ${Plan.get().food === 'photo' ? 'takes a photo of the food or water' : 'ticks it here'}.` },
       { at: [nameTab('you')], w: 'You can always look', t: `With your PIN, as often as you like, on ${C()}’s Profile page. You see the real jobs, and you can change anything.`, L: [`${C()}’s turn`] }] },
     area: { n: 'Parent settings', by: 'parent', for: () => test() && full() === 'parent', when: () => full() === 'parent' && test(), L: () => [
       { at: [['.fmn .br5:nth-of-type(1)', '.fmn .br5:nth-of-type(3)']], w: `How ${C()} is doing`, t: `The real jobs decide if ${C()} passes.${Plan.need().length ? ' The getting-ready tasks must be done too.' : ''}` },
@@ -99,7 +102,7 @@ const Tour = (() => {
     else {   // a small phone: the card goes to the very bottom, over the menu, and the light stops where the card begins
       const low = app.getBoundingClientRect().bottom - o.top - 15 - h, all = low >= m.b + 18; y = all ? m.b + 24 : low; if (!all && low - 24 - m.y >= 54) m.b = Math.round((low - 24) / 3) * 3; else if (!all) y = Math.max(top, m.y - h - 30); if (y + h > low + h) y = low;
     }
-    if (m) { tip.classList.add(y > m.y ? 'up' : 'dn'); tip.style.left = Math.max(15, Math.min(c.offsetWidth - 42, (m.x + m.r) / 2 - 12 - 13)) + 'px'; } c.style.top = Math.round(y) + 'px';
+    if (m) { tip.classList.add(y > m.y ? 'up' : 'dn'); tip.style.left = Math.max(15, Math.min(c.offsetWidth - 42, (m.x + m.r) / 2 - 12 - 13)) + 'px'; } const floor = app.getBoundingClientRect().bottom - o.top - 12 - h, roof = Math.max(6, app.getBoundingClientRect().top - o.top + 6); if (!(y <= floor)) y = floor; if (y < roof) y = roof; if (m && (m.b < roof || m.y > floor + h)) tip.className = 'tip'; c.style.top = Math.round(y) + 'px';
   }
   const lights = s => { const H = (s.at || []).map(hole).filter(Boolean); return s.one ? H.slice(0, 1) : H; };
   // a thing further down on a page comes up first, so there is room for the card
@@ -107,22 +110,28 @@ const Tour = (() => {
     const r = full() ? Full.root : main; if (!full() && ['dog', 'map'].includes(S.tab)) return; const q = (s.at || []).flat().find(k => /[.#[]/.test(k) && r.querySelector(k)); if (!q) return; const e = r.querySelector(q), a = e.getBoundingClientRect(), b = r.getBoundingClientRect(); if (s.off || e.closest('.f5') && !e.classList.contains('f5') || a.top < b.top + 6 || a.bottom > b.bottom - (b.height < 480 ? 270 : 230)) r.scrollTop += a.top - b.top - (b.height < 480 ? 12 : Math.max(48, Math.min(120, (b.height - a.height) / 4))) - (s.off || 0);
   }
   function show() {
-    const s = L[i]; st.open = false; bring(s); for (const k of s.h || []) if (!S.hint?.[k]) S.hint = { ...S.hint, [k]: 1 };
+    const s = L[i]; st.open = false; bring(s); if (held) { held.y = held.R.scrollTop; held.k = ''; } for (const k of s.h || []) if (!S.hint?.[k]) S.hint = { ...S.hint, [k]: 1 };
     app.classList.toggle('tq', (s.at || []).some(k => k === 'dog' || k === 'bed')); const last = i === L.length - 1, [yes, no] = s.L || (last ? ['OK'] : ['Next', 'Skip']), c = box.querySelector('.tc'); c.classList.toggle('big_', !!s.big);
     c.innerHTML = `<div class="tip"></div><div class="paper"><div class="tw"><span class="hd_">${Home.head(S.dog, S.coat).replace(/width:(\d+)px/, (_, n) => `width:${n * 1.5}px`)}</span><div><h2 id="tour-h">${s.w}</h2><p id="tour-t">${s.t}</p></div></div>${L.length > 1 ? `<div class="segs" role="img" aria-label="${i + 1} of ${L.length}">${L.map((_, n) => `<i class="${n <= i ? 'g' : ''}"></i>`).join('')}</div>` : ''}<div class="acts">${[[yes, 'next', 1], ...(no ? [[no, 'skip', 0]] : [])].map(([l, a, y]) => `<button data-tour="${a}" class="${y ? 'yes' : 'no'}">${l}</button>`).join('')}</div></div>`;
     c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; const H = lights(s), was = JSON.stringify(H); place(H); light(H); c.focus({ preventScroll: true });
     const at_ = i, k_ = id; setTimeout(() => { if (!L || i !== at_ || id !== k_) return; const G = lights(s); if (JSON.stringify(G) !== was) { place(G); light(G); } }, 420);   // look again when everything is still
   }
+  { const q = document.createElement('style'); q.textContent = '#app.touring #note{z-index:17!important}'; document.head.append(q); }
+  let held = null, watch = 0;
+  const still = () => { if (!back) return; const R = back[0], s = R.style; held = { R, css: [s.overflow, s.touchAction], y: R.scrollTop }; s.setProperty('overflow', 'hidden', 'important'); s.touchAction = 'none'; void R.offsetHeight; };
+  const loose = () => { clearInterval(watch); if (held) { const s = held.R.style; s.removeProperty('overflow'); s.overflow = held.css[0]; s.touchAction = held.css[1]; } held = null; };
+  // ten times a second: did the page or the section move after all? Then back to it, card and light too
+  function stay_() { if (!L || !held) return; const R = held.R; if (R.isConnected && Math.abs(R.scrollTop - held.y) > 1) { R.scrollTop = held.y; if (Math.abs(R.scrollTop - held.y) > 1) held.y = R.scrollTop; } const H = lights(L[i]), k = JSON.stringify(H) + box.offsetHeight; if (k === held.k) return; if (held.k) { place(H); light(H); } held.k = k; }
   function start(q = 'start', then = null, hand = false) {
     if (L || !LIST[q]) return false; const l = LIST[q].L(); if (!l.length) return false; id = q; after = then; by = hand; L = l; i = 0; now = []; const R = full() ? Full.root : main; back = !full() && ['dog', 'map'].includes(S.tab) ? null : [R, R.scrollTop]; box = document.createElement('div'); box.id = 'tour'; if (full()) box.style.zIndex = 31; else if (editing()) box.style.zIndex = 19;
-    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'tour-h'); box.setAttribute('aria-describedby', 'tour-t'); box.innerHTML = '<svg aria-hidden="true"><path class="dk" fill-rule="evenodd"/><path class="ed"/></svg><div class="tc" tabindex="-1"></div>'; app.append(box); app.classList.add('touring');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'tour-h'); box.setAttribute('aria-describedby', 'tour-t'); box.innerHTML = '<svg aria-hidden="true"><path class="dk" fill-rule="evenodd"/><path class="ed"/></svg><div class="tc" tabindex="-1"></div>'; app.append(box); app.classList.add('touring'); still(); for (const e of ['touchmove', 'wheel']) box.addEventListener(e, v => { v.preventDefault(); v.stopPropagation(); }, { passive: false });
     box.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (b) return b.dataset.tour === 'next' ? next() : end(); const o = box.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top; if (now.some(h => x > h.x && x < h.r && y > h.y && y < h.b)) next(); });
-    show(); return true;
+    show(); clearInterval(watch); watch = setInterval(stay_, 100); return true;
   }
   const next = () => { if (i >= L.length - 1) return end(); i++; show(); };
   function end() {
-    if (!L) return; const q = id, f = after; L = null; id = ''; after = null; clearInterval(timer); box.remove(); box = null; app.classList.remove('touring', 'tq'); acted = false; if (back && back[0].isConnected) back[0].scrollTop = back[1]; back = null; if (q === 'mood') chased = false; tell(q);
-    if (q === 'parent') { if (S.hello === 'tour') S.hello = 'hello'; save(); S.tab = 'dog'; return render(); } save(); if (f) return f(); if (['dog', 'map'].includes(S.tab)) Home.draw(); if (q === 'start') Room.mood();
+    if (!L) return; const q = id, f = after; L = null; id = ''; after = null; clearInterval(timer); loose(); box.remove(); box = null; app.classList.remove('touring', 'tq'); acted = false; if (back && back[0].isConnected) back[0].scrollTop = back[1]; back = null; if (q === 'mood') chased = false; tell(q);
+    if (q === 'parent') { if (S.hello === 'tour') S.hello = S.pick ? 'pick' : 'hello'; save(); S.tab = 'dog'; return render(); } save(); if (f) return f(); if (['dog', 'map'].includes(S.tab)) Home.draw(); if (q === 'start') Room.mood();
   }
   // nothing else may be going on: no message, no pop-up, no game, no chase, nobody who has to go out at once
   const free = () => K.E && S.setup && !L && !sheet.open && !document.querySelector('dialog[open]') && $('mini').hidden && $('note').hidden && !urgent() && !(S.away && parent()) && !app.classList.contains('first') && !app.classList.contains('wait') && !Quest.P && !Quest.chase && !window.Wild?.Q && !window.Race?.asks && !window.Mood?.on && !['racing', 'dipping', 'playing'].some(c => app.classList.contains(c));

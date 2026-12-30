@@ -148,7 +148,7 @@ const LESSONS = [
     teach: 'Dogs can hardly sweat. They cool down by panting, so heat is far more dangerous for them than for you.',
     q: [
       { pose: 'sleep', q: 'It’s 22 degrees outside. Can he wait in the car with a window open?', a: ['No, never', 'Yes, for ten minutes', 'Yes, in the shade'], why: 'A car heats up very fast, even on a mild day, and an open window hardly helps. Dogs die in hot cars.' },
-      { pose: 'walk1', q: 'How do you test if the pavement is too hot?', a: ['Hold your hand on it', 'Look at the colour', 'Ask him to sit on it'], why: 'If you can’t keep the back of your hand on it for seven seconds, it burns his paws. Walk early or late.' },
+      { pose: 'walk1', q: 'How do you test if the pavement is too hot?', a: ['Hold your hand on it', 'Look at the colour', 'Ask him to sit on it'], why: 'If it’s too hot for the back of your hand, it’s too hot for his paws. Walk early or late.' },
       { pose: 'drink', q: 'He pants hard, drools and wobbles in the heat. What do you do first?', a: ['Cool him with water and call the vet', 'Wrap him in a blanket', 'Walk him home fast'], why: 'This is heatstroke. Move him to the shade, pour cool water over him, let air move over him, and call the vet while you do it.' },
       { pose: 'stand', q: 'Which dogs feel the cold most?', a: ['Small, thin, old and short-haired ones', 'Big ones with thick coats', 'All dogs the same'], why: 'They may need a coat and shorter walks. If he shivers, or lifts his paws, go home.' },
       { pose: 'walk2', q: 'You walk on salted roads in winter. What do you do at home?', a: ['Wash and dry his paws', 'Nothing', 'Let him lick them clean'], why: 'Road salt stings his paws and can make him ill if he licks it off.' } ] },

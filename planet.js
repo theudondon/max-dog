@@ -5,7 +5,7 @@
 const Planet = window.Planet = (() => {
   const K = Home.kit, { X, st, el, gl } = K, ACT = Home.ACT, OUT = .2, IN = .75, V_ = (document.currentScript?.src.match(/\?v=\d+/) || [''])[0], DEG = 180 / Math.PI, PL = Quest.places, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // what only the planet has. They have a name, but they do not count as places to find
-  const MORE = { mountains: 'Mountains', snow: 'Snow', beach: 'Beach', islands: 'Islands', rocks: 'Red rocks', desert: 'Desert', jungle: 'Rainforest', rapa: 'Rapa Nui', savanna: 'Savanna', hills: 'Snow village' };
+  const MORE = { mountains: 'Mountains', snow: 'Snow', beach: 'Beach', islands: 'Islands', rocks: 'Red rocks', desert: 'Desert', jungle: 'Rainforest', rapa: 'Rapa Nui', savanna: 'Savanna', hills: 'Snow village', ...window.Plane?.names };
   let G = null, cv = null, state = '', fed = '', fedAt = 0, seas = '', suitNow = '', toneNow = '', mistNow = '', from = null, aim = null, tilted = false, blocked = null, quiet = null, idle = 0, spun = 0, names = null, slope = null, count = 0;
   const can = () => !!Home.fine && !!VOX.at.oak && state !== 'no';
   const app = () => el('app'), top_ = () => Math.max(0, -el('stage').offsetTop);
@@ -17,7 +17,7 @@ const Planet = window.Planet = (() => {
     try {
       await script(); const q = document.createElement('canvas'); q.id = 'planet'; q.setAttribute('role', 'img'); q.setAttribute('aria-label', 'The whole world. Slide a finger to walk or to turn it, two fingers to come nearer'); el('stage').append(q); cv = q; seas = Season.now();
       q.addEventListener('webglcontextlost', () => { if (cv === q) { drop(); state = ''; idle = 0; } });
-      const g = await PexelGlobe.start(q, { ...window.Lands?.opt, asleep: true, shift: 0, glide: 2.1, blocks: () => ({ ...VOX.give(), ...New.give() }), tricks: () => known(), pal: colours(), drop: /^(boat|sail|cow|sheep|goat)$/, near: () => Herd.things(), onNear: a => Herd.visited(a), onStep: (dt, going, v, free) => Sea.step(dt, going, v, free), extra: () => window.Ships?.kinds(), seen: () => ({ top: top_() + (window.Race?.low ? Math.round(app().clientHeight * .13) : 0), h: app().clientHeight }), onFrame, onTap, onMove, onTouch: () => { aim = null; } });
+      const g = await PexelGlobe.start(q, { ...window.Lands?.opt, asleep: true, shift: 0, glide: 2.1, blocks: () => ({ ...VOX.give(), ...New.give() }), tricks: () => known(), pal: colours(), drop: /^(boat|sail|cow|sheep|goat)$/, near: () => Herd.things(), onNear: a => Herd.visited(a), onStep: (dt, going, v, free) => Sea.step(dt, going, v, free), extra: () => ({ ...window.Ships?.kinds(), ...window.Plane?.kinds(), ...window.Sub?.kinds() }), late: all => window.Wreck?.kinds(all), stand: window.Plane?.still, free: window.Plane?.free, wall: window.Plane?.wall, seen: () => ({ top: top_() + (window.Race?.low ? Math.round(app().clientHeight * .13) : 0), h: app().clientHeight }), onFrame, onTap, onMove, onTouch: () => { aim = null; } });
       if (cv !== q) return g.stop(); G = g; Sea.join(g); G.sleep(true); feed(); listen(q); state = 'on'; gl.ready = true; K.dirty();
     } catch (e) { console.warn('Planet: ' + e.message); drop(); state = ++count > 2 ? 'no' : ''; idle = -20; }
   }
@@ -25,9 +25,9 @@ const Planet = window.Planet = (() => {
 
   /* ---------- what it needs from the app ---------- */
   // the ground, the houses, the fences, the things. Again when something outside is different
-  const sig = () => JSON.stringify([S.house, S.fence, S.paths, S.pools, S.land, S.yard, S.yardT, S.gone, S.paint, S.look && [S.look.roof, S.look.out], HUES.slice(8).join(), S.use?.deco, Season.now(), S.adv?.open, Object.keys(S.adv?.done || {}).filter(k => k.startsWith('dig-'))]);
+  const sig = () => JSON.stringify([S.house, S.fence, S.paths, S.pools, S.land, S.yard, S.yardT, S.gone, S.paint, S.look && [S.look.roof, S.look.out], window.HomeLook?.now(), HUES.slice(8).join(), S.use?.deco, Season.now(), S.adv?.open, Object.keys(S.adv?.done || {}).filter(k => k.startsWith('dig-'))]);
   function feed() {
-    const k = sig(); if (k === fed || !G) return; fed = k; World3.LOOK.out = Craft.out(); World3.LOOK.roof = S.paint?.roof || 'red'; const [px, sw] = K.sheet, g = scenery({ out: 2, all: 1, wide: 1, solid: 1, holed: 0, yaw: 0, gate: S.adv?.open ? 1 : 0 });
+    const k = sig(); if (k === fed || !G) return; fed = k; World3.LOOK.out = Craft.out(); World3.LOOK.style = window.HomeLook?.now() || ''; World3.LOOK.roof = S.paint?.roof || 'red'; const [px, sw] = K.sheet, g = scenery({ out: 2, all: 1, wide: 1, solid: 1, holed: 0, yaw: 0, gate: S.adv?.open ? 1 : 0 });
     G.app({ px, sw, R: ATLAS.r, paint: paintOf(S.use), walls: HUES.map(q => PAINT.wall[q]), map: window.Craft ? Craft.plainMap(g.map) : g.map, things: g.things.map(t => { const n = VOX.name(t) || New.name(t); return { n, pic: t.n, x: t.x, z: t.z, y: t.y || 0, low: t.low || 0, grow: t.grow || 1, a: n && VOX.at[n] ? VOX.turn(n, t) : n && New.name(t) ? t.a || 0 : 0 }; }), faces: g.faces.map(f => ({ n: f.n, o: f.o, u: f.u, v: f.v, rep: f.rep, su: f.su, sv: f.sv, dim: f.dim, thing: f.thing, tri: f.tri, two: f.two, hue: f.hue, top: f.top })) });
   }
   // the grass of now: four colours out of the app's own picture of it, dark to light. In summer the planet has its own
@@ -66,7 +66,7 @@ const Planet = window.Planet = (() => {
     G.look({ x: v.x, z: v.z, yaw: v.yaw, scale: v.m * 3, k: v.k }); Herd.leave(); Sea.come(); if (old) { G.fly('planet', true); G.st.keepUp = true; } G.sleep(false); if (L.length) G.take(L); cv.classList.add('on'); layer(1);
   };
   // the game stands in front again. p: where Max is now, or nothing: where he was
-  function near(p, v, L) { const sat = Sea.leave(); layer(0); X.low = false; aim = null; blocked = null; gl.back(p, v); if (sat && p && !p.room && World3.water(p.x, p.z)) Boat.take(p.x, p.z); if (G) { for (const q of G.held()) G.finger('cancel', ...q); G.sleep(true); } cv?.classList.remove('on'); el('names').hidden = true; names = null; if (S.tab === 'map') go('dog'); else K.draw(); window.Walk?.sync(); if (L?.length) gl.seize(L); }
+  function near(p, v, L) { window.Plane?.leave(); window.Sub?.leave(); const sat = Sea.leave(); layer(0); X.low = false; aim = null; blocked = null; gl.back(p, v); if (sat && p && !p.room && World3.water(p.x, p.z)) Boat.take(p.x, p.z); if (G) { for (const q of G.held()) G.finger('cancel', ...q); G.sleep(true); } cv?.classList.remove('on'); el('names').hidden = true; names = null; if (S.tab === 'map') go('dog'); else K.draw(); window.Walk?.sync(); if (L?.length) gl.seize(L); }
   // something else began (a page, a walk, Edit): straight back to where he was
   const shut = () => near(null, { m: 1 });
   X.leave = () => { if (gl.on && S.tab !== 'map') shut(); };   // app.js go(): a full page stops the clock of the game, so tick would not see it
@@ -90,11 +90,12 @@ const Planet = window.Planet = (() => {
   function flyTo(x, z, o = {}) {
     if (!gl.on || !G) return false; const [a, b, c] = G.appDir(x, z), z1 = zOf(o.scale || 1.1); G.fly([Math.asin(b) * DEG, Math.atan2(a, c) * DEG, z1], K.calm.matches); aim = { x, z, ...o }; tilted = false; block(null); return true;
   }
+  X.goHome = () => gl.on && flyTo(30, -124, { then: () => K.later(260, () => { if (S.tab === 'dog' && K.mode === 'garden') ACT.in(); }) });
   const spotOf = to => DIGS[to] ? [DIGS[to][0], DIGS[to][1] + 26] : SPOTS[to] ? SPOTS[to].stand : to === 'inpark' ? [1330, 84] : to === 'bella' && S.adv?.open ? [Quest.B.x - 26, Quest.B.z] : to === 'park' || to === 'bella' ? PARK.stand : to === 'home' ? [30, -124] : null;
   X.flyTo = to => { const p = gl.on && spotOf(to); return p ? flyTo(p[0], p[1], { then: () => K.later(260, () => { if (S.tab === 'dog' && K.mode === 'garden') Quest.run(to); }) }) : false; };
   // Max, please: from the menu, or a tap on his face. Near the ground over an open place: right there. Otherwise back to where he was
   X.land = () => {
-    if (!gl.on) return false; const a = G.at(), p = a.app && X.low && stand(a.app); if (p && !p.home) { aim = { here: 1 }; G.zoom(zOf(1.1)); return true; } return flyTo(K.d.x, K.d.z, { home: 1 });
+    if (!gl.on) return false; window.Sub?.leave(); const a = G.at(), p = a.app && X.low && stand(a.app); if (p && !p.home) { aim = { here: 1 }; G.zoom(zOf(1.1)); return true; } return flyTo(K.d.x, K.d.z, { home: 1 });
   };
 
   /* ---------- every picture ---------- */
@@ -104,11 +105,11 @@ const Planet = window.Planet = (() => {
     // coming down: the game looks from a certain height at every size. The planet comes to the same one by itself, so nothing swings when they change over. Not when you have chosen how to look
     if (!tilted && !G.st.fly && a.scale > .3 && a.scale < 1.4 && k && Quest.open(k)) { const h = clamp(Math.log(.4 / Math.max(.1, a.scale / 3)) / Math.log(4), 0, 1), n = [.29, .4, .54, 1][look().tilt ?? 1], b = Math.min(.66, n + .2 * clamp((1 - a.scale / 3) / .62, 0, 1)), q = n === 1 ? 1 : b + (.96 - b) * h, want = 90 - Math.atan(q / (q <= .6 ? 1 : Math.max(.1, 1 - (q - .6) * 2.25))) * DEG; G.st.tilt += clamp(want - a.tilt, -1, 1); }
     // a new place: the mist goes while you come down
-    if (k && a.scale > .5 && Quest.open(k) && !Quest.seen(k) && !G.st.fly) { X.come(k); mist(); }
-    block(k && X.low && a.scale > .5 && !G.st.fly && !Quest.open(k) ? k : null);
+    if (k && a.scale > .5 && Quest.open(k) && !Quest.seen(k) && !G.st.fly && !window.Plane?.on) { X.come(k); mist(); }
+    block(k && X.low && a.scale > .5 && !G.st.fly && !window.Plane?.on && !Quest.open(k) ? k : null);
     if (aim && !aim.here) { const f = G.st.fly; if (!f || f.t > .9) { const q = aim; if (q.home) { gone(); return down(a, { home: 1 }, 1); } const p = stand({ k: a.app?.k || 'garden', x: q.x, z: q.z }) || World3.near(q.x, q.z, World3.swim); return down(a, p.home ? { x: q.x, z: q.z } : p, 1); } }
-    else if (k && a.scale > IN && !G.st.fly && !window.Race?.going) { const p = stand(a.app); if (p) return down(a, p, aim ? 1 : 0); }
-    if (at && MORE[at] && X.low && z < .34 && !G.st.fly) { if (window.Locks?.stop('vet')) G.zoom(.5); else window.Rank?.land(at); }
+    else if (k && a.scale > IN && !G.st.fly && !window.Race?.going && !window.Plane?.on) { const p = stand(a.app); if (p) return down(a, p, aim ? 1 : 0); }
+    if (at && MORE[at] && X.low && z < .34 && !G.st.fly && !window.Plane?.on) { if (window.Locks?.stop('vet')) G.zoom(.5); else window.Rank?.land(at); }
     draw(o, z, at);
   }
   const gone = () => { mist(); };
@@ -139,8 +140,8 @@ const Planet = window.Planet = (() => {
       if (on) { taken.push(b); n.box = b; n.q.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)${n.k ? '' : ` scale(${u.toFixed(2)})`}`; if (!n.k) step_(z); } if (on !== n.on) { n.on = on; n.q.dataset.hid = on ? '' : '1'; }
     }
   }
-  ACT.farto = k => { if (window.Locks?.stop('vet')) return; if (gl.on && MORE[k]) { aim = null; tilted = false; G.fly(k, K.calm.matches); } };
-  function onTap(x, y) { const h = names?.L.find(n => n.on && x > n.box[0] - 4 && x < n.box[2] + 4 && y > n.box[1] - 4 && y < n.box[3] + 4); if (h && !(h.q.matches('.me') && Sea.tap(x, y, 1))) return h.q.click(); if (h || Sea.tap(x, y) || Herd.tap(x, y)) return; if (!X.low && S.tab === 'map') X.mapCard(X.card ? 0 : 1); }
+  ACT.farto = k => { if (window.Locks?.stop('vet')) return; if (gl.on && MORE[k]) { window.Sub?.leave(); aim = null; tilted = false; G.fly(window.Plane?.to(k) || k, K.calm.matches); } };
+  function onTap(x, y) { const h = names?.L.find(n => n.on && x > n.box[0] - 4 && x < n.box[2] + 4 && y > n.box[1] - 4 && y < n.box[3] + 4); if (h && !(h.q.matches('.me') && Sea.tap(x, y, 1))) return h.q.click(); if (h || window.Enter?.tap(x, y) || Sea.tap(x, y) || Herd.tap(x, y) || window.WalkTo?.tap(x, y)) return; if (!X.low && S.tab === 'map') X.mapCard(X.card ? 0 : 1); }
   function onMove(k) { if (k === 'two') { K.knows('look'); if (G.hand.two?.how === 'tilt' || G.hand.right) tilted = true; } else if (!X.low && ++spun === 4) X.did?.('world'); }
 
   /* ---------- a finger held still, looking down on the house ---------- */

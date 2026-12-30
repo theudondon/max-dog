@@ -188,7 +188,7 @@ const Make = (() => {
       ['rug-paw', rug((x, y, X, Y) => { const e = Math.abs(X) ** 4 + Math.abs(Y) ** 4, x_ = x - 50, y_ = (y - 14) * 2.5; if (e > 1) return null; if (e > .86) return 0; if (Math.hypot(x_ / 12, (y_ - 9) / 9) < 1 || [[-15, -4], [-6, -14], [6, -14], [15, -4]].some(([a, b]) => Math.hypot((x_ - a) / 4.6, (y_ - b) / 6.4) < 1)) return 2; return e > .74 ? 3 : 1; })]);
     // the outside of the house in any colour of wall paint: the boards become paint (slot 1), the frames and the stone stay
     const sidingOf = n => { const q = read(n), S_ = { 'e8dcb9': 2, 'eae0c0': 3 }; return pic(q.w, q.h, (x, y) => { const c = q.d[y * q.w + x]; if (!c) return null; const [r, g, b] = c, l = r * .3 + g * .59 + b * .11, tan = r - b > 26 && r >= g && g > b && r < 246; if (!tan) return c; if (n === 'h-home') { if (x >= 43 && x <= 83 && y >= 16 || x >= 83 && x <= 157 && y >= 5 && y <= 77) return c; } return slot(1, l < 172 ? 5 : l < 196 ? 0 : l < 210 ? 1 : l < 226 ? 3 : 4); }); };
-    L.push(['s-paint', sidingOf('s-cream')], ['h-paint', sidingOf('h-home')]);
+    L.push(['s-paint', sidingOf('s-cream')], ['h-paint', sidingOf('h-home')]); if (window.HomeLook) L.push(...HomeLook.pics(read, pic));
     // the edge of the front door: it is a real board now (round 26), in the red of its own rim
     { const q = read('leaf'), c = q.d[(q.h >> 1) * q.w + 1]; L.push(['leaf-e', pic(8, 8, () => c)]); }
     // roofs: the red one again in other colours

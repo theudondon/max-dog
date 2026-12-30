@@ -8,7 +8,7 @@ const Boat = window.Boat = (() => {
 
   /* ---------- in and out ---------- */
   function board() {
-    if (on || coming || !here()) return false; if (K.asleep()) { K.say(`${esc(S.name)} is asleep`, 1800); return true; } K.stop(); st.spot = null; st.open = false; const to = { x: b.x, z: b.z }, q = World3.route(d, to, true); coming = true; beep(620, .09, 'sine', .05, 880);
+    if (on || coming || !here()) return false; if (window.Locks?.stop('ins')) return true; if (K.asleep()) { K.say(`${esc(S.name)} is asleep`, 1800); return true; } K.stop(); st.spot = null; st.open = false; const to = { x: b.x, z: b.z }, q = World3.route(d, to, true); coming = true; beep(620, .09, 'sine', .05, 880);
     K.go_(q, () => { if (!coming) return; coming = false; K.busy = null; take(b.x, b.z); hop = { t: 0, l: .42, h: 26, y0: 0, y1: 8 }; }, dist(d, to) > 220 ? 200 : 130); K.busy = 'boat'; K.draw(); return true;
   }
   // he sits in it, here. Also when the planet hands him over in a boat

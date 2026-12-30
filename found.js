@@ -26,15 +26,19 @@ const Found = window.Found = (() => {
   const score = k => k === 'race' ? A().race?.best || 0 : MiniGames.mine(k), best = k => { const v = score(k); return k === 'race' ? `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}` : v.toLocaleString('en-GB'); };
   const all = () => Object.keys(KIND).flatMap(t => KIND[t][0]().map(k => t + '-' + k)).filter(one), one = id => { try { if (!RACES && id === 'b-race') return null; const v = KIND[id[0]]?.[1](id.slice(2)); return v && v[1] ? v : null; } catch { return null; } };
   function look() {
-    if (!ok()) return; const now = all(), s = stat(), f = s.found, B = Object.fromEntries(KIND.b[0]().map(k => [k, score(k)])), K = Object.keys(KIND).join(''); if (!f) { s.found = { L: now, n: 0, K, B }; return save(); }
+    if (!ok()) return; const now = all(), s = stat(), f = s.found, B = Object.fromEntries(KIND.b[0]().map(k => [k, score(k)])), K = Object.keys(KIND).join(''); if (!f) { s.found = { L: now, U: [], n: 0, K, B }; return save(); } if (!f.U) { f.U = f.n ? f.L.slice(-f.n) : []; f.n = 0; save(); badges(); }
     if (f.K !== K) { const k_ = f.K || 'plamdcgxr'; f.L.unshift(...now.filter(id => !k_.includes(id[0]) && !f.L.includes(id))); f.K = K; f.B = f.B || B; save(); }   // a kind that a new version adds: what he has of it is not news
-    let up = 0; for (const k in B) if (f.B[k] !== B[k]) { const id = 'b-' + k, i = f.L.indexOf(id), old = i >= 0 && i < f.L.length - (f.n || 0); if (i >= 0) { f.L.splice(i, 1); f.L.push(id); } if (old) f.n = (f.n || 0) + 1; f.B[k] = B[k]; up = 1; }   // a better score is news again
-    const more = now.filter(id => !f.L.includes(id)); if (!more.length) { if (up) { save(); badges(); } return; } f.L.push(...more); f.n = (f.n || 0) + more.length; save(); badges();
+    let up = 0; for (const k in B) if (f.B[k] !== B[k]) { const id = 'b-' + k, i = f.L.indexOf(id); if (i >= 0) { f.L.splice(i, 1); f.L.push(id); } f.B[k] = B[k]; up = 1; }   // a better score is news again
+    const more = now.filter(id => !f.L.includes(id)); if (!more.length) { if (up) { save(); badges(); } return; } f.L.push(...more); f.U.push(...more.filter(id => sect(id) && !f.U.includes(id))); save(); badges();
   }
+  // the kinds on the page of the dog house (level.js), and what belongs to each. The rest (a photo, a rank, a best score) is only in the long list
+  const SECT = { h: 'Medals', a: 'Animals', p: 'Places', l: 'Places', d: 'Dog friends', g: 'Games', c: 'Costumes', t: 'Tricks', x: 'Adventures' }, sect = id => SECT[id[0]];
+  const unseen = () => ok() ? (stat().found?.U || []).filter(id => sect(id) && one(id)) : [], news = h => unseen().filter(id => sect(id) === h);
+  // he has looked at this kind: its number goes
+  function saw(h) { const f = ok() && stat().found; if (!f?.U?.some(id => sect(id) === h)) return; f.U = f.U.filter(id => sect(id) !== h); save(); badges(); }
   setInterval(() => { try { look(); } catch (e) { console.error(e); } }, 2000);
-  const count = () => ok() ? stat().found?.n || 0 : 0, total = () => ok() ? (stat().found?.L || []).filter(one).length : 0;
-  let fresh = 0;   // the new ones stay marked as long as you are on the page
-  function open() { look(); fresh = count(); if (fresh) { stat().found.n = 0; save(); } if (sheet.open) sheet.close(); Home.kit.stop?.(); Pages.show('found'); badges(); }
+  const count = () => unseen().length, total = () => ok() ? (stat().found?.L || []).filter(one).length : 0;
+  function open() { look(); if (sheet.open) sheet.close(); Home.kit.stop?.(); Pages.show('found'); badges(); }
   let every = false;   // all of them, or the newest six
   // what he has nearly reached: goals of the games, adventures you can count, the next rank
   function near() {
@@ -44,16 +48,13 @@ const Found = window.Found = (() => {
     return Q.sort((a, b) => b[0] - a[0]).slice(0, 3);
   }
   function page() {
-    const L = [...(stat().found?.L || [])], neu = fresh ? L.splice(-fresh).reverse() : [], a = neu.filter(one), b = L.reverse().filter(one), tile = id => { const v = one(id); return `<li><span aria-hidden="true">${v[0]}</span><b>${v[1]}</b><small>${v[2]}</small></li>`; }, list = (q, c = '') => `<ul class="fo5 ${c}">${q.map(tile).join('')}</ul>`, Q = near(), num = v => Math.floor(v).toLocaleString('en-GB');
-    return `${a.length ? `<h2>New</h2>${list(a, 'new')}` : ''}${Q.length ? `<h2>Nearly there</h2><ul class="ne5">${Q.map(q => `<li><b>${q[1]}</b><small><span>${q[2]}</span><span>${num(q[3])} of ${num(q[4])}</span></small><span class="bar"><i style="width:${(q[0] * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul>` : ''}
-      ${b.length ? `<h2>${a.length ? 'Before that' : 'The newest'}</h2>${list(every ? b : b.slice(0, 6))}${b.length > 6 ? `<button class="mo5" data-do="foundall">${every ? 'Show fewer' : `Show all ${b.length}`}</button>` : ''}` : a.length ? '' : `<p class="mut">Nothing yet. Go out with ${N()} and look around.</p>`}`;
+    const L = [...(stat().found?.L || [])], b = L.reverse().filter(one), tile = id => { const v = one(id); return `<li><span aria-hidden="true">${v[0]}</span><b>${v[1]}</b><small>${v[2]}</small></li>`; }, list = q => `<ul class="fo5">${q.map(tile).join('')}</ul>`, Q = near(), num = v => Math.floor(v).toLocaleString('en-GB');
+    return `${Q.length ? `<h2>Nearly there</h2><ul class="ne5">${Q.map(q => `<li><b>${q[1]}</b><small><span>${q[2]}</span><span>${num(q[3])} of ${num(q[4])}</span></small><span class="bar"><i style="width:${(q[0] * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul>` : ''}
+      ${b.length ? `<h2>The newest</h2>${list(every ? b : b.slice(0, 6))}${b.length > 6 ? `<button class="mo5" data-do="foundall">${every ? 'Show fewer' : `Show all ${b.length}`}</button>` : ''}` : `<p class="mut">Nothing yet. Go out with ${N()} and look around.</p>`}`;
   }
   Home.ACT.foundall = () => { every = !every; const y = main.scrollTop; render(); main.scrollTop = y; };
   Home.ACT.found = open;
   // the line on his own page over the game
   const line = () => { if (!ok()) return ''; const n = count(), t = total(); return `<button class="fl5${n ? ' new' : ''}" data-do="found"><i>${n || ''}</i><span><b>${n ? `${n} new ${n === 1 ? 'thing' : 'things'}` : 'The game so far'}</b><small>${n ? `See what ${N()} has reached` : `${t} ${t === 1 ? 'thing' : 'things'} so far`}</small></span></button>`; };
-  // the page of the dog house shows them first, under "New". Seen there, the gold number goes
-  function seen() { look(); const n = count(); if (n) { fresh = n; stat().found.n = 0; save(); badges(); } return fresh; }
-  const news = () => fresh ? (stat().found?.L || []).slice(-fresh).reverse().filter(one).map(id => { const v = one(id); return { k: id, n: v[1], on: true, say: '', yes: `${v[2]}.`, html: v[0] }; }) : [];
-  return { seen, news, count, total, page, open, line, look, near, done: () => { fresh = 0; every = false; } };
+  return { saw, news, count, total, page, open, line, look, near, done: () => { every = false; } };
 })();

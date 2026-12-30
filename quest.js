@@ -300,7 +300,7 @@ const Quest = (() => {
     if (menu && ![17, 18, 19, 20, 21, 23].includes(i)) { menu = null; K.draw(); if (!i) return true; } if (chase) return true;
     if (i === 20) { if (!K.out) { menu = 'bella'; K.draw(); } else travel('bella'); return true; }
     if (K.out === 2 && [17, 18, 19, 23].includes(i)) { if (!A().open) travel('park'); else if (i === 17) travel('inpark'); else { const f = () => { menu = i === 23 ? 'parks' : 'old'; K.draw(); }; near({ x: 1210, z: 60 }) ? f() : K.walkTo({ x: PARK.stand[0] + (i === 23 ? 4 : 0), z: i === 23 ? 106 : 40 }, f); } return true; }
-    if (K.out === 2 && i >= 24 && i <= 27) { travel(Object.keys(DIGS)[i - 24]); return true; } if (K.out === 2 && [28, 29].includes(i)) { ACT.walk(); return true; } if (K.out === 2 && i === 21) { menu = 'sign'; st.spot = null; K.draw(); return true; } return false;
+    if (K.out === 2 && i >= 24 && i <= 27) { travel(Object.keys(DIGS)[i - 24]); return true; } if (K.out === 2 && (i === 29 || i === 28 && K.zoom > .6)) { ACT.walk(); return true; } if (K.out === 2 && i === 21) { menu = 'sign'; st.spot = null; K.draw(); return true; } return false;
   };
 
   /* ---------- the map: the real world from high up, with names, and a list under it ---------- */

@@ -11,6 +11,7 @@
   function now() {
     const u = K.using, p = window.Play?.on; if (K.out || K.mode !== 'room') return null; if (u) return { k: kin(u.k), kk: u.k, ref: u.aim, e: K.t - u.t0, on: 1 }; if (p) return { k: p.aim.k, q: p.q, ref: p.aim, e: K.t - p.t0, on: 1 };
     if (K.busy === 'walk' && K.aim) return { k: kin(K.aim.k), kk: K.aim.k, ref: K.aim, e: -1 }; if (K.busy === 'playgo' && Play.aim) return { k: Play.aim.k, q: Play.aim.q, ref: Play.aim, e: -1 };
+    if (Pool.on && Pool.on.q) { const [, x, z, w, h] = Pool.on.q; return { k: 'pool', T: Pool.on.q, q: { x: x + w / 2, z: z + h / 2 }, ref: Pool.on, e: ['go', 'aim'].includes(Pool.on.ph) ? -1 : 1 + K.t - (Pool.on.t0 || K.t), on: 1 }; }
     if (K.fly) { flyRef ||= { t: K.t }; return { k: 'ball', ref: flyRef, e: K.t - flyRef.t, on: 1 }; } flyRef = null;
     if (window.Bath?.on || window.Fun?.show) { watchRef ||= { t: K.t }; return { k: 'watch', ref: watchRef, e: K.t - watchRef.t, on: 1 }; } watchRef = null; return null;
   }
@@ -30,7 +31,7 @@
 
   // everybody is glad in a way of their own. u: seconds. It sets how the friend stands
   const way = (u, y = 0) => {
-    const g = G(), o = g.o, k = g.k, m = u % 1.2 / 1.2, up = calm() ? 0 : H.arc(m, 1); if (o.tub) { g.y = up * 2; if (m < .06) H.water(g, 2, 5); if (k === 'whale') g.spray = u % 5 < 1.1 ? 1 : 0; return; }
+    const g = G(), o = g.o, k = g.k, m = u % 1.2 / 1.2, up = calm() ? 0 : H.arc(m, 1); if (o.tub) { g.y = up * 7; if (m < .06) H.water(g, 4, 6); if (k === 'whale') g.spray = u % 5 < 1.1 ? 1 : 0; return; }
     if (['seal'].includes(k)) { g.p = Math.floor(u * 6) & 1 ? 'clap' : 'up'; g.y = y; } else if (k === 'turtle') { g.p = Math.floor(u * 2) & 1 ? 'walk1' : 'stand'; g.y = y; } else if (k === 'gull') { g.p = 'fly' + [0, 1, 2, 1][Math.floor(u * 9) & 3]; g.y = y + 5 + up * 5; } else if (['otter', 'fox'].includes(k)) { g.p = Math.floor(u * 8) & 1 ? 'walk1' : 'walk2'; g.h += calm() ? 0 : .16; g.y = y; }
     else if (['penguin', 'crab', 'duck'].includes(k)) { g.p = Math.floor(u * 6) & 1 ? 'walk1' : 'walk2'; g.y = y + up * 4; } else if (o.dog) { g.p = m < .5 ? 'jump' : 'bow'; g.y = y + (m < .5 ? up * 9 : 0); } else { g.y = y + up * (k === 'cow' ? 5 : 10); g.p = up > .25 ? 'jump' : 'stand'; } if (k === 'sheep' && !calm() && Math.random() < .03) K.bit('soap1', g.x + r(-8, 8), y + 16, g.z + 3, 14, .9);
   };
@@ -128,8 +129,8 @@
     const g = G(); g.did ||= []; if (!H.max()) return; if (!S.adv.shared) { S.adv.shared = 1; save(); K.say('Tap a thing in the house. They do it together!'); } const L = list(), F = OWN_WAY[g.k] || [], old = a => lately.lastIndexOf(a[0]), like = L.filter(a => F.includes(a[0]) && !g.did.includes(a[0])), more = L.filter(a => !g.did.includes(a[0]) && (a[0][0] !== 's' || Math.random() < .3)).sort((a, b) => old(a) - old(b)), T = n ? [...more, ...like] : [...like, ...more];
     for (const [k, f] of T.slice(0, 5)) { g.did.push(k); lately = [...lately.filter(q => q !== k), k].slice(-14); if (k === 'catch') { if ((yield* toss()) !== false) return; continue; } if (H.dist(g, d) > 90) yield { to: H.beside(g) }; g.h = H.to(g, d); H.look(); H.say([ICON[k] || 'eyes', 'ask'], 1); H.voice(g); yield 1.3; if (!H.max()) return; H.says(one(['happy', 'heart', 'laugh']), .9); yield .6; if (!H.max()) return; K.stop(); if (f() !== false && now()) { yield .2; return; } }
   }
-  function drop(g) { X.share = 0; if (g) { g.hold = null; g.gone_ = 0; if (g.lie || !g.o.fly && g.y > 3 && !g.way) { const p = K.near_(g.x, g.z + 16); g.x = p.x; g.z = p.z; } g.lie = 0; g.y = g.o.fly && g.way ? g.y : 0; g.spray = g.dive = 0; } for (const q of World3.kit) if (q.n === 'f-wardrobe' && window.Play?.on?.q !== q) { q.open = 0; q.y = 0; } }
-  V.share = { now, ask, drop, W, toss, join: function* (q) { try { yield* (W[q.k] || W.watch)(q); } finally { X.share = 0; } }, portrait };
+  function drop(g) { if (!V.side) X.share = 0; if (g) { g.hold = null; g.gone_ = 0; if (g.lie || !g.o.fly && g.y > 3 && !g.way) { const p = K.near_(g.x, g.z + 16); g.x = p.x; g.z = p.z; } g.lie = 0; g.y = g.o.fly && g.way ? g.y : 0; g.spray = g.dive = 0; } for (const q of World3.kit) if (q.n === 'f-wardrobe' && window.Play?.on?.q !== q) { q.open = 0; q.y = 0; } }
+  V.share = { way, place, during, leap, rest_, joyful, still, at, pick: q => (W[q.k] || W.watch)(q), now, ask, drop, W, toss, join: function* (q) { try { yield* V.share.pick(q); } finally { if (!V.side) X.share = 0; } }, portrait };
   // the portrait on the easel. The next picture he paints takes its place
   X.model = kk => !!portrait[kk]; X.unpaint = kk => { delete portrait[kk]; };
   { const was = X.things; X.things = T => { was?.(T); if (K.out || K.place !== 'home') return; for (const kk in portrait) { if (!STAND[kk]) { delete portrait[kk]; continue; } if (K.look_(kk) !== 3) continue; const n = (S.turn?.[kk] || 0) * Math.PI / 2, a = Math.cos(n - c.yaw); if (a < .5) continue; const f = { ...V.born(portrait[kk].k), p: 'stand' }, p = K.from_(kk, [0, 3]); V.small(T, f, p); } }; }

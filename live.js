@@ -67,7 +67,7 @@ const Live = window.Live = (() => {
   /* ---------- in the water ---------- */
   const splash = (n = 9) => { for (let i = 0; i < n; i++) K.bit('pour-w', d.x + r(-11, 11), r(4, 9), d.z + r(-2, 6), r(22, 46), .6); if (S.sound !== false && S.tab === 'dog') beep(190, .18, 'sine', .05, 80); };
   function water(dt) {
-    const now = K.out === 2 && K.mode === 'garden' && !X.air && World3.water(d.x, d.z); if (now !== wet) { wet = now; X.swim = now; if (now) { K.knows('swim'); splash(); } else if (!X.air) { splash(5); window.Bath?.soak(); K.later(500, shake); } else { window.Bath?.soak(); K.later(900, shake); } }
+    const now = !X.air && (K.out === 2 && K.mode === 'garden' && World3.water(d.x, d.z) || !K.out && K.mode === 'room' && !!World3.tubIn(d.x, d.z)); if (now !== wet) { wet = now; X.swim = now; if (now) { K.knows('swim'); splash(); } else if (!X.air) { splash(5); window.Bath?.soak(); K.later(500, shake); } else { window.Bath?.soak(); K.later(900, shake); } }
     if (!wet) return false; if (!K.way && !K.stick) d.p = Math.floor(K.t * 3) % 2 ? 'walk1' : 'walk2'; if ((K.way || K.stick) && Math.random() < dt * 5) K.bit('pour-w', d.x - Math.sin(d.h) * 10, 3, d.z + Math.cos(d.h) * 10, r(10, 22), .4); return true;
   }
   // out of the water he shakes himself dry
@@ -90,7 +90,7 @@ const Live = window.Live = (() => {
     swim: () => { let p = null; for (let i = 0; i < 40 && !p; i++) { const a = i * .3927, l = 40 + i * 5, q = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l }; if (World3.water(q.x, q.z) && World3.swim(q.x, q.z)) p = q; } if (!p) return false; const back = { x: d.x, z: d.z }; let n = 0; const on_ = () => { const q = about(90, 20, (x, z) => World3.water(x, z) && World3.swim(x, z)); if (!q || n++ > 1) { const b = World3.dry(back.x, back.z) ? back : World3.near(d.x, d.z); return go(b, () => wait(1.6, () => end()), 62, true); } go(q, on_, 52, true); }; go(p, on_, 70, true); return true; },
     // a pool in the garden: he takes a run and jumps in. The paddling pool: he hops in (pool.js)
     leap: () => { if (!Course.self(() => end())) return false; return true; },
-    pool: () => { const q = World3.pools.map(q => [Math.hypot(q[1] + q[3] / 2 - d.x, q[2] + q[4] / 2 - d.z), q]).sort((a, b) => a[0] - b[0])[0]; if (!q || q[0] > 420) return false; act = null; at = K.t + 8; return Pool.dive(q[1], 1); },
+    pool: () => { const q = World3.pools.filter(q => World3.homeOf(q) < 0).map(q => [Math.hypot(q[1] + q[3] / 2 - d.x, q[2] + q[4] / 2 - d.z), q]).sort((a, b) => a[0] - b[0])[0]; if (!q || q[0] > 420) return false; act = null; at = K.t + 8; return Pool.dive(q[1], 1); },
     paddle: () => { const q = World3.movers.find(q => q.n === 'pool' && !q.gone && dist(q, d) < 330); if (!q) return false; act = null; at = K.t + 8; return Pool.paddle(q, 1); },
     swing: () => { const t = oaks().filter(q => Math.hypot(q.x - d.x, q.z - d.z) < 330).sort((a, b) => dist(a, d) - dist(b, d))[0]; if (!t || !canSwing(t)) return false; act = null; return swing(t, 13); },
     fun_: () => { act = null; at = K.t + 9; return NewFun.self(); },   // a new thing of round 46: the camp fire, the hammock ...

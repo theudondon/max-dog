@@ -3,6 +3,10 @@
 // S.off: { day number: {n: note} } a day off. S.pause: the trial stands still. S.help: { id, why, at, dn } the child asked for help. S.olog: the same days for somebody with a dog of their own
 const Trial = window.Trial = (() => {
   const off = (dn = S.dn) => !!S.pause || !!S.off?.[dn], on_ = () => test() && !!S.kid?.joined, log = () => S.kid.log ||= [], P_ = { own: 1, late: .5, gone: 0 };
+  // the first day can be later than today: until then no job counts (S.off with first: 1). from: the day number of day 1, 0 when it has begun
+  const from = () => { let n = S.dn; if (!on_() || S.kid.days.length || !S.off?.[n]?.first) return 0; while (S.off[n]?.first) n++; return n; }, dayOf = (n, o = { weekday: 'long', day: 'numeric', month: 'long' }) => new Date(n * 864e5).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o }).replace(',', '');
+  // the message of a new day, before and on day 1. True: it was said
+  function hello() { const n = from(), of = { of: S.dn }; if (n) { note('dog', n - S.dn === 1 ? 'It starts tomorrow' : `${n - S.dn} days to go`, `Day 1 with ${S.name} is ${dayOf(n)}.`, null, null, of); return true; } if (on_() && !S.kid.days.length && S.off?.[S.dn - 1]?.first && !S.pause) { const t = [...S.tasks].filter(t => !t.emg).sort((a, b) => a.at - b.at)[0]; note('dog', 'It starts today', t ? `The first job is at ${time(t.at)}.` : `Day 1 with ${S.name}.`, null, null, of); return true; } return false; }
   const jobs_ = L => L.filter(t => (test() ? Plan.counts(t) : t.kind !== 'med' && t.rep !== false) && !t.mess).sort((a, b) => a.at - b.at), entry = L => jobs_(L).filter(t => !test() || !t.done || t.done.by === S.kid.name).map(t => [t.name, t.kind, t.at, sortOf(t, true) || 'gone', S.help?.id === t.id && !t.done ? 1 : 0, t.id]);
   const scoreOf = d => { const L = d.j.filter(q => !q[4]); return L.length ? Math.round(L.reduce((a, q) => a + P_[q[3]], 0) / L.length * 100) : 100; };
   const pad_ = () => { const L = log(), n = S.kid.days.length; while (L.length < n) L.unshift(null); if (L.length > n) L.length = n; return L; };
@@ -48,7 +52,7 @@ const Trial = window.Trial = (() => {
   // the mornings nobody knows: spread over the days, never the first one
   pickAlarms = () => { const w = Plan.get().wake, n = S.kid.len; S.emg = []; if (!w.on) return; for (let i = 0; i < Math.min(w.n, n - 1); i++) { const a = 1 + Math.floor((n - 1) * i / w.n), z = Math.floor((n - 1) * (i + 1) / w.n); S.emg.push(a + Math.floor(Math.random() * Math.max(1, z - a))); } };
   morning = () => { const w = Plan.get().wake; if (on_() && !off() && w.on && (S.emg || []).includes(S.kid.days.length) && S.kid.days.length < S.kid.len) S.tasks.unshift(newAlarm(wakeAt(S.kid.days.length))); };
-  return { close: close_, off, sum, weeks, week, forgive, dateOf, worst, best, log: pad_, scoreOf, WHY, askFor, helped, answer: answer_, again, pause, words, entry };
+  return { from, dayOf, hello, close: close_, off, sum, weeks, week, forgive, dateOf, worst, best, log: pad_, scoreOf, WHY, askFor, helped, answer: answer_, again, pause, words, entry };
 })();
 
 // the photos of the jobs. On this phone only, in a place of their own, so the save stays small. S.keepShots: week, end or never

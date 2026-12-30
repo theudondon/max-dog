@@ -103,7 +103,7 @@ function newDay() {
   S.dry = S.tasks.some(t => t.mess) ? 0 : S.dry + 1; S.dryBest = Math.max(S.dryBest, S.dry); S.wd = LIVE ? new Date().getDay() : (S.wd + 1) % 7;
   const all = [...S.tasks.filter(t => t.every !== 'once'), ...S.rest].map(t => ({ ...t, done: null, claim: null, mess: null, paid: 0, free: 0, bowl: 0 })); S.tasks = all.filter(t => activeOn(t, S.wd)); S.rest = all.filter(t => !activeOn(t, S.wd)); S.snooze = {}; Home.st.sel = null; morning();
   award('you'); award('kid'); newTrick();
-  if (test() && S.kid.days.length >= S.kid.len) window.End && End.call(); else if (!stayNote()) Trial.off() ? note('dog', S.pause ? `${S.name} is asleep` : 'A day off', S.pause ? 'He sleeps until you’re back.' : `${S.name} rests today. No jobs.`, null, null, { of: S.dn }) : note('dog', 'A new day', 'The list has started again.', null, null, { of: S.dn });
+  if (test() && S.kid.days.length >= S.kid.len) window.End && End.call(); else if (!stayNote() && !Trial.hello()) Trial.off() ? note('dog', S.pause ? `${S.name} is asleep` : 'A day off', S.pause ? 'He sleeps until you’re back.' : `${S.name} rests today. No jobs.`, null, null, { of: S.dn }) : note('dog', 'A new day', 'The list has started again.', null, null, { of: S.dn });
 }
 
 /* ---------- the child's score: on time counts whole, late counts half ---------- */
@@ -156,7 +156,7 @@ function finish(t, more = {}, o = {}) {
 function record(id) { const t = job(id), h = how(t); if (t.mess) return finish(t); if (t.kind === 'toilet' && h !== 'photo' && Out.asks()) return Out.sheet(t); if (h === 'tap' && ['food', 'water'].includes(t.kind) && !carer()) return Quest.pour(t.kind, t) || realSheet(t); if (h === 'photo') return photoSheet(t); if (h === 'type') return walkSheet(t); if (h === 'steps') return S.away || carer() ? stepsSheet(t) : Home.ACT.walk(t.id); finish(t); }
 // a bowl job when you are not beside the bowl
 function realSheet(t) { open(`<h2 id="sheet-h">Do it for real first</h2><p class="mut">${t.kind === 'food' ? `Did you give ${esc(S.name)} his food?` : `Did you give ${esc(S.name)} fresh water?`} Then you can fill his bowl here.</p><button class="go" id="ok">Yes, done</button>${closeB('Not yet')}`); on('#ok', () => finish(t)); return true; }
-function open(html) { sheet.innerHTML = html; if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; const c = sheet.querySelector('[data-close]'); if (c) c.onclick = () => sheet.close(); }
+function open(html) { sheet.innerHTML = html; const h_ = sheet.querySelector('h2'); if (h_ && !sheet.open) { h_.tabIndex = -1; h_.setAttribute('autofocus', ''); } if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; const c = sheet.querySelector('[data-close]'); if (c) c.onclick = () => sheet.close(); }
 const closeB = (w = 'Cancel') => `<button class="two plain" data-close>${w}</button>`;
 const on = (sel, fn, root = sheet) => root.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
 const bind = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
@@ -309,7 +309,7 @@ function lesson(n) {
     }, main);
   }
   function end() {
-    const r = l.q.length - missed.size; const won = n !== 'mix' && !(n in M); if (n !== 'mix') M[n] = Math.max(r, M[n] ?? 0); const grew = studied(), prize = won ? trophyWon(n) : ''; window.Steps?.count('lesson'); save(); setTimeout(() => award(who()), 600); const nx = n === 'mix' ? -1 : LESSONS.findIndex((_, i) => !(i in M));
+    const r = l.q.length - missed.size; const won = n !== 'mix' && !(n in M); if (n !== 'mix') M[n] = Math.max(r, M[n] ?? 0); const grew = studied(), told_ = window.Days?.learned(n, r, l.q.length), prize = won ? trophyWon(n) : ''; window.Steps?.count('lesson'); save(); setTimeout(() => award(who()), 600); const nx = n === 'mix' ? -1 : LESSONS.findIndex((_, i) => !(i in M));
     view('jump', `<h1>${r === l.q.length ? 'All right first time' : 'Lesson done'}</h1><p style="margin-top:8px">${r} of ${l.q.length} right first time${missed.size ? ', and you got the rest in the end' : ''}.</p>${prize}${runCard(grew)}<div class="say"><button class="go" id="nx">${nx < 0 ? 'Back to lessons' : 'Next lesson'}</button>${nx < 0 ? '' : '<button class="two plain" id="stop">That’s enough for now</button>'}</div>`);
     const out = () => { busy = false; go('learn'); }; $('nx').onclick = () => nx < 0 ? out() : lesson(nx); bind('stop', out);
   }
@@ -413,7 +413,7 @@ function render() {
   Menu.before(); $('tabs').hidden = false; $('tabs').style.gridTemplateColumns = `repeat(${L.length},1fr)`; const cur = ['things', 'map', 'house'].includes(S.tab) ? 'dog' : S.tab;
   Home.suit(); TABS.dog.splice(1, 2, ...Skin.size('max'));
   $('tabs').innerHTML = L.map(k => { const [i, w, h, t] = TABS[k]; return `<button data-tab="${k}"${cur === k ? ' aria-current="page"' : ''} aria-label="${esc(Menu.name(k))}">${Menu.icon(k)}<i class="n" hidden></i></button>`; }).join(''); if (S.tab === 'learn' && S.saw?.learn !== todayKey()) { S.saw = { ...S.saw, learn: todayKey() }; save(); }
-  on('[data-tab]', b => b.dataset.tab === 'sos' ? emergency() : b.dataset.tab === 'dog' && S.tab === 'dog' && !carer() ? Home.page() : b.dataset.tab === 'dog' && Home.X.land?.() || go(b.dataset.tab), $('tabs'));
+  on('[data-tab]', b => b.dataset.tab === 'sos' ? emergency() : b.dataset.tab === 'dog' && !carer() && Menu.at === 'full' ? Menu.home() : b.dataset.tab === 'dog' && S.tab === 'dog' && !carer() ? Home.page() : b.dataset.tab === 'dog' && Home.X.land?.() || go(b.dataset.tab), $('tabs'));
   if (shown !== S.tab) { shown = S.tab; page.hidden = true; void page.offsetWidth; } page.hidden = S.tab === 'dog' || Menu.SOLID.includes(S.tab) || S.tab === 'map' && (!Home.X.card || Home.X.low); $('shelfbar').hidden = true; $('buybar').hidden = true; shape(S.tab === 'dog' ? '' : Menu.SOLID.includes(S.tab) ? 'big solid' : S.tab === 'map' ? 'low nav' : 'nav');
   const y = main.scrollTop; TABS[S.tab][4](); main.scrollTop = y; Menu.after(); Home.draw(); if (typeof Tour !== 'undefined') Tour.check();
 }

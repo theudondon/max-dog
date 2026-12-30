@@ -114,7 +114,7 @@ const Play = window.Play = (() => {
   };
 
   /* ---------- start, stop, every moment ---------- */
-  const ok = () => S.tab === 'dog' && S.setup && !K.out && K.mode === 'room' && K.place === 'home' && !K.held && !K.fly && !carer() && !(S.away && parent()) && !Edit.on && !Walk.on && !Walk.room && !Tour_() && !window.Fun?.on && !window.Bath?.on && !X.map;
+  const ok = () => S.tab === 'dog' && S.setup && !K.out && K.mode === 'room' && K.place === 'home' && !K.held && !K.fly && !carer() && !(S.away && parent()) && !Edit.on && !Walk.on && !Walk.room && !Tour_() && (!window.Fun?.on || Fun.party && !Fun.show && !Fun.party.off && !X.fest) && !window.Bath?.on && !X.map;
   function go_to(way, start, k, q) { K.stop(); aim = { k, q }; if (!me) { K.st.open = false; K.st.step = 'free'; K.st.words = null; K.knows('things'); } K.idleAt = K.t + 60; K.go_([way], () => { if (K.busy !== 'playgo') return; start(); }, me ? 62 : 112); K.busy = 'playgo'; K.draw(); }
   function begin(A, q, back) {
     p = { A, q, aim, self: me, back: { ...back }, t0: K.t, n: -1, did: {}, z: K.zoom }; K.busy = 'play'; if (me) { if (q.n === 'f-fridge') { if (me === 2) p.snack = one(SNACKS); else p.none = 1; } return K.draw(); } if (K.zoom < 1.12 && K.deep) p.zoomed = 1;
@@ -133,7 +133,7 @@ const Play = window.Play = (() => {
   // a thing in the house, chosen by himself. Not the wardrobe: he does not change what you gave him to wear
   let lately = [];
   function self(nap) {
-    if (p || K.busy === 'playgo' || !ok()) return false; me = 1; const L = [...World3.kit.filter(q => BIG[q.n] && !['f-wardrobe', 'f-loo'].includes(q.n)).map(q => [q.n, q]), ...['plant', 'lamp', 'rug'].filter(k => !S.hide?.[k] && (k === 'rug' || STAND[k])).map(k => [k]), ...(K.ball.n && !K.held ? [['toy'], ['toy']] : [])].filter(a => !lately.includes(a[0])).sort(() => Math.random() - .5);
+    if (p || K.busy === 'playgo' || !ok() || window.Fun?.on) return false; me = 1; const L = [...World3.kit.filter(q => BIG[q.n] && !['f-wardrobe', 'f-loo'].includes(q.n)).map(q => [q.n, q]), ...['plant', 'lamp', 'rug'].filter(k => !S.hide?.[k] && (k === 'rug' || STAND[k])).map(k => [k]), ...(K.ball.n && !K.held ? [['toy'], ['toy']] : [])].filter(a => !lately.includes(a[0])).sort(() => Math.random() - .5);
     for (const [k, q] of nap ? [['doze'], ['lie']] : [...L.slice(0, 6), ['doze'], ['lie']]) {
       const A = q ? BIG[k] : ALONE[k] || SMALL[k]; let to = null; if (q) { for (const [a, b] of A.at(q)) { const o = World3.from_(q, a, b), n = K.near_(o.x, o.z); if (Math.hypot(n.x - o.x, n.z - o.z) < 14 && (Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) { to = { ...n, a }; break; } } } else { const n = A.spot(); if (n && (Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) to = n; }
       if (!to) continue; lately = [...lately, k].slice(-4); go_to(to, () => begin(A, q || A.q(), to), q ? q.n : ALONE[k] ? k : 's-' + k, q || A.q()); return true;

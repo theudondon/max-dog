@@ -14,7 +14,7 @@ const Menu = window.Menu = (() => {
     el.style.transform = `translateY(${to}px)`; el.style.borderRadius = `${r}px ${r}px 0 0`; inn.style.transform = `translateY(${-f * pad()}px)`;   // the icons hang under the clock when the page is open, and at the edge of the sheet when it is not
   }
   function set(k, move) {
-    at = k; app.dataset.menu = k; bar.inert = k === 'gone' || k === 'off'; body.inert = k !== 'full'; low.hidden = k !== 'gone';
+    at = k; app.dataset.menu = k; bar.inert = k === 'gone' || k === 'off'; body.inert = k !== 'full'; low.hidden = k !== 'gone'; grip.setAttribute('aria-label', k === 'full' ? 'Back to the game' : 'Open the page');
     if (k === 'gone' && !told) { told = true; tip.classList.add('on'); setTimeout(() => tip.classList.remove('on'), 2600); } else if (k !== 'gone') tip.classList.remove('on');
     put(Y(k === 'off' ? 'gone' : k), move);
   }
@@ -60,6 +60,10 @@ const Menu = window.Menu = (() => {
   addEventListener('pointercancel', e => { if (!d || e.pointerId !== d.id) return; const o = d; d = null; if (o.on) back(); });
   for (const z of [bar, low]) z.addEventListener('click', e => { if (performance.now() < moved) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
   low.addEventListener('click', () => step(1));
+  // the little line on top of the sheet is a button too, for a mouse and for VoiceOver: from a page to the game, and from the game to the page
+  const grip = document.createElement('button'); grip.id = 'mgrip'; grip.addEventListener('click', () => { if (!locked()) at === 'full' ? go('dog') : step(1); }); bar.prepend(grip);
+  // the dog house in an open menu: his page, and on his page its top. Never the game: that is a swipe down
+  const toHome = () => { if (S.tab !== 'things') return open_('things'); main_.scrollTo({ top: 0, behavior: quiet() ? 'auto' : 'smooth' }); };
   // sideways: the page beside this one comes with the finger, and past a quarter of the screen (or with a quick push) it is the open page
   let sd = null; const W = () => body.clientWidth, wide = e => { for (; e && e !== body; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; return false; };
   function side(dir) {
@@ -104,7 +108,7 @@ const Menu = window.Menu = (() => {
 
   const svg = '<svg viewBox="0 0 13 13" width="26" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8d9290" d="M4 0h5v4h4v5H9v4H4V9H0V4h4z"/><path fill="#5f6664" d="M4 12h5v1H4zM0 8h4v1H0zM9 8h4v1H9z"/></svg>';
   return {
-    before, after, off, step, drop, SOLID, name: k => k === 'dog' ? S.name : NAME[k], get at() { return at; }, get ghost() { return !!ghost || !!peek; },
+    before, after, off, step, home: toHome, drop, SOLID, name: k => k === 'dog' ? S.name : NAME[k], get at() { return at; }, get ghost() { return !!ghost || !!peek; },
     // the four pictures, all in the same light grey. A shade darker and a green line: here you are
     icon: k => `<span class="g_">${ICON[k] ? `<img class="sq" src="${Skin.art(ICON[k])}" alt="" style="width:26px;height:${ICON[k] === 'g-learn' ? 22 : 26}px">` : svg}</span>`,
     // the line where the game ends and the menu begins, for the camera and for the places of the names on the map

@@ -62,7 +62,7 @@ const Rank = window.Rank = (() => {
   // k: an animal, or something you did (own = 1)
   const see = () => K.gl.on ? 0 : Home.ACT.rank();   // on the planet the card only goes: he would lose his way
   function news(k, text, own) {
-    const a = ANIMALS[k]; if (a && !own) note('dog', `New animal: ${a[0].toLowerCase()}`, `${a[3]} ${met().length} of ${n_(ANIMALS)} met.`, see, null, { img: animal(k, 1) }); else note('dog', { boat: 'All aboard!', bottle: 'Bottle post!', parade: 'Penguin parade!', escort: 'Dolphin escort!', gold: 'Beach gold!' }[k] || k, text, see);
+    const a = ANIMALS[k]; if (a && !own) note('dog', `New animal: ${a[0].toLowerCase()}`, `${a[3]} ${met().length} of ${n_(ANIMALS)} met.`, see, null, { img: animal(k, 1) }); else note('dog', { boat: 'All aboard!', plane: 'Up you go!', bottle: 'Bottle post!', parade: 'Penguin parade!', escort: 'Dolphin escort!', gold: 'Beach gold!' }[k] || k, text, see);
   }
   function secret(k, text) { if (!S.adv || egg(k)) return false; S.adv.egg = { ...A().egg, [k]: 1 }; save(); news(k, text, 1); return true; }
   function land(k) { if (!S.adv || !FAR[k] || A().lands?.[k]) return; S.adv.lands = { ...A().lands, [k]: 1 }; save(); note('dog', `New land: ${FAR[k]}`, `${lands().length} of 5 far lands.`, see); }

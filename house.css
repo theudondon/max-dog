@@ -34,3 +34,16 @@
 .bk_5 dl{margin:0}.bk_5 dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--on5) 14%,transparent)}.bk_5 dt{font-size:16px;line-height:21px}.bk_5 dt small{display:block;font-size:14px;line-height:18px;color:inherit;opacity:.85}.bk_5 dd{flex:none;margin:0;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 .lb5{padding-top:12px;border-top:1px solid color-mix(in srgb,var(--on5) 14%,transparent)}.lb5 p{display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .p5 .ab5{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin:12px 0 -9px;padding:0;background:none;color:inherit;font-weight:600}
+
+/* 30 Dec 2026: the shop stands open at the bottom of Home */
+.p5 .sh5{margin:30px -24px 0;padding-top:21px;border-top:1px solid var(--hl)}.sh5>.jh5{padding:0 24px}.p5.p5.hs5 .sh5 .jh5 h2{margin:0}.sh5 .mny5{position:static;color:var(--ink)}
+.sh5 .parts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.clean.clean .sh5 .parts button{flex-direction:row;justify-content:flex-start;gap:6px;min-height:48px;padding:6px 6px;font-size:14px;letter-spacing:-.1px;line-height:18px}.sh5 .parts span{flex:none;width:30px;height:30px}.sh5 .parts span .sq{max-width:30px;max-height:30px;object-fit:contain}
+.sh5 .off5{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
+
+#shopin .tile{text-align:center}.clean.clean .sh5 .parts button{gap:4px;padding:6px 4px}
+.wl5 .ig5 [data-do^="icon:w-"]>span{transform:translateX(4px)}@media (max-width:350px){.clean.clean .sh5 .parts.parts button{justify-content:center}}
+/* a small number on the top corner of a kind: so many new ones in there. A new one has a dot */
+.hs5 .wl5 .chips_{padding-top:9px;margin-top:0}.wl5 .chips_ button{position:relative;overflow:visible}.nb5{position:absolute;top:-8px;right:-6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--sos);color:#fff;font:600 12px/20px var(--sys);font-style:normal;text-align:center;font-variant-numeric:tabular-nums}.nw5{position:relative}.nw5::after{content:'';position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--sos)}
+#app.flying #names .me{visibility:hidden}
+
+.wl5 .inv5{display:block;width:100%;min-height:48px;margin:12px 0 6px;padding:12px 18px;border-radius:14px;background:var(--go5);color:var(--on5);font:600 17px/22px var(--sys);text-align:center!important;justify-content:center}.wl5 p.inv5{background:var(--pale);color:var(--ink)}

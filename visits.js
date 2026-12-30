@@ -18,7 +18,7 @@ const Visits = window.Visits = (() => {
     penguin: { pre: 'vs-penguin-', v: 30, step: 5, high: 27, wide: 18, two: 1, one: 'The penguin' }, seal: { pre: 'vs-seal-', v: 34, step: 6, high: 21, wide: 26, two: 1 }, crab: { pre: 'vs-crab-', v: 38, step: 4, high: 19, wide: 30, two: 1 }, gull: { pre: 'vs-gull-', v: 92, step: 5, high: 30, wide: 28, fly: 28 }, turtle: { pre: 'vs-turtle-', v: 24, step: 6, high: 23, wide: 36, two: 1 },
     dolphin: { v: 46, high: 54, wide: 46, tub: 1, up: .62 }, orca: { v: 44, high: 56, wide: 46, tub: 1, up: .66 }, whale: { v: 40, high: 34, wide: 54, tub: 1, up: .76 }, nessie: { v: 44, high: 34, wide: 50, tub: 1, up: 1 }, fish: { v: 46, high: 32, wide: 46, tub: 1, up: 1, many: 'The fish' },
   };
-  const name = k => { if (KIND[k]?.dog) return Wild.PALS[k].n; const w = KIND[k]?.one || Mates.WHO[k]?.[0] || 'the ' + k; return w[0].toUpperCase() + w.slice(1); }, are = k => k === 'duck' || k === 'fish' ? 'are' : 'is';
+  const name = k => { if (KIND[k]?.dog) return Wild.PALS[k].n; const w = KIND[k]?.one || KIND[k]?.many || Mates.WHO[k]?.[0] || 'the ' + k; return w[0].toUpperCase() + w.slice(1); }, are = k => KIND[k]?.many ? 'are' : 'is';
   const friends = () => Object.keys(KIND).filter(k => A().mates?.[k] || A().pals?.[k]);
   const born = (k, i = 0) => ({ k, o: KIND[k], name: name(k), i, x: YARD.x, z: YARD.z, h: Math.PI, a: Math.PI / 2, p: 'stand', y: 0, leg: 0, up: .3, in: 0, way: null, then: null, lie: 0, hop: 0 });
 
@@ -48,19 +48,19 @@ const Visits = window.Visits = (() => {
   }
   // one picture for more sides: it still turns round when they look the other way
   let ready = false; function names() { if (ready || !K.E) return; ready = true; const R = ATLAS.r, M = ATLAS.mid; for (const n in R) if (n.startsWith('vs-') && n.endsWith('-side')) { const b = n.slice(0, -4); for (const v of views) if (!R[b + v]) { const q = v === 'back' && R[b + 'front'] ? b + 'front' : n; R[b + v] = [...R[n]]; if (q !== n) R[b + v] = [...R[n]]; if (M[n] !== undefined) M[b + v] = M[n]; } } for (const n of ['vs-penguin-stand', 'vs-penguin-walk1', 'vs-penguin-walk2', 'vs-penguin-bow']) R[n + '-front3'] = R[n + '-front']; }
-  const ALT = { jump: ['jump', 'hop'], bow: ['bow', 'sniff'], sit: ['sit', 'lie'], sleep: ['sleep', 'lie', 'sit'], eat: ['eat', 'eat1', 'sniff'], eat2: ['eat2', 'stand'], clap: ['clap', 'up'], fly0: ['fly0', 'stand'] }, known = {};
+  const ALT = { jump: ['jump', 'hop'], bow: ['bow', 'sniff'], sit: ['sit', 'lie'], sleep: ['sleep', 'lie', 'sit'], eat: ['eat', 'eat1', 'sniff'], eat2: ['eat2', 'stand'], clap: ['clap', 'up'], fly0: ['fly0', 'run1', 'stand'], fly1: ['fly1', 'stand'], fly2: ['fly2', 'run2', 'stand'] }, known = {};
   function pose(f) { const pre = f.o.pre || f.k + '-', key = pre + f.p; return known[key] ||= pre + ([f.p, ...(ALT[f.p] || [])].find(p => ATLAS.r[`${pre}${p}-side`]) || 'stand'); }
   // one friend in the picture. fun.js asks for it too
   function push(T, f, id) {
-    if (f.gone_) return; names(); if (f.hold) { const w = f.o.tub ? 0 : 6 + f.o.wide * .24; T.push({ n: f.hold, x: f.x + sin(f.h) * w, z: f.z - cos(f.h) * w, y: (f.y || 0) + (f.o.tub ? 40 : f.o.high * .3), front: 5, id, shade: 0, solid: 1, star: 1 }); } const o = f.o, base = { h: f.h, x: f.x, z: f.z, id, solid: 1, star: 1, hot: 1 }; if (!o.tub) { const t = { ...base, n: pose(f), y: f.y || 0, shade: f.lie || f.y > 14 ? 0 : o.herd ? 12 : 9, front: f.lie ? 30 : 0 }; T.push(t); Visits.wear?.(T, f, t); if (f.k === 'duck') for (const a of f.kids || []) T.push({ ...base, n: 'dl-' + a.p, h: a.h, x: a.x, z: a.z, y: a.y || 0, shade: 6 }); return; }
+    if (f.gone_) return; names(); if (f.tubAt) return Visits.share.inPool(T, f, id); if (f.hold) { const w = f.o.tub ? 0 : 6 + f.o.wide * .24; T.push({ n: f.hold, x: f.x + sin(f.h) * w, z: f.z - cos(f.h) * w, y: (f.y || 0) + (f.o.tub ? 40 : f.o.high * .3), front: 5, id, shade: 0, solid: 1, star: 1 }); } const o = f.o, base = { h: f.h, x: f.x, z: f.z, id, solid: 1, star: 1, hot: 1 }; if (!o.tub) { const t = { ...base, n: pose(f), y: f.y || 0, shade: f.lie || f.y > 14 ? 0 : o.herd ? 12 : 9, front: f.lie ? 30 : 0 }; T.push(t); Visits.wear?.(T, f, t); if (f.k === 'duck') for (const a of f.kids || []) T.push({ ...base, n: 'dl-' + a.p, h: a.h, x: a.x, z: a.z, y: a.y || 0, shade: 6 }); return; }
     T.push({ n: 'k-vtub', k: 'k-vtub', a: f.a, x: f.x, z: f.z, y: 0, id, solid: 1, hot: 1, shade: 20 }); const bob = calm() ? 0 : sin(K.t * 3 + f.i) * .8, y = LEVEL + (f.y || 0), wob = { ...base, shade: 0, front: 1 };
-    if (f.k === 'fish') { const rx = cos(c.yaw), rz = sin(c.yaw); [0, 1, 2].forEach(i => { const u = f.leaps?.[i], w = (i - 1) * 11 + (u === undefined ? sin(K.t * (1 + i * .3) + i * 2) * 3 : cl(u, 0, 1) * 10 * (i & 1 ? -1 : 1)), h = u === undefined ? 0 : 4 * u * (1 - u) * 2.5; if (f.up < .2) return; T.push({ ...wob, id, n: `vs-fish-${i}`, h: c.yaw + (i & 1 ? -1 : 1) * Math.PI / 2, x: f.x + rx * w, z: f.z + rz * w, y: y + h, grow: (u === undefined ? .55 : .7) + bob * .1 }); }); return; }
+    if (f.k === 'fish' || f.k === 'flyer') { const rx = cos(c.yaw), rz = sin(c.yaw); [0, 1, 2].forEach(i => { const u = f.leaps?.[i], w = (i - 1) * 11 + (u === undefined ? sin(K.t * (1 + i * .3) + i * 2) * 3 : cl(u, 0, 1) * 10 * (i & 1 ? -1 : 1)), h = u === undefined ? 0 : 4 * u * (1 - u) * 2.5; if (f.up < .2) return; T.push({ ...wob, id, n: `vs-${f.k}-${i}`, h: c.yaw + (i & 1 ? -1 : 1) * Math.PI / 2, x: f.x + rx * w, z: f.z + rz * w, y: y + h, grow: (u === undefined ? .55 : .7) + bob * .1 }); }); return; }
     const n = f.k === 'whale' || f.k === 'nessie' ? `vs-${f.k}-0` : `vs-${f.k}-${calm() ? 0 : (K.t * 3 + f.i | 0) % 4}`, H = ATLAS.r[n + '-side']?.[3] || 30, show = f.up * o.up * H + (f.y || 0) + bob; if (show > 2) { const t = { ...wob, n, y: LEVEL + Math.max(0, show - H), grow: Math.min(1, show / H) }; T.push(t); Visits.wear?.(T, f, t, LEVEL + show); }   // out of the water: first more of the body shows, only then it leaves the water
     if (f.spray) { const n = 1 + (K.t * 8 | 0) % 3; T.push({ ...wob, n: 'vs-blow' + n, h: undefined, x: f.x, z: f.z, y: y + (f.k === 'whale' ? 11 : 3) * Math.max(.2, f.up) + bob, front: 3 }); }
   }
 
   // a small picture of a friend, for the paper on the easel
-  function small(T, f, p) { names(); const o = f.o, n = o.tub ? f.k === 'fish' ? 'vs-fish-0' : `vs-${f.k}-0` : pose(f), H = ATLAS.r[n + '-side']?.[3] || 30; T.push({ n, h: c.yaw + Math.PI / 2 * 1.5, x: p.x, z: p.z, y: 17.5, big: Math.min(.5, 16 / H), front: 7, id: 0, shade: 0, solid: 1 }); }
+  function small(T, f, p) { names(); const o = f.o, n = o.tub ? f.k === 'fish' || f.k === 'flyer' ? `vs-${f.k}-0` : `vs-${f.k}-0` : pose(f), H = ATLAS.r[n + '-side']?.[3] || 30; T.push({ n, h: c.yaw + Math.PI / 2 * 1.5, x: p.x, z: p.z, y: 17.5, big: Math.min(.5, 16 / H), front: 7, id: 0, shade: 0, solid: 1 }); }
 
   /* ---------- how they walk ---------- */
   const water = (f, n = 4, h = 4) => { for (let i = 0; i < n; i++) K.bit(i & 1 ? 'drip3' : 'drip2', f.x + r(-15, 15), LEVEL + h, f.z + r(0, 8), r(18, 42), .55); };
@@ -76,10 +76,10 @@ const Visits = window.Visits = (() => {
   function kids(f, dt) { if (f.k !== 'duck' || !f.in) return; f.kids ||= [0, 1].map(i => ({ x: f.x, z: f.z, h: f.h, p: 'stand', leg: i * 3 })); let q = f; f.kids.forEach((a, i) => { const l = dist(a, q), m = i ? 15 : 22; if (l > m) { const s = Math.min(l - m, (30 + l) * dt * 1.6); a.leg += s; a.x += (q.x - a.x) / l * s; a.z += (q.z - a.z) / l * s; turn(a, to(a, q), dt * 9); a.p = Math.floor(a.leg / 3) & 1 ? 'walk1' : 'walk2'; } else a.p = 'stand'; a.y = f.y > 1 && !f.way ? f.y * .6 : 0; q = a; }); }
   const turnTub = (f, a, q) => { let g = a - f.a; g = Math.atan2(sin(g), cos(g)); if (Math.abs(g) > Math.PI / 2) g -= Math.sign(g) * Math.PI; f.a += g * Math.min(1, q); };
   // where they stand still: the tub turns its long side to you and they come up, the gull comes down
-  function settle(f, dt) { const o = f.o; kids(f, dt); if (o.tub) { turnTub(f, c.yaw, dt * 4); if (!f.dive) f.up += (1 - f.up) * Math.min(1, dt * 5); } else if (o.fly && !f.low && f.y > 0 && !f.act) { f.y = Math.max(0, f.y - dt * 46); f.p = f.y > 1 ? 'fly' + [0, 1, 2, 1][Math.floor(K.t * 9) & 3] : 'stand'; } }
+  function settle(f, dt) { const o = f.o; if (f.tubAt) return; kids(f, dt); if (o.tub) { turnTub(f, c.yaw, dt * 4); if (!f.dive) f.up += (1 - f.up) * Math.min(1, dt * 5); } else if (o.fly && !f.low && f.y > 0 && !f.act) { f.y = Math.max(0, f.y - dt * 46); f.p = f.y > 1 ? 'fly' + [0, 1, 2, 1][Math.floor(K.t * 9) & 3] : 'stand'; } }
 
   /* ---------- places in the house ---------- */
-  const clear = (x, z, w) => { if (!K.roomFree(x, z)) return false; if (w < 30) return true; for (const a of [-1, 1]) if (!K.roomFree(x + a * (w / 2 - 6) * cos(c.yaw), z + a * (w / 2 - 6) * sin(c.yaw))) return false; return true; }, door_ = (x, z) => Math.abs(x - DOOR.x) < 24 && z < 44;
+  const clear = (x, z, w) => { if (!K.roomFree(x, z) || g && taken(x, z, w)) return false; if (w < 30) return true; for (const a of [-1, 1]) if (!K.roomFree(x + a * (w / 2 - 6) * cos(c.yaw), z + a * (w / 2 - 6) * sin(c.yaw))) return false; return true; }, door_ = (x, z) => Math.abs(x - DOOR.x) < 24 && z < 44;
   // a place for every one of them. m: the middle they stand round, all: through the whole house. The big ones choose first. keep: places that are taken
   function places(F, m, all, keep = []) {
     const L = [], R = World3.rooms, own = R.findIndex(o => m.x > o.x1 && m.x < o.x2 && m.z > o.z1 && m.z < o.z2); R.forEach((o, i) => { for (let x = o.x1 + 12; x < o.x2 - 11; x += 7) for (let z = o.z1 + 16; z < o.z2 - 11; z += 7) if (K.roomFree(x, z) && !door_(x, z)) L.push({ x, z, i }); });
@@ -98,9 +98,12 @@ const Visits = window.Visits = (() => {
 
   /* ---------- one friend comes by ---------- */
   let g = null, life = null, todo = [], wait = 0, act = null, menu = 0, quiet = 0, next = 0, cam = 0;
-  const say = (L, stay) => Emo.say(g, [].concat(L), { high: g.o.high, stay }), says = (L, stay) => Emo.say(d, [].concat(L), { high: 34, stay }), hearts = (f = g, n = 3) => { for (let i = 0; i < n; i++) K.later(i * 120, () => { K.bit('heartp', f.x + r(-9, 9), r(20, 32), f.z + 4, r(11, 17), 1.5); K.dirty(); }); };
+  const more = [], asked = []; let side = null;   // more: the other guests, { g, life, todo, wait, act }. side: one of them, while it is its turn
+  const turn1 = (o, f) => { const was = [g, life, todo, wait, act, cam, side], door = K.doorTo; ({ g, life, todo, wait, act } = o); side = o; try { return f(); } finally { Object.assign(o, { g, life, todo, wait, act }); [g, life, todo, wait, act, cam, side] = was; if (side !== o && !K.doorTo && door && more.some(q => q.g && (q.g.way && q.g.z < 40))) K.doorTo = 1; } };
+  const all = () => [g, ...more.map(o => o.g)].filter(Boolean), taken = (x, z, w) => { const me = g; for (const o of [side ? lead_ : null, ...more.map(q => q.g)]) { if (!o || o === me || !o.in) continue; const p = o.way?.at(-1) || o; if (hyp(p.x - x, (p.z - z) * 1.4) < (w + o.o.wide) * .42) return true; } return false; }; let lead_ = null;
+  const say = (L, stay) => Emo.say(g, [].concat(L), { high: g.o.high, stay }), says = (L, stay) => side ? 0 : Emo.say(d, [].concat(L), { high: 34, stay }), hearts = (f = g, n = 3) => { for (let i = 0; i < n; i++) K.later(i * 120, () => { K.bit('heartp', f.x + r(-9, 9), r(20, 32), f.z + 4, r(11, 17), 1.5); K.dirty(); }); };
   // Max joins in, unless you walk him or he is busy with something you asked for
-  const max = () => { if (K.busy === 'guest') return !K.way; if (K.busy || K.stick || K.out || K.way || K.held || K.fly || d.p === 'sleep' || K.t < rest_) return false; K.busy = 'guest'; return true; }, mine = () => K.busy === 'guest'; let rest_ = 0;
+  const max = () => { if (side) return false; if (K.busy === 'guest') return !K.way; if (K.busy || K.stick || K.out || K.way || K.held || K.fly || d.p === 'sleep' || K.t < rest_) return false; K.busy = 'guest'; return true; }, mine = () => !side && K.busy === 'guest'; let rest_ = 0;
   const M = (p, h, y = 0) => { if (!mine() || K.way) return; d.p = p; d.y = y; if (h !== undefined) d.h = h; }, look = () => M(d.p === 'sit' ? 'sit' : 'stand', to(d, g)), go = (p, sp) => { if (!mine()) return; K.go_([p], () => { d.p = 'stand'; }, sp); K.busy = 'guest'; };
   const arc = (u, h) => 4 * u * (1 - u) * h, hops = (n, h = 7, both) => [n * .4, u => { const w = u * n % 1, k = calm() ? 0 : arc(w, h); if (!g.o.tub) { g.y = k; g.p = k > 1.5 ? 'jump' : 'stand'; } else g.y = k * .2; if (both) { const v = calm() ? 0 : arc((w + .5) % 1, 5); M(v > 1.5 ? 'jump' : 'stand', to(d, g), v); } }], still = () => { g.y = 0; if (!g.o.tub) g.p = 'stand'; M('stand'); };
 
@@ -148,21 +151,40 @@ const Visits = window.Visits = (() => {
 
   // the whole visit
   function* call() {
-    if (!calm()) { yield .7; } K.doorTo = 1; g.in = 1; cam = 1; yield { way: [DOOR] }; K.doorTo = 0; for (let i = 0; i < 50 && mine() && K.way; i++) yield .1; yield { to: beside(g) }; if (!g.o.tub) g.p = 'stand'; g.h = to(g, d); voice(g); max(); look(); cam = 0; yield .35; yield* DO.sniff();
-    const own = [...(OWN[g.k] || [])]; todo = [own.shift(), () => Visits.share.ask(0), one([DO.hop, DO.chase]), () => Visits.share.ask(1), own.shift() || DO.look, () => Visits.share.ask(2), one([DO.look, DO.hop, DO.nap])]; yield* rest_of();
+    if (!calm()) { yield .7; } K.doorTo = 1; g.in = 1; cam = side ? 0 : 1; yield { way: [DOOR] }; K.doorTo = 0; for (let i = 0; i < 50 && mine() && K.way; i++) yield .1; yield { to: beside(g) }; if (!g.o.tub) g.p = 'stand'; g.h = to(g, d); voice(g); max(); look(); cam = 0; yield .35; yield* DO.sniff();
+    const own = [...(OWN[g.k] || [])]; todo = [own.shift(), () => Visits.share.ask(0), one([DO.hop, DO.chase]), () => Visits.share.ask(1), own.shift() || DO.look, () => Visits.share.ask(2), one([DO.look, DO.hop, DO.nap])]; Visits.share.first?.(g, todo); yield* rest_of();
   }
   // what is still to come of the visit. With Max busy at something in the house the friend goes and does it with him, and then goes on here (share.js)
-  function* rest_of() { while (todo.length) { if (g.off) break; const f = todo.shift(); if (f) yield* f(); if (!g.o.tub && !g.o.fly) g.y = 0; if (g.off) break; g.h = to(g, d); yield r(.8, 1.8); } yield* leave_(); }
+  function* rest_of() { if (g.tubAt) yield* Visits.share.swim(); while (todo.length || g.till > K.t && !g.off) { if (!todo.length) todo = Visits.share.again(g, DO, OWN[g.k]); if (g.off) break; const f = todo.shift(); if (f) yield* f(); if (!g.o.tub && !g.o.fly) g.y = 0; if (g.off) break; g.h = to(g, d); yield r(.8, 1.8); } yield* leave_(); }
   function together() {
     const q = Visits.share?.now(); if (!q || !g.in || g.off || q.ref === g.ref || cam) return; g.ref = q.ref; g.with = q; const b = K.ball; if (b && b.y && !K.fly && K.busy !== 'play') { b.y = 0; Object.assign(b, K.near_(b.x, b.z)); } Visits.share.drop(g); g.way = act = null; wait = 0; if (!g.o.tub) g.p = 'stand';
-    life = (function* () { yield .25; yield* Visits.share.join(q); g.with = null; Visits.share.drop(g); if (g.off) return yield* leave_(); if (dist(g, d) < 13 + g.o.wide / 3) yield { to: beside(g) }; g.h = to(g, d); yield r(.6, 1.2); yield* rest_of(); })();
+    const slow = side ? .15 + more.indexOf(side) * .35 : .25; life = (function* () { yield slow; yield* Visits.share.join(q); g.with = null; Visits.share.drop(g); if (g.off) return yield* leave_(); if (dist(g, d) < 13 + g.o.wide / 3) yield { to: beside(g) }; g.h = to(g, d); yield r(.6, 1.2); yield* rest_of(); })();
   }
-  function* leave_() { g.off = 2; g.y = g.o.fly ? g.y : 0; if (max()) look(); say(['paw', 'heart'], 1.6); voice(g); K.say(`Bye! Come again soon`, 2400); yield 1.3; K.doorTo = 1; if (mine() && dist(d, g) < 130) { M('stand', to(d, DOOR)); } yield { to: DOOR }; yield { way: [YARD] }; K.doorTo = 0; g.in = 0; }
+  function* leave_() { g.off = 2; if (g.tubAt) yield* Visits.share.back(); g.y = g.o.fly ? g.y : 0; if (max()) look(); say(['paw', 'heart'], 1.6); voice(g); K.say(more.length ? `Bye, ${g.name.replace(/^The /, 'the ')}!` : `Bye! Come again soon`, 2400); yield 1.3; K.doorTo = 1; if (mine() && dist(d, g) < 130) { M('stand', to(d, DOOR)); } yield { to: DOOR }; yield { way: [YARD] }; K.doorTo = 0; g.in = 0; }
   const bell = () => { beep(660, .16); setTimeout(() => beep(520, .24), 180); };
   function start(k) {
     if (g || !KIND[k]) return false; g = born(k); life = call(); wait = 0; act = null; menu = 0; quiet = back = 0; next = r(100, 170); K.stop(); d.p = 'stand'; K.busy = 'guest'; const q = A().calls || { n: {} }; S.adv.calls = { n: { ...q.n, [k]: (q.n[k] || 0) + 1 }, last: k, at: Date.now() }; save(); bell(); const meet = K.near_(-4, 66); if (dist(d, meet) > 46 || behind(d)) go(meet, 112); K.later(600, () => { if (g && !K.stick && !K.way) { d.h = to(d, DOOR); K.dirty(); } }); K.say(`The doorbell! ${g.name} ${are(k)} here`, 3200); return true;
   }
-  function over() { if (!g) return; Visits.share?.drop(g); Emo.hush(g); const b = ball(); if (b && b.y && !K.fly) { b.y = 0; Object.assign(b, K.near_(b.x, b.z)); } g = life = act = null; cam = 0; if (mine()) { K.stop(); d.p = 'sit'; } if (K.doorTo && !K.busy) K.doorTo = 0; K.draw(); }
+  // you asked this one to come (level.js). It waits until you are at home and he is awake
+  const HERE = 4; function invite(k) {
+    if (!KIND[k]) return false; const w = name(k); if (all().some(o => o.k === k)) { goto_(); K.say(`${w} ${are(k)} here already`, 2600); return true; } if (all().length + asked.length >= HERE) { goto_(); K.say('The house is full. Say goodbye to a friend first', 3600); return false; }
+    if (!asked.some(q => q.k === k)) asked.push({ k, till: Date.now() + 9e5 }); goto_(); if (K.asleep()) K.say(`${w} will come when ${N()} is awake`, 3600); return true;
+  }
+  function goto_() { window.Fun?.party && 0; if (S.tab !== 'dog') go_('dog'); Quest.menu = null; st.open = false; st.words = null; if (K.gl.on || X.map) X.goHome?.(); else if (K.out) ACT.in(); K.draw(); } const go_ = t => window.go(t);
+  function come() {
+    if (!asked.length) return; while (asked.length && asked[0].till < Date.now()) asked.shift(); const q = asked[0]; if (!q || !here() || S.tab !== 'dog' || Tour_() || K.asleep() || window.Fun?.on || K.t < come.at) return; if (!g && (K.busy && K.busy !== 'guest' || K.held)) return; if (g && (cam || !g.in)) return;
+    asked.shift(); come.at = K.t + 2.6; const k = q.k; if (!g) { start(k); if (g) { g.till = K.t + 300; } return; }
+    const f = born(k, more.length + 1), o = { g: f, life: null, todo: [], wait: 0, act: null }; f.till = K.t + 300; more.push(o); turn1(o, () => { life = call(); }); const c_ = A().calls || { n: {} }; S.adv.calls = { n: { ...c_.n, [k]: (c_.n[k] || 0) + 1 }, last: k, at: Date.now() }; save(); bell(); K.say(`The doorbell! ${f.name} ${are(k)} here`, 3000);
+  } come.at = 0;
+  // the others: each its own turn. When the first one goes home, the next one is the first
+  function others(dt) {
+    lead_ = g; for (const o of [...more]) { turn1(o, () => { if (K.asleep()) g.off ||= 1; together(); step(dt); }); if (!o.g) more.splice(more.indexOf(o), 1); } if (!g) next1();
+  }
+  function next1() { const o = more.find(q => q.g?.in) || more[0]; if (!o) return; more.splice(more.indexOf(o), 1); ({ g, life, todo, wait, act } = o); lead_ = g; }
+  // you tap one of them: now that one plays with Max
+  function first(o) { if (!g || cam || !o.g.in || o.g.off) return; const was = { g, life, todo, wait, act }; ({ g, life, todo, wait, act } = o); Object.assign(o, was); lead_ = g; }
+  function overAll() { for (const o of more.splice(0)) if (o.g) { Emo.hush(o.g); } if (g) Emo.hush(g); over(); }
+  function over() { if (!g) return; if (side) { Visits.share?.drop(g); Emo.hush(g); g = life = act = null; return; } Visits.share?.drop(g); Emo.hush(g); const b = ball(); if (b && b.y && !K.fly) { b.y = 0; Object.assign(b, K.near_(b.x, b.z)); } g = life = act = null; cam = 0; if (mine()) { K.stop(); d.p = 'sit'; } if (K.doorTo && !K.busy) K.doorTo = 0; K.draw(); }
 
   /* ---------- when ---------- */
   const home = () => S.setup && S.adv && K.place === 'home' && !carer() && !(S.away && parent()) && !X.map && !K.gl.on && !window.Walk?.on && !window.Walk?.room && !window.Edit?.on && !X.wall, here = () => home() && !K.out && K.mode === 'room';
@@ -171,12 +193,12 @@ const Visits = window.Visits = (() => {
   function who() { const L = friends(), q = A().calls?.n || {}, last = A().calls?.last; if (!L.length) return null; const least = Math.min(...L.map(k => q[k] || 0)), P = L.filter(k => (q[k] || 0) === least && (L.length < 2 || k !== last)); return one(P.length ? P : L.filter(k => k !== last).length ? L.filter(k => k !== last) : L); }
   let feast = 0, left = 0, back = 0;   // feast: after a party nobody comes for a while. left: when he went out, back: he has just come home and somebody was waiting for that
   function due(dt) {
-    if (window.Fun?.party) { quiet = back = 0; feast = Date.now(); return; } if (K.out || K.place !== 'home') { left ||= Date.now(); return; } if (!here() || S.tab !== 'dog') return; if (left) { back = Date.now() - left > 15000 && Math.random() < .75 ? K.t + 4 : 0; left = 0; } quiet += dt; const q = A().calls, L = friends(); if (!L.length) return; const fresh = L.some(k => !q?.n?.[k]), ago = q || feast ? (Date.now() - Math.max(q?.at || 0, feast)) / 1000 : 1e9, need = fresh ? q ? 30 : 12 : next || (next = r(20, 45)); if ((quiet > need || back && K.t > back) && (ago > (fresh ? 60 : 150) || ago < 0) && calmNow()) start(who());
+    if (asked.length) return;    if (window.Fun?.party) { quiet = back = 0; feast = Date.now(); return; } if (K.out || K.place !== 'home') { left ||= Date.now(); return; } if (!here() || S.tab !== 'dog') return; if (left) { back = Date.now() - left > 15000 && Math.random() < .75 ? K.t + 4 : 0; left = 0; } quiet += dt; const q = A().calls, L = friends(); if (!L.length) return; const fresh = L.some(k => !q?.n?.[k]), ago = q || feast ? (Date.now() - Math.max(q?.at || 0, feast)) / 1000 : 1e9, need = fresh ? q ? 30 : 12 : next || (next = r(20, 45)); if ((quiet > need || back && K.t > back) && (ago > (fresh ? 60 : 150) || ago < 0) && calmNow()) start(who());
   }
   function tick(dt) {
-    if (window.Edit?.on || window.Walk?.on || window.Walk?.room) { if (g) over(); return false; } if (!g) { due(dt); return false; } if (!home() && !K.out) { over(); return false; } if (K.stick) rest_ = K.t + 2.5;
-    if (K.asleep()) g.off ||= 1; if (K.out) { g.gone = (g.gone || 0) + dt; if (g.gone > 25) { over(); return false; } if (g.gone > .5) return true; } else g.gone = 0;
-    if (menu && K.t > menu) { menu = 0; K.draw(); } K.step = dt * 60; together(); step(dt); if (!g) return true; if (mine() && !K.way && d.p === 'stand' && Math.random() < dt * 1.2 && !act) d.h += r(-.1, .1); return true;
+    if (window.Edit?.on || window.Walk?.on || window.Walk?.room) { if (g) overAll(); return false; } come(); if (!g) { due(dt); return false; } if (!home() && !K.out) { overAll(); return false; } if (K.stick) rest_ = K.t + 2.5;
+    if (K.asleep()) g.off ||= 1; if (K.out) { g.gone = (g.gone || 0) + dt; if (g.gone > 25) { overAll(); return false; } if (g.gone > .5) return true; } else g.gone = 0;
+    if (menu && K.t > menu) { menu = 0; K.draw(); } K.step = dt * 60; lead_ = g; together(); step(dt); others(dt); if (!g) return true; if (mine() && !K.way && d.p === 'stand' && Math.random() < dt * 1.2 && !act) d.h += r(-.1, .1); return true;
   }
   function step(dt) {
     if (g.way) { if (calm()) { const p = g.way.at(-1); g.x = p.x; g.z = p.z; g.way = [p]; } walk(g, dt); return; } if (!g.off || g.off === 1) settle(g, dt); else if (g.o.tub) settle(g, dt);
@@ -187,16 +209,16 @@ const Visits = window.Visits = (() => {
   /* ---------- in the picture ---------- */
   const ID = 1000, shown = () => g && g.in && S.setup && (!K.out || Home.door[2] > .05 && !K.gl.on);
   { const was = X.tick; X.tick = dt => { const b = was?.(dt); return tick(dt) || b; }; }
-  { const was = X.things; X.things = T => { was?.(T); if (shown()) push(T, g, ID); }; }
+  { const was = X.things; X.things = T => { was?.(T); if (shown()) push(T, g, ID); if (S.setup && (!K.out || Home.door[2] > .05 && !K.gl.on)) more.forEach((o, i) => { if (o.g?.in) push(T, o.g, ID + 100 + i); }); }; }
   // while somebody comes in, you see them both
   { const was = X.cam; X.cam = w => { const q = was?.(w); if (q || !g || !(cam || g.in && !g.off) || !mine() && !g.with || K.out || S.tab !== 'dog' || K.zoom < .5) return q; return { x: d.x + cl((g.x - d.x) / 2, -42, 42), z: d.z + cl((Math.max(14, g.z) - d.z) / 2, -50, 50) }; }; }
   { const was = X.quiet; X.quiet = () => !!was?.() || !!g; }
   { const was = X.talk; X.talk = b => { const w = was?.(b); if (w !== undefined || !g || !menu || K.out || b || st.words || st.open || g.off) return w; return { w: `${g.name} ${are(g.k)} visiting`, L: g.in && !g.with ? [['Play together', 'guestplay'], ['Say goodbye', 'guestbye']] : [['Say goodbye', 'guestbye']], x: 'guestoff' }; }; }
-  { const was = X.tap; X.tap = (i, p) => { if (i !== ID || !g) return was?.(i, p); if (g.off) return true; voice(g); hearts(); if (!act && !g.way) { act = null; const y0 = g.o.fly ? g.y : 0; act = { t: 0, l: .45, f: u => { g.y = y0 + (calm() ? 0 : arc(u, 6)); } }; } menu = K.t + 7; K.draw(); return true; }; }
+  { const was = X.tap; X.tap = (i, p) => { const o_ = more[i - ID - 100]; if (o_?.g) { first(o_); i = ID; } if (i !== ID || !g) return was?.(i, p); if (g.off) return true; voice(g); hearts(); if (!act && !g.way) { act = null; const y0 = g.o.fly ? g.y : 0; act = { t: 0, l: .45, f: u => { if (g) g.y = y0 + (calm() ? 0 : arc(u, 6)); } }; } menu = K.t + 7; K.draw(); return true; }; }
   // the next thing the two of them do, now
-  ACT.guestplay = () => { menu = 0; if (g && g.in && !g.off && !g.with) { Visits.share.drop(g); g.way = act = null; wait = 0; if (!g.o.tub) g.p = 'stand'; life = (function* () { yield* Visits.share.ask(1); yield* rest_of(); })(); } K.draw(); };
+  ACT.guestplay = () => { menu = 0; if (g && g.in && !g.off && !g.with) { Visits.share.drop(g); g.way = act = null; wait = 0; if (!g.o.tub) g.p = 'stand'; life = (function* () { if (g.tubAt) yield* Visits.share.back(); yield* Visits.share.ask(1); yield* rest_of(); })(); } K.draw(); };
   ACT.guestbye = () => { menu = 0; if (g && !g.off) { g.off = 1; act = null; wait = 0; if (g.in && g.way && g.z > 16) g.way = null; } K.draw(); }; ACT.guestoff = () => { menu = 0; K.draw(); };
-  return { friends, born, push, walk, send, settle, places, voice, water, name, are, pics, start, who, KIND, DOOR, YARD, bell,
+  return { friends, born, pose, push, walk, send, settle, places, voice, water, name, are, pics, start, who, KIND, DOOR, YARD, bell,
     // the party takes over whoever is already here
-    hand: () => { const f = g; if (g) { Visits.share?.drop(g); Emo.hush(g); g = life = act = null; cam = 0; } return f; }, stop: over, quit: over, small, hands: { max, mine, M, look, go, say, says, hearts, beside, somewhere, clear, behind, arc, splash, water, to, dist, calm, voice }, get on() { return !!g; }, get guest() { return g; }, get quiet() { return quiet; }, set quiet(v) { quiet = v; } };
+    hand: () => { for (const o of more.splice(0)) { Visits.share?.drop(o.g); Emo.hush(o.g); } asked.length = 0; const f = g; if (g) { Visits.share?.drop(g); Emo.hush(g); g = life = act = null; cam = 0; } return f; }, stop: overAll, quit: overAll, invite, all, as: (f, h) => turn1({ g: f, life: null, todo: [], wait: 0, act: null }, h), get side() { return side; }, get asked() { return asked.map(q => q.k); }, small, hands: { max, mine, M, look, go, say, says, hearts, beside, somewhere, clear, behind, arc, splash, water, to, dist, calm, voice }, get on() { return !!g; }, get guest() { return g; }, get quiet() { return quiet; }, set quiet(v) { quiet = v; } };
 })();

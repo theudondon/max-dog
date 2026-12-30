@@ -46,3 +46,4 @@ html{scrollbar-width:none}*{scrollbar-width:none}::-webkit-scrollbar{display:non
 }
 /* Safari tints the strip behind its own bar with the colour of the page: cream, as long as the menu lies there */
 @media (max-width:480px){html:has(#app[data-menu=icons]:not(.editing,.racing,.dipping)):not(:has(.touring)),html:has(#app[data-menu=icons]:not(.editing,.racing,.dipping)):not(:has(.touring)) body{background:var(--bg)}}
+#mgrip{position:absolute;left:50%;top:0;width:96px;height:24px;min-height:0;margin-left:-48px;padding:0;background:none;touch-action:none}
