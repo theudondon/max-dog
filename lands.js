@@ -60,6 +60,6 @@ const Lands = window.Lands = (() => {
   // the dark moment at a door
   // the button of the sea race stays outside
   { const q = document.createElement('style'); q.textContent = '.in-land #race-pill{display:none!important}'; document.head.append(q); }
-  async function door(act) { dark.classList.add('on'); if (box) clearTimeout(box); await wait(calm() ? 60 : 240); try { act(); document.body.classList.toggle('in-land', !!G?.lands?.room); } finally { box = setTimeout(() => dark.classList.remove('on'), 90); } await wait(60); }
+  async function door(act, into) { if (into && (window.Help?.on || window.Mates?.now)) return; dark.classList.add('on'); if (box) clearTimeout(box); await wait(calm() ? 60 : 240); try { act(); document.body.classList.toggle('in-land', !!G?.lands?.room); } finally { box = setTimeout(() => dark.classList.remove('on'), 90); } await wait(60); }
   return { opt: { buildings: () => get('buildings.js'), more: () => get('more.js'), rooms: () => get('rooms.js'), rooms2: () => get('rooms2.js'), onDoor: door, calm: () => calm() }, WHO, NAMES, pics, tell, on: f => on.push(f), out: () => G?.lands?.out(), get at() { return room?.k || null; }, get spots() { return room?.I.spots || []; }, get dogs() { return dogs; }, get t() { return t; } };
 })();
