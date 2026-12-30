@@ -118,11 +118,11 @@ G.add({
           text(pt < 1.3 ? 'When you gotta go...' : pt < 1.8 ? 'Plop.' : pt < 3 ? 'Tap the poo' : 'Leave the moles', W / 2, mid - 130, 36); text('Tap to skip', W / 2, H - 40, 17, '#33511f'); return;
         }
         if (phase === 'outro') {
-          const stepIn = 1.2, hit = 2.75, land = 3.4; g.save();
+          const stepIn = 1.2, hit = 2.75, land = 3.4, him = (x, y, p, q = {}) => { if (!q.rot) oval(x, y - 1, 58, 9, 'rgba(18,48,30,.28)'); a.spr(a.dogName(p + '-side'), x, y - (q.up || 0), { flip: 1, k: 1.7, rot: q.rot, pivot: q.rot ? .5 : 0 }); }; g.save();
           if (pt > stepIn) {
-            if (pt < hit) { const k = (pt - stepIn) / (hit - stepIn); a.man(-40 + (slipX + 40) * k, slipY + 6, 1.9, pt * 9); }
-            else if (pt < land) { const k = (pt - hit) / (land - hit); a.man(slipX + 40 * k, slipY + 6 - 8 * k, 1.9, pt * 9, { rot: -1.65 * k - Math.sin(k * 3.14) * .5, up: Math.sin(k * Math.PI) * 110 - 46 * k, flail: 1 }); }
-            else { const b = Math.max(0, .35 - (pt - land)) * 60 * Math.abs(Math.sin((pt - land) * 14)); a.man(slipX + 40, slipY - 2, 1.9, 0, { rot: -1.6, up: b - 60, flail: 0 }); for (let i = 0; i < 9; i++) { const q = i * .7, r = 30 + Math.min(1, (pt - land) * 5) * (38 + i * 5 % 26); oval(slipX + 10 + Math.cos(q) * r * 1.3, slipY + 6 + Math.sin(q) * r * .45, 9 + i % 3 * 3, 5 + i % 3 * 2, '#6b4423'); } for (let i = 0; i < 3; i++) text('✦', slipX - 62 + Math.cos(pt * 5 + i * 2.1) * 34, slipY - 52 + Math.sin(pt * 5 + i * 2.1) * 10, 20, '#e0a800'); }
+            if (pt < hit) { const k = (pt - stepIn) / (hit - stepIn); him(-60 + (slipX + 60) * k, slipY + 6, Math.floor(pt * 9) % 2 ? 'walk1' : 'walk2'); }
+            else if (pt < land) { const k = (pt - hit) / (land - hit); him(slipX + 40 * k, slipY + 6 - 8 * k, Math.floor(pt * 22) % 2 ? 'jump' : 'walk1', { rot: -Math.PI * k - .001, up: Math.sin(k * Math.PI) * 110 }); }
+            else { const b = Math.max(0, .35 - (pt - land)) * 60 * Math.abs(Math.sin((pt - land) * 14)); him(slipX + 40, slipY - 2, Math.floor(pt * 9) % 2 ? 'walk1' : 'walk2', { rot: -Math.PI, up: b }); for (let i = 0; i < 9; i++) { const q = i * .7, r = 30 + Math.min(1, (pt - land) * 5) * (38 + i * 5 % 26); oval(slipX + 10 + Math.cos(q) * r * 1.3, slipY + 6 + Math.sin(q) * r * .45, 9 + i % 3 * 3, 5 + i % 3 * 2, '#6b4423'); } for (let i = 0; i < 3; i++) text('✦', slipX - 62 + Math.cos(pt * 5 + i * 2.1) * 34, slipY - 52 + Math.sin(pt * 5 + i * 2.1) * 10, 20, '#e0a800'); }
           }
           g.restore(); rect(0, top + 166, W, 88, 'rgba(255,255,255,.82)'); text(pt < 1.3 ? 'Uh oh...' : pt < hit ? 'La la la...' : pt < land ? 'Whoa!' : 'SPLAT!', W / 2, top + 210, pt > land ? 62 : 44, '#111'); if (pt > .6) text('Tap to skip', W / 2, H - 34, 17, '#33511f');
         }

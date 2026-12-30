@@ -20,7 +20,7 @@ G.add({
     }
     const segAt = s => { let i = segs.length - 1; while (i > 0 && segs[i].s0 > s) i--; return i; };
     const last = () => { const q = segs[segs.length - 1]; return q.s0 + q.L; };
-    let me = { i: 0, d: 0, x: 0, lane: 0, y: 0, vy: 0, slide: 0, ang: 0, f: 1, down: 0, q: null, dive: 0 }, gap = 2.6, minGap = 0;
+    let peek = 1; let me = { i: 0, d: 0, x: 0, lane: 0, y: 0, vy: 0, slide: 0, ang: 0, f: 1, down: 0, q: null, dive: 0 }, gap = 2.6, minGap = 0;
     let pup = { x: 1.3, lane: 0, y: 0, vy: 0, slide: 0, ang: 0 }, safe = 0;
     const S = () => segs[me.i].s0 + me.d;
 
@@ -220,7 +220,7 @@ G.add({
         // things standing up, far ones first
         const things = [], put = (x, z, fn) => { const d = (x - cx) * sa + (z - cz) * ca; if (d > -2 && d < SEE + 10) things.push([d, fn]); };
         const world = (q, d, x) => [q.x + dirX(q.h) * d + dirZ(q.h) * x, q.z + dirZ(q.h) * d - dirX(q.h) * x];
-        const U = .0577;
+        const U = .0577, DU = .074;   // how big one square of the drawings is: people, and Max who runs right in front of you
         function bb(n, x, y, z, o = {}) {
           const p = cam(x, y, z); if (p[2] < (o.back ? 2.4 : 1.2)) return; const c = a.img(n, o.who, o.tint), k = F / p[2] * (o.u || U), w = c.width * k * (o.kx || 1), h = c.height * k * (o.ky || 1), X = W / 2 + F * p[0] / p[2], Y = HY - F * p[1] / p[2]; if (X + w < -40 || X - w > W + 40) return;
           if (o.shade !== 0) { const q = cam(x, 0, z), Q = HY - F * q[1] / q[2]; g.fillStyle = 'rgba(18,48,30,.28)'; g.fillRect(X - w * .42, Q - h * .03, w * .84, h * .06); }
@@ -265,16 +265,14 @@ G.add({
           if (k < 1 || stay) put(x, z, () => bb('v-' + n, x, V.k === 'owl' ? 3.3 + Math.sin(k * 3.1) * -1 : stay ? 0 : hop * .5, z, { u: V.k === 'owl' ? .125 : V.k === 'mole' || V.k === 'hog' ? .066 : .085, flip: V.side > 0 ? !stay || V.k === 'hog' : 0, ky: V.k === 'mole' ? Math.min(1, V.t * 2) : 1, shade: V.k === 'owl' ? 0 : 1, rim: 1 }));
         }
         const run = Math.sin(t * (mode === 'walk' ? 8 : 21));
-        { // Max
-          const S2 = s + gap, i = segAt(S2), q = segs[i], [x, z] = pos(i, S2 - q.s0, pup.x, pup.ang), an = pup.ang, Y = pup.y, lo = pup.slide > 0 ? .25 : 0, fx = Math.sin(an), fz = Math.cos(an), rx = fz, rz = -fx, walk_ = mode === 'walk' || mode === 'caught';
-          put(x, z, () => { bb(a.dogName((walk_ ? (Math.floor(t * 6) % 2 ? 'walk1' : 'walk2') : Math.floor(t * 14) % 2 ? 'walk1' : 'walk2') + '-back'), x, Y + (walk_ || calm ? 0 : Math.abs(Math.sin(t * 22)) * .16), z, { u: .066, ky: pup.slide > 0 ? .7 : 1 }); if (mode === 'chase' || mode === 'bolt') box(x - fx * 1.6 + rx * run * .1, z - fz * 1.6 + rz * run * .1, an, .05, 1.2, Y + .06, Y + .12, one('#c94a48')); });
-          if (mode !== 'walk' && mode !== 'caught') { const S3 = S2 + 5, k = segAt(S3), q3 = segs[k], [sx, sz] = world(q3, S3 - q3.s0, pup.x * .8), hop = Math.abs(run) * .4; put(sx, sz, () => bb('t-squirrel', sx, hop, sz, { u: .066 })); }
-          else put(mx, mz + .01, () => { const A = cam(mx + ca * .35, .95, mz - sa * .35), B = cam(x, 1, z); g.strokeStyle = '#c94a48'; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2 + F * A[0] / A[2], HY - F * A[1] / A[2]); g.lineTo(W / 2 + F * B[0] / B[2], HY - F * B[1] / B[2]); g.stroke(); });
+        if (mode !== 'walk') { // the squirrel, always a bit ahead. Caught: it sits there for a moment and off it goes up a tree
+          const S2 = s + gap + (mode === 'caught' ? 1.2 : 0), i = segAt(S2), q = segs[i], aside = peek += ((me.x > .4 ? -1 : me.x < -.4 ? 1 : peek < 0 ? -1 : 1) * Math.min(1, gap / 14) - peek) * .06, [x, z] = pos(i, S2 - q.s0, pup.x * .5 + aside * 2.1, pup.ang), up = mode === 'caught' ? Math.max(0, mt - .7) * 7 : 0;
+          put(x, z, () => bb('t-squirrel', x, pup.y + up + (calm || mode === 'caught' ? 0 : Math.abs(run) * .42), z, { u: .066 * (1 + Math.min(1.1, gap / 26)), rim: 1, ky: pup.slide > 0 ? .7 : 1, shade: up ? 0 : 1 }));
         }
         const bx = mx - sa * back, bz = mz - ca * back;       // after a bump you bounce back, so you lie in front of the thing and not behind it
         put(bx, bz, () => { // you
-          const who_ = a.person().who, F_ = me.fall, T = F_ ? F_.t : 0, N = Make.STEPS, two = Math.floor(t * 11) % 2, arc = (from, long, high) => { const k = (T - from) / long; return k > 0 && k < 1 ? Math.sin(k * Math.PI) * high : 0; };
-          const you = (n, y = 0, o = {}) => bb('q-' + n, bx + ca * (o.r || 0), me.y + y - U, bz - sa * (o.r || 0), { u: U, shade: 0, ...o }), laid = (y, o = {}) => bb(`p-${who_}-front`, bx, y, bz, { u: U, shade: 0, rot: Math.PI, pivot: .5, ky: .7, ...o });
+          const F_ = me.fall, T = F_ ? F_.t : 0, N = Make.STEPS, two = Math.floor(t * 11) % 2, arc = (from, long, high) => { const k = (T - from) / long; return k > 0 && k < 1 ? Math.sin(k * Math.PI) * high : 0; };
+          const POSE = { run: 0, splat: 'sleep', slip: 'jump', sit: 'sit', wet: 'sit', ouch: 'jump' }, you = (n, y = 0, o = {}) => { const [k, i] = n.split('-'); bb(a.dogName((POSE[k] || (+i % 4 < 2 ? 'walk1' : 'walk2')) + '-back'), bx + ca * (o.r || 0), me.y + y + (k === 'run' && !F_ && me.y <= .05 && !calm ? Math.abs(Math.sin(ph * Math.PI * 2)) * .2 : 0), bz - sa * (o.r || 0), { u: DU, shade: 0, ...o }); }, laid = (y, o = {}) => bb(a.dogName('stand-front'), bx, y, bz, { u: DU, shade: 0, rot: Math.PI, pivot: .5, ky: .8, ...o });
           { const q = cam(bx, 0, bz), k = F / q[2], w = (F_ && T > .3 && F_.k !== 'brambles' ? 1.9 : 1.15) * k; g.fillStyle = 'rgba(18,48,30,.28)'; g.fillRect(W / 2 + k * q[0] - w / 2, HY - k * q[1] - w * .16, w, w * .2); }
           const stars = y => { for (let i = 0; i < 5; i++) { const e = t * 5 + i * 1.2566, p = cam(bx + ca * Math.cos(e) * .75, y + Math.sin(e) * .16 + .1, bz - sa * Math.cos(e) * .75), k = F / p[2] * .055, X = W / 2 + F * p[0] / p[2], Y = HY - F * p[1] / p[2]; g.fillStyle = i & 1 ? '#ffe08a' : '#fffdf2'; g.fillRect(X - k * 2.5, Y - k / 2, k * 5, k); g.fillRect(X - k / 2, Y - k * 2.5, k, k * 5); g.fillRect(X - k * 1.2, Y - k * 1.2, k * 2.4, k * 2.4); } };
           if (me.dive > 0) return you('splat-' + two, .35, { ky: .62 });

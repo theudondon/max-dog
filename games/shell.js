@@ -26,6 +26,14 @@ const MiniGames = (() => {
       const o = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(), t = ac.currentTime; o.buffer = hiss_; o.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = .6; v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(vol, t + Math.min(.3, d / 3)); v.gain.setValueAtTime(vol, t + d * .75); v.gain.linearRampToValueAtTime(.0001, t + d); o.connect(b).connect(v).connect(ac.destination); o.start(t); o.stop(t + d); return () => { try { v.gain.cancelScheduledValues(ac.currentTime); v.gain.setTargetAtTime(.0001, ac.currentTime, .05); o.stop(ac.currentTime + .3); } catch {} };
     } catch {}
   }
+  // water that breaks: loud at once, then it runs out. f: how bright it begins, to: how dark it ends
+  function rush(d = .5, vol = .05, f = 2400, to = 400, q = .5) {
+    if (S.sound === false) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); if (!hiss_) { hiss_ = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const n = hiss_.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1; }
+      const o = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(), t = ac.currentTime; o.buffer = hiss_; o.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(to, t + d); v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(vol, t + Math.min(.03, d / 8)); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(b).connect(v).connect(ac.destination); o.start(t, Math.random()); o.stop(t + d);
+    } catch {}
+  }
   const snd = { good: () => beep(660, .09, 'square', .05, 990), bad: () => beep(180, .25, 'sawtooth', .07, 70), tap: () => beep(420, .05, 'square', .03), up: () => beep(300, .1, 'sine', .08, 520), win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .12), i * 80)), tick: () => beep(900, .03, 'square', .03) };
 
   // ---- open, play, end
@@ -37,7 +45,7 @@ const MiniGames = (() => {
   function open(id) {
     cur = games.find(q => q.id === id); if (!cur) return; since = Date.now(); imgs.clear(); $('mini').hidden = false; $('g-end').hidden = true; $('g-start').hidden = !!cur.open; cv.hidden = tv.hidden = !!cur.open; $('mini').classList.toggle('free', !!cur.open); size(); run = null; over = true; paused = false;
     if (cur.open) return cur.open(stage);
-    $('g-name').textContent = cur.name; howto(); Goals.begin(); $('g-goals').innerHTML = Goals.list(id); plays = 0; note = seen = null; run = cur.make(api);
+    $('g-name').textContent = cur.name; $('g-all').textContent = cur.back || 'Back to the garden'; $('quit').setAttribute('aria-label', cur.back || 'Back to the garden'); howto(); Goals.begin(); $('g-goals').innerHTML = Goals.list(id); plays = 0; note = seen = null; run = cur.make(api);
   }
   // the card before a game: every rule with its picture. The first time they are all there. Later they are behind one button, and the goals come first
   const ARROW = d => `<svg viewBox="0 0 9 9" width="36" height="36" shape-rendering="crispEdges" style="transform:rotate(${{ up: 0, right: 90, down: 180, left: 270 }[d]}deg)" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v1h1v1H6v4H3V5H0V4h1V3h1V2h1V1h1z"/></svg>`, BAR = '<span class="tb"><i></i></span>', fresh = id => !Goals.sums(id).games;
@@ -153,7 +161,7 @@ const MiniGames = (() => {
   const person = () => Home.person();
   function man(x, y, s, walk, o = {}) { const w = 'p-' + person().who, a = Math.sin(walk) > 0 ? '-w1' : '-w2'; if (!o.rot) oval(x, y - 1, 30, 7, 'rgba(18,48,30,.28)'); spr(w + (o.flail ? '-w1' : walk ? a : '') + '-side', x, y - (o.up || 0), { flip: 1, rot: o.rot, pivot: o.rot ? .45 : 0 }); }
 
-  const api = { own: (n, c) => { mine_[n] = c; }, W, H, g, end, snd, rect, oval, text, score, bar, lives, tell, icon, both, poo, ball, dog, man, beep, spr, img, lawn, sky, homeward, deep, crowd, person, dogName, hiss, words: true, calm, replay: false, shake: v => { shake = v; }, rnd: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.random() * a.length | 0] };
+  const api = { own: (n, c) => { mine_[n] = c; }, W, H, g, end, snd, rect, oval, text, score, bar, lives, tell, icon, both, poo, ball, dog, man, beep, spr, img, lawn, sky, homeward, deep, crowd, person, dogName, hiss, rush, words: true, calm, replay: false, shake: v => { shake = v; }, rnd: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.random() * a.length | 0] };
   return { add: q => games.push(q), api, open, play, games, mine: id => B[id]?.[player()] || 0, of: (id, name) => B[id]?.[name] || 0, best: id => { const t = table(id)[0]; return t ? [t[0], t[1]] : null; }, test: { step, paint, get run() { return run; }, get over() { return over; } } };
 })();
 const G = MiniGames;
