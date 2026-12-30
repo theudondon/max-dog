@@ -1,4 +1,4 @@
-// Goals in the five games (round 10): a level, a time, a distance, a score, or beating your own best. Each one is won once, by each person.
+// Goals in the games (round 10): a level, a time, a distance, a score, or beating your own best. Each one is won once, by each person.
 // It pays a few coins, or a thing for Max that the shop doesn't sell (price null in data.js).
 // Goals.watch(id, state) looks while you play, Goals.end(id, score, old) when a game is over. What is won is in stat().goals, the totals of each game in stat().play
 const Goals = (() => {
@@ -19,11 +19,14 @@ const Goals = (() => {
     lily: [
       { w: 'Chase the frog for 20 seconds', f: 'time', n: 20, c: C[0], u: ' s' }, { w: 'Jump 50 pads in a row', f: 'row', n: 50, c: C[1] }, { w: 'Chase him for 60 seconds', f: 'time', n: 60, win: 'toy-frog', u: ' s' },
       { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Chase him for 90 seconds', f: 'time', n: 90, win: 'hat-lotus', u: ' s' }, { w: 'Chase him for 600 seconds in all', f: 'sum', n: 600, c: C[3], all: 1, u: ' s' }],
+    dolphin: [
+      { w: 'Swim 200 m', f: 'score', n: 200, c: C[0], u: ' m' }, { w: 'Jump through 5 hoops', f: 'hoops', n: 5, c: C[1] }, { w: 'Swim 800 m', f: 'score', n: 800, win: 'toy-dolphin', u: ' m' },
+      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Swim 1,500 m', f: 'score', n: 1500, win: 'hat-dolphin', u: ' m' }, { w: 'Swim 10,000 m in all', f: 'sum', n: 10000, c: C[3], all: 1, u: ' m' }],
   };
   // the numbers of one game, out of its state
   const FACTS = {
     'poo-2': s => s.phase === 'play' ? { score: s.score, time: s.t, clean: s.pokes ? 0 : s.score } : {}, 'itchy-2': s => ({ level: s.round, score: s.score, time: s.phase === 'play' ? s.t : 0 }),
-    'food-2': s => ({ level: s.round, score: s.score, time: s.phase === 'play' ? s.t : 0, clean: s.hurt ? 0 : s.round, most: s.most }), 'walkies-2': s => ({ level: s.level, caught: s.level - 1, score: s.points, time: s.t, dist: Math.floor(s.S) }), lily: s => ({ score: s.score, time: s.time, row: s.row }),
+    'food-2': s => ({ level: s.round, score: s.score, time: s.phase === 'play' ? s.t : 0, clean: s.hurt ? 0 : s.round, most: s.most }), 'walkies-2': s => ({ level: s.level, caught: s.level - 1, score: s.points, time: s.t, dist: Math.floor(s.S) }), lily: s => ({ score: s.score, time: s.time, row: s.row }), dolphin: s => ({ score: s.far, time: s.t, hoops: s.hoops, birds: s.birds }),
   };
   const mine = () => stat().goals ||= {}, sums = id => (stat().play ||= {})[id] ||= { games: 0, sum: 0, run: 0, time: 0, level: 0, ups: 0 }, pics = { toy: 't-', hat: 'hat-', neck: 'neck-' };
   const thing = id => { const [k, n] = id.split('-'), q = SHELF.find(s => s[0] === k)[2].find(s => s[0] === n); return { name: q[1], pic: z => { const p = pics[k] + n, r = ATLAS.r[p]; return Home.tag(p, {}, Math.min(z, 48 / r[2])); } }; };
@@ -50,6 +53,6 @@ const Goals = (() => {
   const name = id => MiniGames.games.find(q => q.id === id)?.name || '';
   const count = id => L[id].filter((g, i) => done(id, i)).length, all = () => Object.keys(L).map(id => `<h3 class="gh">${name(id)}<span>${count(id)} of ${L[id].length}</span></h3><ul class="goals">${L[id].map((g, i) => row(id, g, i)).join('')}</ul>`).join('');
   // where a thing that isn't for sale comes from
-  const where = item => { if (item === 'toy-pink') return 'A present from Bella. Catch her 3 times in the dog park'; for (const id in L) for (const g of L[id]) if (g.win === item) return `Win it in ${name(id).replace(/!$/, '')}! ${g.w}`; return 'Win it in a game'; };
+  const where = item => { if (item.startsWith('body-z-')) { const k = item.slice(7), w = window.Mates?.WHO[k]?.[0]; if (k === 'bee') return 'Plant flowers, and lie still when a bee comes'; return `Give ${w || 'this animal'} a snack, then help it`; } { const w = window.House?.where?.(item); if (w) return w; } if (item === 'toy-pink') return 'A present from Bella. Catch her 3 times in the dog park'; for (const id in L) for (const g of L[id]) if (g.win === item) return `Win it in ${name(id).replace(/!$/, '')}! ${g.w}`; return 'Win it in a game'; };
   return { L, begin, watch, end, list, all, where, count, name, sums, get won() { return won; } };
 })();

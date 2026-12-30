@@ -16,18 +16,20 @@ const crossed = (t, m, a, z) => t.at + m > a && t.at + m <= z;
 function trialNotes(late, due, inGame) {
   if (!kidView()) return; // the grown-up isn't told: they would start reminding again. They see it in the statistics
   for (const t of due) if (t.emg) toiletAlarm(t); else if (S.alarms[t.id]) note('bell', 'Your alarm', `${t.name}, ${time(t.at)}`, () => go('dog'));
-  if (late.length && !inGame) { const t = late[0]; note(KINDS[t.kind].icon, `${S.name} ${JOBS[t.kind][1] || 'is waiting'}`, late.length > 1 ? `${late.length} jobs are late.` : `${t.name} was at ${time(t.at)}.`, () => go('dog'), [['Do it now', () => { go('dog'); record(t.id); }]], { act: t.kind }); }
+  if (late.length && !inGame) { const t = late[0]; note(KINDS[t.kind].icon, `${S.name} ${JOBS[t.kind][1] || 'is waiting'}`, late.length > 1 ? `${late.length} jobs are late.` : `${t.name} was at ${time(t.at)}.`, () => go('dog'), [['Do it now', () => { go('dog'); record(t.id); }]], { act: t.kind, late: 1 }); }
 }
-function toiletAlarm(t) { [0, 1, 2, 3, 4, 5].forEach(i => setTimeout(() => G.api.beep(i % 2 ? 660 : 880, .16, 'square', .06), i * 210)); note('tree', `${S.name} needs to go now!`, 'Wake up a grown-up and go out together.', () => go('dog'), null, { act: 'toilet' }); }
-const newAlarm = at => ({ id: 'emg' + Date.now().toString(36), kind: 'toilet', name: 'Toilet alarm', at, who: S.kid.name, how: 'tap', wait: GRACE, rep: true, every: 'once', emg: 1, done: null });
+function toiletAlarm(t) { [0, 1, 2, 3, 4, 5].forEach(i => setTimeout(() => G.api.beep(i % 2 ? 660 : 880, .16, 'square', .06), i * 210)); note('tree', `${S.name} can’t wait!`, 'He needs to go out now. Wake up a grown-up and go together.', () => go('dog'), null, { act: 'toilet' }); }
+const newAlarm = at => ({ id: 'emg' + Date.now().toString(36), kind: 'toilet', name: 'Early wake-up', at, who: S.kid.name, how: 'tap', wait: GRACE, rep: true, every: 'once', emg: 1, done: null });
 // twice in a trial, on days nobody knows, early in the morning
-const pickAlarms = () => { const n = S.kid.len; S.emg = [1 + Math.floor(Math.random() * 2), Math.max(4, Math.floor(n / 2) + Math.floor(Math.random() * (n / 2 - 1)))]; };
+// the time of the early wake-up on day i: the same in the message on the phone and in the app
+const wakeAt = i => Plan.get().wake.at + (i * 17 + S.name.length * 7 + S.kid.len) % 41;
+let pickAlarms = () => { const n = S.kid.len; S.emg = [1 + Math.floor(Math.random() * 2), Math.max(4, Math.floor(n / 2) + Math.floor(Math.random() * (n / 2 - 1)))]; };
 function morning() { if (test() && S.kid.joined && S.emg.includes(S.kid.days.length)) S.tasks.unshift(newAlarm(345 + Math.floor(Math.random() * 40))); }
 
 /* ---------- each day is kept as numbers ---------- */
 function dayLog(k, over) {
   const p = nameBy(k), free = S.stat[k]?.free, o = { own: 0, late: 0, gone: 0, min: free?.min || 0, all: free?.min || 0, steps: free?.steps || 0, by: {}, out: { n: 0, min: 0, late: 0, short: 0, made: 0, walk: 0 } };
-  for (const t of S.tasks) { if (t.done?.min) { o.all += t.done.min; if (t.done.by === p) { o.min += t.done.min; o.steps += t.done.steps ?? t.done.min * 100; } } if ((t.done ? t.done.by : t.claim || t.who) !== p) continue; if (t.kind === 'toilet' && t.done && !t.mess) { const d = t.done, q = o.out; if (d.on) q.walk++; else if (d.out) { q.n++; q.min += d.out; q.late += Math.max(0, d.t - t.at); if (d.left) q.short++; if (d.made) q.made++; } } const s = sortOf(t, over); if (!s) continue; o[s]++; (o.by[t.kind] ||= { own: 0, late: 0, gone: 0 })[s]++; }
+  for (const t of S.tasks) { if (S.help?.id === t.id && !t.done) continue; if (t.done?.min) { o.all += t.done.min; if (t.done.by === p) { o.min += t.done.min; o.steps += t.done.steps ?? t.done.min * 100; } } if ((t.done ? t.done.by : t.claim || t.who) !== p) continue; if (t.kind === 'toilet' && t.done && !t.mess) { const d = t.done, q = o.out; if (d.on) q.walk++; else if (d.out) { q.n++; q.min += d.out; q.late += Math.max(0, d.t - t.at); if (d.left) q.short++; if (d.made) q.made++; } } const s = sortOf(t, over); if (!s) continue; o[s]++; (o.by[t.kind] ||= { own: 0, late: 0, gone: 0 })[s]++; }
   return o;
 }
 const plus = L => L.reduce((a, d) => { for (const k of ['own', 'late', 'gone', 'min', 'all']) a[k] += d[k]; for (const x in d.by) for (const s in d.by[x]) (a.by[x] ||= { own: 0, late: 0, gone: 0 })[s] += d.by[x][s]; for (const k in a.out) a.out[k] += d.out?.[k] || 0; return a; }, { own: 0, late: 0, gone: 0, min: 0, all: 0, by: {}, out: { n: 0, min: 0, late: 0, short: 0, made: 0, walk: 0 } });
@@ -57,19 +59,6 @@ function walkPart(k) {
 
 /* ---------- the talk at the start ---------- */
 const walkMins = { 10: '10 min', 20: '20 min', 30: '30 min', 45: '45 min', 60: '1 hour', 90: '1 h 30' };
-const timesList = () => `<div class="group times">${S.tasks.filter(t => !t.emg).map(t => `<div class="row"><button class="tick" role="checkbox" aria-checked="${!t.off}" data-off="${t.id}" aria-label="${esc(t.name)}">${ic('tick')}</button><div class="t"><b>${esc(t.name)}</b>${t.kind === 'walk' ? `<select data-plan="${t.id}" aria-label="How long">${Object.entries(walkMins).map(([m, l]) => `<option value="${m}"${t.plan == m ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}</div><input type="time" data-at="${t.id}" value="${time(t.at)}" aria-label="Time for ${esc(t.name)}"></div>`).join('')}</div>`;
-function bindTimes() {
-  on('[data-off]', b => { const t = job(b.dataset.off); t.off = !t.off; b.setAttribute('aria-checked', String(!t.off)); save(); }, main);
-  main.querySelectorAll('[data-at]').forEach(i => { i.onchange = () => { const [h, m] = i.value.split(':').map(Number); if (i.value) { job(i.dataset.at).at = hm(h, m); save(); } }; }); main.querySelectorAll('[data-plan]').forEach(i => { i.onchange = () => { job(i.dataset.plan).plan = Number(i.value); save(); }; });
-}
-const keepTimes = () => { S.tasks = S.tasks.filter(t => !t.off).sort((a, b) => a.at - b.at); };
-Object.assign(STEPS, {
-  talk: () => ['parent', `<h1>Talk about it first</h1><p class="mut">Sit down with ${esc(S.kid.name)} for ten minutes.</p><ul class="ask">${['Who is home, and when?', 'What happens on school days?', 'Who feeds him when you’re at a friend’s?', 'How much of the walking is yours?'].map(q => `<li>${q}</li>`).join('')}</ul><p>Then one of you writes the schedule.</p><button class="go" id="mine">I’ll write it</button><button class="two" id="theirs" style="margin-top:9px">${esc(S.kid.name)} writes it</button>`, () => { $('mine').onclick = () => { S.by = 'parent'; step('times'); }; $('theirs').onclick = () => { S.by = 'kid'; begin(); pickAlarms(); save(); codeSheet(); }; }],
-  times: () => ['talk', `<h1>${esc(S.kid.name)}’s schedule</h1><p class="mut">Untick what you’ll do yourself. The times are what you expect.</p>${timesList()}<div class="dock"><button class="go" id="ok">Send it to ${esc(S.kid.name)}</button></div>`, () => { bindTimes(); $('ok').onclick = () => { keepTimes(); begin(); pickAlarms(); save(); codeSheet(); }; }],
-  kidplan: () => S.by === 'kid'
-    ? ['me-kid', `<h1>Your schedule</h1><p class="mut">Set the times the way you agreed.</p>${timesList()}<div class="dock"><button class="go" id="ok">This is my schedule</button></div>`, () => { bindTimes(); $('ok').onclick = () => { keepTimes(); joined(); }; }]
-    : ['me-kid', `<h1>Your schedule</h1><p class="mut">Read it together. You can always find it in My jobs.</p><div class="group">${S.tasks.map(t => `<div class="row"><time>${time(t.at)}</time><div class="t"><b>${esc(t.name)}</b>${t.plan ? `<span class="s">${hours(t.plan)}</span>` : ''}</div></div>`).join('')}</div><div class="dock"><button class="go" id="ok">We agreed this</button></div>`, () => { $('ok').onclick = joined; }],
-});
 function joined() {
   S.kid.joined = true; S.step = 'who'; S.tab = 'dog'; if (test() && !LIVE) S.t = hm(7); save(); render(); Room.mood();
   note('phone', `Hi ${S.kid.name}`, test() ? `Nobody will remind you at the set times. ${S.name} counts on you.` : `${S.name} is happy to see you.`);
@@ -82,7 +71,7 @@ function trk() {
   if (S.trk) return S.trk; const old = S.tricks || ['spin', 'speak', 'bow', 'beg', 'treat', 'crawl', 'slippers', 'dance'].slice(0, Math.floor((stat().good || 0) / 2)), M = { ...S.learn, ...S.kidLearn };   // from before: what lessons, good days and presents taught him
   return S.trk = { L: ALLTRICKS.filter(k => TEACHES.indexOf(k) in M || old.includes(k) || S.moves?.includes(k)), d: '' };
 }
-const canDo = k => trk().L.includes(k), known = () => ALLTRICKS.filter(canDo), nextLesson = () => { const M = marks(), i = LESSONS.findIndex((_, i) => !(i in M)); return kidView() && !S.kid.rules.play ? -1 : i; };
+const canDo = k => trk().L.includes(k), known = () => ALLTRICKS.filter(canDo), nextLesson = () => { const M = marks(), c = kidView() ? S.kid.next : null; if (c != null && !(c in M)) return c; const i = LESSONS.findIndex((_, i) => !(i in M)); return kidView() && !S.kid.rules.play ? -1 : i; };
 const tricks = () => { const L = known(), n = ALLTRICKS.length - L.length; return `<h3 class="sh">Tricks</h3><div class="toys">${L.map(k => `<button class="spot trk" data-do="trick:${k}"><span><img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt=""></span>${TRICKS[k][1]}</button>`).join('')}</div><p class="mut" style="margin-top:9px">${n ? 'Come back tomorrow for a new one.' : 'He knows them all. Hold a finger on him and he does two in a row.'}</p>${window.Fun && !Fun.on && !Home.kit.asleep() ? '<button class="two" data-do="party" style="margin-top:12px">Invite his friends</button>' : ''}`; };
 const teachHim = k => { const T = trk(); if (!T.L.includes(k)) T.L = [...T.L, k]; };
 // looked at when the app opens, when it comes back to the front, and when a day ends
@@ -92,14 +81,14 @@ function newTrick() {
 // said when you are with him and nothing else is on the screen (steps.js asks)
 function tellTrick() {
   const T = trk(); if (!T.new && !T.all || T.said === T.d || test() && parent()) return false; T.said = T.d; T.all = 0; save(); const k = T.new;
-  note('star', k ? `New trick: ${TRICKS[k][0].toLowerCase()}` : 'He knows every trick', k === 'free' ? 'Outside, tap him once and choose No lead.' : k ? 'Hold a finger on him to see it.' : 'Hold a finger on him and he does two in a row.', () => { go('dog'); if (k && k !== 'free') Home.ACT.trick(k); }, null, k ? { img: `<img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt="" style="height:48px">` } : null); return true;
+  note('star', k ? `New trick: ${TRICKS[k][0].toLowerCase()}` : 'He knows every trick', k === 'free' ? 'Outside he runs free.' : k ? 'Hold a finger on him to see it.' : 'Hold a finger on him and he does two in a row.', () => { go('dog'); if (k && k !== 'free') Home.ACT.trick(k); }, null, k ? { img: `<img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt="" style="height:48px">` } : null); return true;
 }
 document.addEventListener('visibilitychange', () => document.hidden || newTrick()); addEventListener('focus', () => newTrick()); setInterval(() => document.hidden || newTrick(), 60000); setTimeout(newTrick, 0);
 Object.assign(Home.ACT, { showtrick: k => { busy = false; go('dog'); setTimeout(() => Home.ACT.trick(k), 420); }, trickday: () => { trk().d = trk().said = ''; newTrick(); save(); go('dog'); }, prizes: () => { if (sheet.open) sheet.close(); Home.things('prizes'); } });
 
 /* ---------- what the child can do at any time. Nothing here says what is due ---------- */
 const CARE = [['toilet', 'Toilet', 'tree'], ['food', 'Food', 'bowl'], ['water', 'Water', 'drop'], ['walk', 'Walk', 'paw'], ['teeth', 'Teeth', 'brush'], ['paws', 'Paws', 'wipe']];
-const NOTNOW = { food: () => `${S.name} has had enough food`, water: () => `The water is still fresh`, walk: () => `No walk now. Look in My jobs`, toilet: () => `${S.name} doesn’t need to go`, teeth: () => 'His teeth are clean', paws: () => 'His paws are clean' };
+const NOTNOW = { food: () => `${S.name} has had enough food`, water: () => `The water is still fresh`, walk: () => `No walk now. Look on Today`, toilet: () => `${S.name} doesn’t need to go`, teeth: () => 'His teeth are clean', paws: () => 'His paws are clean' };
 Object.assign(Home.ACT, {
   bell: id => { S.alarms[id] = !S.alarms[id]; save(); render(); }, alarm: () => { const t = newAlarm(S.t); S.tasks.unshift(t); save(); go('dog'); toiletAlarm(t); },
   give: k => { Home.st.step = 'free'; if (k === 'paws') return Home.wipe(); if (owed(k)) return Quest.bowl(k); const lf = k === 'toilet' && S.tasks.find(q => q.done?.left); if (lf) return Out.sheet(lf); const t = S.tasks.filter(q => q.kind === k && !q.done && mine(q) && S.t >= q.at - 30).sort((a, b) => a.at - b.at)[0]; if (t) return record(t.id); Home.say(NOTNOW[k](), 2200); },

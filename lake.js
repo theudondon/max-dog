@@ -14,7 +14,7 @@ const Lake = (() => {
       // the wood of the jetty: planks 8 squares wide, lying across
       ['g-deck', pic(64, 64, (x, y) => { const p = y >> 3, q = y & 7, end = (p * 23 + 11) & 63; if (q === 7 || x === end && p % 3 === 0) return GAP; if (q === 0) return LIGHT; return h(x >> 2, y) < 9 ? GRAIN : WOOD[(p * 5 + (p >> 1)) & 3]; })],
       ['lk-post', pic(5, 5, (x, y) => x && y && x < 4 && y < 4 ? LIGHT : WOOD[2])],
-      ['m-lily', grid(['.........w.........', '........wpw........', '....w...ppp...w....', '...wpw.wppPw.wpw...', '...ppPwpppPpwppP...', '.wwwpPpppPPpPpPwww.', '.pppPpppyyyppPpppP.', '..pPPpppyyypppPPP..', '...dPPPpppppPPPd...', '.ggggdPPPPPPPdgggg.', 'gggggggggggggggggGG', '.GggggggggggggggGG.', '...GGGGGGGGGGGGG...'], { w: '#ffe3ee', p: '#ffa9c8', P: '#ee7fa8', d: '#c9527f', y: '#ffd24a', g: '#6cb544', G: '#43862f' })],
+      ...Object.entries(Games43.L), ['m-lily', grid(['.........w.........', '........wpw........', '....w...ppp...w....', '...wpw.wppPw.wpw...', '...ppPwpppPpwppP...', '.wwwpPpppPPpPpPwww.', '.pppPpppyyyppPpppP.', '..pPPpppyyypppPPP..', '...dPPPpppppPPPd...', '.ggggdPPPPPPPdgggg.', 'gggggggggggggggggGG', '.GggggggggggggggGG.', '...GGGGGGGGGGGGG...'], { w: '#ffe3ee', p: '#ffa9c8', P: '#ee7fa8', d: '#c9527f', y: '#ffd24a', g: '#6cb544', G: '#43862f' })],
     ];
   }
 

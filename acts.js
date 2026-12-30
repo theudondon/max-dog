@@ -148,12 +148,13 @@ const Acts = window.Acts = (() => {
   // ---- his legs. q: squares of ground a second. own: other pictures for his feet (with a slipper in his mouth)
   const F = { leg: 0, ran: 0, gait: 'walk' }; let step = -1, up = 0, soaked = false;
   function stride(q, dt, own) {
-    gait(F, q, dt, X.swim); if (own) { d.p = own[(F.leg | 0) % own.length]; d.y = up = 0; return; }
+    gait(F, q, dt, X.swim); if (own || X.swim || K.above) window.Moves?.rest(); if (own) { d.p = own[(F.leg | 0) % own.length]; d.y = up = 0; return; }
+    const mv = !X.swim && !K.above && window.Moves?.go(q, dt, d.h - c.yaw, act.bit); if (mv) { d.p = mv.p; d.y = up = mv.y; return; }
     const v = viewOf(d.h), [p, y] = legs(F, v, p => !K.above && !!ATLAS.r[`w-${p}-side`]); d.p = p; d.y = up = X.swim ? 0 : y;
     const n = (F.leg | 0) % 4; if (F.gait === 'run' && !X.swim && n !== step && !n && !K.calm.matches) { const k = K.out ? World3.kind(d.x, d.z) : -1, w = soaked ? 'tear' : k < 0 ? '' : season() === 'winter' ? 'dot' : [0, 4, 8].includes(k) ? 'blade' : 'grain'; if (w) for (let i = 0; i < 2; i++) act.bit(w, r(-6, 6), 1, 0, r(8, 26), .45, 60); } step = n;
   }
   // he stands still: no foot in the air
-  const land = () => { if (up && d.y === up) d.y = 0; up = 0; };
+  const land = () => { if (up && d.y === up && !K.gl.on) { const y = window.Moves?.on ? Moves.fall(1 / 60) : 0; d.y = y; up = y; if (y) K.dirty?.(); return; } if (up && d.y === up) d.y = 0; up = 0; if (!K.gl.on) window.Moves?.rest(); };
 
   // ---- where he is
   const DRY = [1, 2, 3, 6, 9, 10], kind = () => K.out ? World3.kind(d.x, d.z) : -1;
@@ -165,16 +166,16 @@ const Acts = window.Acts = (() => {
   // a tree that would stand between him and you there. A fir has its branches on the ground
   const hides = g => { const [a, b] = right(); return World3.things.some(t => { if (t.gone || !/^(pine|beech|birch|tree|oak|bush|mill)$/.test(t.n)) return false; const x = t.x - g.x, z = t.z - g.z, s = Math.abs(x * a + z * b), f = z * a - x * b; return f > 5 && f < 90 && s < (t.n === 'pine' ? 44 : 24); }); };
   let was_ = null; const right = () => [Math.cos(c.yaw), Math.sin(c.yaw)];
-  function near(playOf, only) {
+  let who_ = null; function near(playOf, only) {
     if (!K.out || X.swim || st.spot) return null; const lim = Math.min(230, K.W * .85 / c.m), [a, b] = right(), L = [];
-    for (const t of World3.things) { if (t.gone || t.n === 'pine' || t === was_ && !only || Math.abs(t.x - d.x) > lim || Math.abs(t.z - d.z) > lim || !World3.isOpen(t.part)) continue; const p_ = playOf(t.n), play = p_ === 'tree' && season() === 'winter' ? 'snowtree' : p_; if (play && (!only || play === only) && dist(t, d) < lim) L.push([dist(t, d), t, play]); }
+    for (const t of [...World3.things, ...(window.Herd?.around() || [])]) { if (t.gone || t.n === 'pine' || (t.who || t) === was_ && !only || who_ && t.who !== who_ || Math.abs(t.x - d.x) > lim || Math.abs(t.z - d.z) > lim || !World3.isOpen(t.part)) continue; const p_ = playOf(t.n), play = p_ === 'tree' && season() === 'winter' ? 'snowtree' : p_; if (play && (!only || play === only) && dist(t, d) < lim) L.push([dist(t, d), t, play]); }
     L.sort((q, w) => q[0] - w[0]); const G = []; for (const [, t, play] of L.slice(0, 9)) { const rad = play === 'tree' || play === 'snowtree' ? t.hard?.[0] || 8 : t.hard?.[0] || 9, on = (t.x - d.x) * a + (t.z - d.z) * b > 0 ? -1 : 1; for (const sd of [on, -on]) { const o = sd * (rad + 17), g = { x: t.x + a * o - b * 3, z: t.z + b * o + a * 3 }; if (World3.dry(g.x, g.z) && World3.sight(d, g) && !hides(g)) { G.push({ play, name: t.n, g, h: sd < 0 ? 6 : 2, t }); break; } } if (G.length > 3) break; }
     return G.length ? one(G) : null;
   }
-  function* goTo(q, S_) { was_ = q.t; act.a.on = false; let there = false; K.go_(World3.route(d, q.g), () => { there = true; }, 70); K.busy = 'life'; for (let i = 0; i < 90 && !there && K.way; i++) yield .05; act.a.on = true; d.p = 'sit'; d.h = c.yaw + Math.PI; S_('stand', q.h); return there; }
+  function* goTo(q, S_) { was_ = q.t.who || q.t; if (q.t.who) Herd.visited(q.t.who); act.a.on = false; let there = false; K.go_(World3.route(d, q.g), () => { there = true; }, 70); K.busy = 'life'; for (let i = 0; i < 90 && !there && K.way; i++) yield .05; act.a.on = true; d.p = 'sit'; d.h = c.yaw + Math.PI; S_('stand', q.h); return there; }
   const act = actor({ has, where, near, calm: () => K.calm.matches, tricks: () => known(), leaf: () => season() === 'winter' ? 'dot' : season() === 'autumn' ? one(['leaf2', 'leaf2', 'leaf']) : Math.random() < .2 ? 'leaf2' : 'leaf', tell: n => { if (n === 'dry') soaked = false; if (/pant/.test(n)) F.ran = 0; now_ = n; }, go: (q, S_) => goTo(q, S_), *home() {}, tops: () => null });
   let now_ = '', still = 0, mine = false, px = d.x, pz = d.z;
-  const ok = () => S.setup && S.tab === 'dog' && !document.getElementById('app').classList.contains('first') && st.step === 'free' && !K.stick && !K.held && !K.fly && !st.open && !st.words && !st.chip && !st.tr && !K.asleep() && !X.map && !X.gone && !K.calm.matches && !Edit.on && !Walk.on && !Walk.room && !Tour_() && $('mini').hidden && !Quest.P && !Quest.menu && !Quest.chase && !Live.sw && !Live.toss && !window.Pool?.on && !window.Wild?.hush && (K.out === 2 ? K.mode === 'garden' : !K.out && K.mode === 'room' && K.place === 'home' && !K.using);
+  const ok = () => S.setup && !window.Race?.asks && S.tab === 'dog' && !document.getElementById('app').classList.contains('first') && st.step === 'free' && !K.stick && !K.held && !K.fly && !st.open && !st.words && !st.chip && !st.tr && !K.asleep() && !X.map && !X.gone && !K.calm.matches && !Edit.on && !Walk.on && !Walk.room && !Tour_() && $('mini').hidden && !Quest.P && !Quest.menu && !Quest.chase && !Live.sw && !Live.toss && !window.Pool?.on && !window.Wild?.hush && (K.out === 2 ? K.mode === 'garden' : !K.out && K.mode === 'room' && K.place === 'home' && !K.using);
   const over = () => { if (!mine) return; mine = false; now_ = ''; if (K.busy === 'life') { if (K.way) K.stop(); else K.busy = null; } K.idleAt = K.t + r(2, 6); };
   function tick(dt) {
     const free = ok() && (mine ? K.busy === 'life' : !K.busy && !K.way); still = free ? still + dt : 0; if (X.swim) soaked = true; if (!K.stick && !K.way) land();
@@ -194,5 +195,5 @@ const Acts = window.Acts = (() => {
   }; }
   // the small pictures, for the sheet (home.js asks). -front: so they stand as high as he does when you look from above
   const pics = () => [...Object.entries(P).map(([n, rows]) => { const q = Make.grid(rows, C); if (n === 'glow') q.d = q.d.map(v => v && [v[0], v[1], v[2], 254]); return [`fx-${n}-front`, q]; }), ...[1, 2, 3, 4].map(k => [`fx-sn${k}-front`, Make.pic(1, k, (x, y) => Make.C(y === k - 1 && k > 1 ? C.s : C.w))])];
-  return { stride, land, pics, act, where, get name() { return now_ || act.a.name; }, get gait() { return F.gait; }, get legs() { return F; }, get still() { return still; }, get on() { return mine; }, play: (g, n) => { K.stop(); st.words = null; const q = act.play(g, n); if (q) { mine = true; K.busy = 'life'; d.p = 'sit'; d.h = c.yaw + Math.PI; now_ = g + ' ' + n; } return q; }, soak: () => { soaked = true; }, dry: () => { soaked = false; } };
+  return { stride, land, pics, act, where, get name() { return now_ || act.a.name; }, get gait() { return F.gait; }, get legs() { return F; }, get still() { return still; }, get on() { return mine; }, free: () => ok() && !K.busy && !K.way, play: (g, n, w) => { who_ = w || null; K.stop(); st.words = null; const q = act.play(g, n); who_ = null; if (q) { mine = true; K.busy = 'life'; d.p = 'sit'; d.h = c.yaw + Math.PI; now_ = g + ' ' + n; } return q; }, soak: () => { soaked = true; }, dry: () => { soaked = false; } };
 })();

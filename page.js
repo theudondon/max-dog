@@ -4,9 +4,9 @@ const Page = (() => {
   const app = $('app'), page = $('page'), bar = $('pull'), calm = matchMedia('(prefers-reduced-motion: reduce)');
   let g = null, half = 340, quiet = 0, anim = null; const can = () => !page.hidden && app.classList.contains('nav') && !app.classList.contains('solid');
   // where the card starts. The camera of the game looks at this number
-  const tabs = $('tabs'), end = () => { if (can()) half = page.offsetTop + page.offsetHeight; return half; };
+  const end = () => { if (can()) half = page.offsetTop + page.offsetHeight; return half; };
   // the part of the picture you can see: from under the card, or under the box at the top, down to the menu
-  const area = () => { const m = $('msgs'), b = $('bubble'), z = tabs.offsetTop || app.clientHeight - 96; return [can() ? end() + 6 : app.classList.contains('nav') ? half + 6 : b.hidden ? m.offsetTop : m.offsetTop + b.offsetHeight + 15, z]; }, top = end, clear = () => { page.style.transform = page.style.transition = ''; page.style.animation = page.hidden ? '' : 'none'; };
+  const area = () => { const m = $('msgs'), b = $('bubble'), z = Menu.top(); return [can() ? end() + 6 : app.classList.contains('nav') ? half + 6 : b.hidden ? m.offsetTop : m.offsetTop + b.offsetHeight + 15, z]; }, top = end, clear = () => { page.style.transform = page.style.transition = ''; page.style.animation = page.hidden ? '' : 'none'; };
   const gone = () => S.tab === 'map' ? Home.X.mapCard(0, 1) : go('dog');   // on the map only the card goes, you stay on the map (round 27)
   const start = (x, y, handle) => { if (can() && !anim) g = { x, y, handle, on: false }; };
   function pull(x, y) {

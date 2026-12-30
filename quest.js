@@ -121,7 +121,7 @@ const Quest = (() => {
     if (P_ && !a.open && !a.no) return { k: 'park', w: 'Add a real dog park', i: 'm-lock', ...gate };
     if (P_ && a.open && !D.bella) return { k: 'bella', w: 'Play with Bella', i: 'm-dogs', x: B.x, z: B.z, go: () => travel('bella') };
     if (a.with && !D.friend) return { k: 'friend', w: 'Take Bella home', i: 'm-home', x: 30, z: -40, go: () => ACT.in() };
-    if (!D.party && window.Fun) return { k: 'party', w: `Give ${S.name} a party`, i: 'i-cake', go: () => ACT.party() };
+    if (!D.party && window.Fun && Visits.friends().length) return { k: 'party', w: `Give ${S.name} a party`, i: 'i-cake', go: () => ACT.party() };
     if (S.own.includes('fun-runway') && !D.show) return { k: 'show', w: 'Hold a fashion show', i: 'i-runway', go: () => ACT.fashion() };
     // somewhere that is open, but he has not been there yet
     { const k = Object.keys(PLACES).find(q => openAt(q) && !seenAt(q) && q !== 'park'); if (k) return { k: 'find', w: 'Find a new place outside', i: 'm-paw', x: PLACES[k].x, z: PLACES[k].z, go: () => K.out ? null : ACT.out() }; }
@@ -132,19 +132,20 @@ const Quest = (() => {
     if (!canShop()) return null; const c_ = stat().coins, w_ = SHELF.find(q => q[0] === 'fun')[2].filter(q => !S.own.includes('fun-' + q[0])).sort((p, q) => p[2] - q[2])[0]; return w_ ? { k: 'save-' + w_[0], w: c_ >= w_[2] ? `You can buy the ${w_[1].toLowerCase()}` : `${w_[2] - c_} more coins for the ${w_[1].toLowerCase()}`, i: 'm-bonecoin', go: () => Home.things('shop') } : null;
   }
   // when the line at the top is there
-  const shown = () => home() && !Tour_() && !carer() && S.hints !== false && S.tab === 'dog' && !st.chip && !P && !M && K.mode !== 'follow' && !['game', 'toys', 'care', 'trip', 'room'].includes(st.step) && !K.asleep() && !K.fly && (K.out || st.open || !K.jobs().some(q => !K.closed(q))) && !(parent() && test() && !S.kid.joined);
+  const shown = () => home() && !Tour_() && !carer() && On_('walk') && S.tab === 'dog' && !st.chip && !P && !M && K.mode !== 'follow' && !['game', 'toys', 'care', 'trip', 'room'].includes(st.step) && !K.asleep() && !K.fly && (K.out || st.open || !K.jobs().some(q => !K.closed(q))) && !(parent() && test() && !S.kid.joined);
   // it comes when there is something new, when you go out or in, and it goes after a while. The hearts show it again. Closed: gone for today
   let gKey = '', gTill = 0; const wanted = () => G && shown() && !S.shut?.['g-' + G.k];
   X.goal = () => { const f = shown() && window.Steps?.flash(); if (f) return f; const g = goal_(); if (!g) return null; if (st.open || g.k === 'chase' || g.quest) return g; const k = g.k + g.w + !!K.out; if (k !== gKey) { gKey = k; gTill = performance.now() + 16000; } else if (g.step && performance.now() > gTill + 30000) gTill = performance.now() + 12000; return performance.now() < gTill ? g : null; };
   const goal_ = () => wanted() && !(!K.out && ['water', 'out'].includes(G.k)) && !(['park', 'edge'].includes(st.spot) && G.k !== 'chase') ? G : null; X.goalTap = () => { menu = null; if (G && !chase) G.go?.(); };
-  X.travel = to => travel(to); X.quiet = () => !!(window.Steps?.next() || Tour_() || P || M || chase || menu || !A().done.water && !K.out || st.spot === 'park');
+  X.travel = to => travel(to); X.chasing = () => !!chase; X.quiet = () => !!(window.Steps?.next() || Tour_() || P || M || chase || menu || !A().done.water && !K.out || st.spot === 'park');
   // Max runs there by himself. From the room he goes out first
-  function travel(to) { menu = null; const part_ = PLACES[to]?.p ?? PART_OF[to] ?? (['bella', 'inpark'].includes(to) ? 2 : 9); if (part_ < 9 && !window.Walk.opened(part_)) return ACT.walk(); if (X.flyTo?.(to)) return; if (S.tab !== 'dog') go('dog'); X.map = false; window.Walk.sync(); if (P || M) return; if (!K.out) { after = to; went = K.t; ACT.out(); } else if (K.mode === 'garden') run(to); }
+  function travel(to) { menu = null; if (['bella', 'inpark'].includes(to) && window.Locks?.stop('jabs')) return; const part_ = PLACES[to]?.p ?? PART_OF[to] ?? (['bella', 'inpark'].includes(to) ? 2 : 9); if (part_ < 9 && !window.Walk.opened(part_)) return ACT.walk(); if (X.flyTo?.(to)) return; if (S.tab !== 'dog') go('dog'); X.map = false; window.Walk.sync(); if (P || M) return; if (!K.out) { after = to; went = K.t; ACT.out(); } else if (K.mode === 'garden') run(to); }
   function run(to) {
     if (DIGS[to]) return K.walkTo({ x: DIGS[to][0], z: DIGS[to][1] + 26 }, () => dig_(to)); if (SPOTS[to]) return K.goTo(to); if (to === 'park' || to === 'bella' && !A().open) return K.walkTo({ x: PARK.stand[0], z: PARK.stand[1] }, () => { d.h = PARK.yaw; d.p = 'sit'; no_ = false; if (!A().open) atGate(); });
-    if (to === 'bella') return dist(d, B) < 60 ? hello() : K.walkTo({ x: B.x - 26, z: B.z }, hello); if (to === 'home') return ACT.in(); if (to === 'inpark') K.walkTo({ x: 1330, z: 84 }, null);
+    if (to === 'bella') after_ = 0; if (to === 'bella') return dist(d, B) < 60 ? hello() : K.walkTo({ x: B.x - 26, z: B.z }, hello); if (to === 'home') return ACT.in(); if (to === 'inpark') K.walkTo({ x: 1330, z: 84 }, null);
   }
-  function hello() { d.h = Math.atan2(B.x - d.x, d.z - B.z); d.p = 'sit'; if (dist(d, B) < 90) { B.way = null; B.stay = K.t + 3; menu = 'bella'; } K.draw(); }
+  let after_ = 0;
+  function hello() { if (dist(d, B) >= 90 && after_++ < 6) { B.way = B.ride = null; B.p = 'sit'; B.stay = K.t + 6; return K.walkTo(World3.near(B.x - 26, B.z), hello); } d.h = Math.atan2(B.x - d.x, d.z - B.z); d.p = 'sit'; if (dist(d, B) < 90) { B.way = null; B.stay = K.t + 3; menu = 'bella'; } K.draw(); }
 
   /* ---------- the way from him to the goal, round fences and houses (round 26: no trail on the ground any more, only the one arrow at the edge of the screen: aim) ---------- */
   function trail() {
@@ -155,7 +156,7 @@ const Quest = (() => {
   /* ---------- the dog park. The gate opens when you add a real one ---------- */
   const Q = { name: ['What is the park called?', 'A real one near you'], fence: ['Is there a fence round it?'], lead: ['Can dogs run free there?'], hours: ['When is it open?'], where: ['Where is it?', 'An address or a link. It stays on this phone'] }, ORDER = Object.keys(Q);
   const FENCED = { all: 'Fence all round', some: 'Some fence', none: 'No fence' }, FREE = { yes: 'dogs run free', part: 'free in some parts', no: 'on the lead' }, OPEN = { always: 'always open', day: 'open in the daytime', ask: 'hours not known' };
-  function atGate() { if (A().open || no_) return; st.spot = 'park'; if (K.deep) K.face_(PARK.yaw); if (!A().met) beep(210, .12, 'sawtooth', .05, 120); K.draw(); }
+  function atGate() { if (A().open || no_) return; if (test() && window.Locks) { no_ = true; return Locks.shut('park') ? Locks.show('park') : openGate(); } st.spot = 'park'; if (K.deep) K.face_(PARK.yaw); if (!A().met) beep(210, .12, 'sawtooth', .05, 120); K.draw(); }
   // at a shut gate, or in front of the mist: a walk opens it
   let edgeNo = null;
   function atEdge() {
@@ -263,9 +264,9 @@ const Quest = (() => {
 
   /* ---------- on the lead, off the lead ---------- */
   // outside the garden he is on the lead until he has learned to come when he is called. Without it he runs faster
-  const lead = () => K.out === 2 && K.mode === 'garden' && !World3.yard(d.x, d.z) && !(A().open && inPark(d.x, d.z)) && (!canDo('free') || A().lead);
+  const lead = () => X.person && K.out === 2 && K.mode === 'garden' && !World3.yard(d.x, d.z) && !(A().open && inPark(d.x, d.z)) && (!canDo('free') || A().lead);
   X.pace = () => World3.yard(d.x, d.z) || lead() ? 1 : canDo('free') ? 1.35 : 1;
-  X.loose = () => { if (K.out !== 2) return K.say('That one is for outside', 2000); A().lead = A().lead ? 0 : 1; save(); beep(A().lead ? 300 : 620, .1); K.say(A().lead ? 'Lead on' : `Off you go, ${N()}!`, 1800); };
+  X.loose = () => { if (K.out !== 2) return K.say('That one is for outside', 2000); if (!X.person) { A().lead = 0; beep(620, .1); return K.say(`Off you go, ${N()}!`, 1800); } A().lead = A().lead ? 0 : 1; save(); beep(A().lead ? 300 : 620, .1); K.say(A().lead ? 'Lead on' : `Off you go, ${N()}!`, 1800); };
   function leash(T) { const u = K.u; if (!u || !lead() || X.swim) return; const hx = u.x, hz = u.z, l = Math.hypot(d.x - hx, d.z - hz), n = Math.min(26, Math.ceil(l / 2.2)); if (l > 120) return; for (let i = 1; i < n; i++) { const t = i / n; T.push({ n: 'leash', x: hx + (d.x - hx) * t, z: hz + (d.z - hz) * t, y: 25 + (15 - 25) * t - Math.sin(t * Math.PI) * Math.max(1, 8 - l * .09), shade: 0, solid: 1, star: 1 }); } }
 
   /* ---------- the bubble ---------- */
@@ -319,9 +320,15 @@ const Quest = (() => {
   }
   const subOf = k => { const p = PLACES[k], a = A(); if (p.dig && !p.k) return a.done['dig-' + k] ? 'You found what was buried' : 'Something is buried here'; if (k === 'park') return a.open ? a.parks.length ? `${esc(a.parks[a.parks.length - 1].name)}. ${about_(a.parks[a.parks.length - 1])}` : 'Bella lives here' : 'Locked. Add a real dog park to open it'; if (window.Steps && !Steps.open(p.k)) return `${NAMES[p.k][1]}. Lesson ${Steps.OPENS[p.k] + 1} opens it`; const b = MiniGames.best(NAMES[p.k][0]); return `${NAMES[p.k][1]}${b ? `. Best: ${b[1]}, ${esc(b[0])}` : ''}`; };
   const WAY = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+  // every game, in the order of the first steps. [name, picture, how it starts, is it open]
+  const GAMES = { poo: ['Poo patrol', 'm-poo'], walk: ['Squirrel', 'm-squirrel'], food: ['Drop it!', 'm-candy'], itchy: ['Itchy!', 'm-tick'], lily: ['Lily pads', 'm-lily'], bella: ['Catch Bella', 'm-dogs', () => travel('bella'), () => openAt('park') && !!A().open], dolphin: ['Dolphin chase', 'm-dolphin', () => Mates.chase()], boat: ['Boat race', 'm-pirate', () => Race.start('race')], dive: ['Sea race', 'm-dive', () => Race.start('dive')] };
+  if (!RACES) { delete GAMES.boat; delete GAMES.dive; }
+  const free_ = k => GAMES[k][3] ? GAMES[k][3]() : GAMES[k][2] ? GAMES_OPEN || !!A().sea?.dolphin : openAt(Object.keys(PLACES).find(q => PLACES[q].k === k)) && (!window.Steps || Steps.open(k));
+  const icon_ = n => { const q = ATLAS.r[n]; if (!q) return tag_('m-tick'); const s = Math.max(q[2], q[3]); return s <= 42 ? tag_(n) : `<i class="gi" style="--s:${(42 / s).toFixed(3)}">${K.tag(n, {}, 1)}</i>`; };
   function mapPage() {
-    const a = A(), all = Object.keys(PLACES).length, L = Object.entries(PLACES).filter(([k]) => seenAt(k)), n = L.length; main.innerHTML = `<div class="pad"><h2 class="mapt">You found ${n} of ${all} places</h2><div class="spots">${L.map(([k, p]) => { const lock = k === 'park' && !a.open; return `<button data-do="run:${k}"${lock ? ' class="shut"' : ''} aria-label="${p.n}. ${esc(subOf(k).replace(/<[^>]*>/g, ''))}">${tag_(lock ? 'm-lock' : p.i)}<b>${p.n}</b><small>${p.k ? NAMES[p.k][1] : p.dig ? a.done['dig-' + k] ? 'Dug up' : 'Dig here' : lock ? 'Locked' : 'Bella'}</small></button>`; }).join('')}<button data-do="edit">${tag_('m-gear')}<b>Edit</b><small>House, garden</small></button></div></div>`; const row = main.querySelector('.spots'); row.onwheel = e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); } };
+    const L = Object.keys(GAMES), n = L.filter(free_).length; main.innerHTML = `<div class="pad"><h2 class="mapt">You found ${n} of ${L.length} games</h2><div class="spots">${L.map(k => { const [w, i] = GAMES[k], ok = free_(k); return `<button data-do="game1:${k}"${ok ? '' : ' class="shut"'} aria-label="${w}${ok ? '' : '. Locked'}">${ok ? icon_(i) : tag_('m-lock')}<b>${w}</b></button>`; }).join('')}</div></div>`; const row = main.querySelector('.spots'); row.onwheel = e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); } };
   }
+  ACT.game1 = k => { const g = GAMES[k]; if (!g) return; X.game1 = K.t + 14; if (!free_(k)) return K.say(k === 'bella' ? 'Add a real dog park to open it' : 'A lesson opens it', 2600); g[2] ? g[2]() : ACT.run(k === 'poo' ? 'garden' : Object.keys(PLACES).find(q => PLACES[q].k === k)); };
   TABS.map = [null, 0, 0, 'Map', mapPage];
   X.cam = want => {
     { const w = window.Walk?.cam(want); if (w) return w; } if (K.gl.on) return { x: c.x, z: c.z, yaw: c.yaw, k: c.k, q: c.q, m: c.m, row: c.row };   // the planet stands in front: here nothing moves
@@ -369,9 +376,9 @@ const Quest = (() => {
       if (G && !G.room && !['late', 'chase', 'bella', 'friend', 'bark', 'park'].includes(G.k) && shown() && G.at) push('here', G.at[0], 34 + bob, G.at[1] + 1, { front: 4, hot: 1 }); if (G && !G.room && shown() && SPOTS[G.s || G.k]) push('here', SPOTS[G.s || G.k].at[0], ((G.s || G.k) === 'food' ? 92 : ['walk', 'lily'].includes(G.s || G.k) ? 58 : 40) + bob, SPOTS[G.s || G.k].at[1] + 1, { front: 4, hot: 1 }); if (woof > t && !a.open && World3.isOpen(2)) push('woof', PARK.gate[0] - 8, 34, PARK.gate[1] - 16, { front: 8 }); leash(T);
     }
     if (!K.out && G && shown()) { const w = G.room ? G : { x: 30, z: 5, y: 50 }; if (G.room || !st.words) push('here', w.x, w.y + bob, w.z, { front: 6, hot: 1 }); if (woof > t) push('woof', d.x + 9, 32, d.z, { front: 8 }); }
-    if (World3.isOpen(2) && (!a.open && K.out || here_() && home()) || a.with && here_() && home()) { const q = Course.at(B.ride, B); if (!q.in) { T.push({ n: 'b-' + (B.p === 'sleep' ? 'sleep' : q.y > 3 ? 'jump' : B.p), h: B.h, x: B.x, z: B.z, y: (B.y || 0) + q.y, id: 20, shade: 9, solid: 1, hot: 1, star: chase || gift || menu === 'bella' ? 1 : undefined }); if (gift?.mouth) push('t-pink', B.x + Math.sin(B.h) * 11, 8, B.z - Math.cos(B.h) * 11, { front: 4, star: 1 }); } }
+    if (World3.isOpen(2) && (!a.open && K.out || here_() && home()) || a.with && here_() && home()) { const q = Course.at(B.ride, B); { T.push({ n: 'b-' + (B.p === 'sleep' ? 'sleep' : q.y > 3 ? 'jump' : B.p), h: B.h, x: B.x, z: B.z, y: (B.y || 0) + q.y, big: q.in ? 1 - q.in * .12 : undefined, id: 20, shade: 9, solid: 1, hot: 1, star: chase || gift || menu === 'bella' ? 1 : undefined }); if (gift?.mouth) push('t-pink', B.x + Math.sin(B.h) * 11, 8, B.z - Math.cos(B.h) * 11, { front: 4, star: 1 }); } }
     if (gift?.ball) { push('t-pink', gift.ball.x, gift.ball.y || 0, gift.ball.z, { id: 46, shade: 4, hot: 1, star: 1, front: 3, grow: 1 }); if (gift.ph === 'sit') push('here', gift.ball.x, 15 + bob, gift.ball.z + 1, { front: 5, id: 46, hot: 1 }); }
     if ((menu === 'bella' || G && ['bella', 'friend'].includes(G.k) && !a.with) && K.out === 2 && a.open && !chase) push('here', B.x, 34 + bob, B.z, { front: 6 });
   };
-  return { run, tagOf: k => pin_(k), pour, bowl, get goal() { return G; }, get B() { return B; }, get P() { return P; }, get chase() { return chase; }, get gift() { return gift; }, giftStart, get menu() { return menu; }, travel, level, openGate, places: PLACES, seen: seenAt, open: openAt, way: WAY, set menu(v_) { menu = v_; }, reset: () => { P = M = menu = after = chase = gift = G = path = region = fresh = null; bits = []; swing = null; shutWas = null; } };
+  return { run, tagOf: k => pin_(k), pour, bowl, get goal() { return G; }, get B() { return B; }, get under() { return Course.at(B.ride, B).in; }, get P() { return P; }, get chase() { return chase; }, get gift() { return gift; }, giftStart, get menu() { return menu; }, travel, level, openGate, places: PLACES, seen: seenAt, open: openAt, way: WAY, set menu(v_) { menu = v_; }, reset: () => { P = M = menu = after = chase = gift = G = path = region = fresh = null; bits = []; swing = null; shutWas = null; } };
 })();

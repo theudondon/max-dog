@@ -5,7 +5,7 @@
 const Planet = window.Planet = (() => {
   const K = Home.kit, { X, st, el, gl } = K, ACT = Home.ACT, OUT = .2, IN = .75, V_ = (document.currentScript?.src.match(/\?v=\d+/) || [''])[0], DEG = 180 / Math.PI, PL = Quest.places, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // what only the planet has. They have a name, but they do not count as places to find
-  const MORE = { mountains: 'Mountains', snow: 'Snow', beach: 'Beach', islands: 'Islands', rocks: 'Red rocks' };
+  const MORE = { mountains: 'Mountains', snow: 'Snow', beach: 'Beach', islands: 'Islands', rocks: 'Red rocks', desert: 'Desert', jungle: 'Rainforest', rapa: 'Rapa Nui', savanna: 'Savanna', hills: 'Snow village' };
   let G = null, cv = null, state = '', fed = '', fedAt = 0, seas = '', suitNow = '', toneNow = '', mistNow = '', from = null, aim = null, tilted = false, blocked = null, quiet = null, idle = 0, spun = 0, names = null, slope = null, count = 0;
   const can = () => !!Home.fine && !!VOX.at.oak && state !== 'no';
   const app = () => el('app'), top_ = () => Math.max(0, -el('stage').offsetTop);
@@ -17,7 +17,7 @@ const Planet = window.Planet = (() => {
     try {
       await script(); const q = document.createElement('canvas'); q.id = 'planet'; q.setAttribute('role', 'img'); q.setAttribute('aria-label', 'The whole world. Slide a finger to walk or to turn it, two fingers to come nearer'); el('stage').append(q); cv = q; seas = Season.now();
       q.addEventListener('webglcontextlost', () => { if (cv === q) { drop(); state = ''; idle = 0; } });
-      const g = await PexelGlobe.start(q, { asleep: true, shift: 0, glide: 2.1, blocks: () => VOX.give(), tricks: () => known(), pal: colours(), drop: /^(boat|sail)$/, onStep: (dt, going, v, free) => Sea.step(dt, going, v, free), seen: () => ({ top: top_(), h: app().clientHeight }), onFrame, onTap, onMove, onTouch: () => { aim = null; } });
+      const g = await PexelGlobe.start(q, { ...window.Lands?.opt, asleep: true, shift: 0, glide: 2.1, blocks: () => ({ ...VOX.give(), ...New.give() }), tricks: () => known(), pal: colours(), drop: /^(boat|sail|cow|sheep|goat)$/, near: () => Herd.things(), onNear: a => Herd.visited(a), onStep: (dt, going, v, free) => Sea.step(dt, going, v, free), extra: () => window.Ships?.kinds(), seen: () => ({ top: top_() + (window.Race?.low ? Math.round(app().clientHeight * .13) : 0), h: app().clientHeight }), onFrame, onTap, onMove, onTouch: () => { aim = null; } });
       if (cv !== q) return g.stop(); G = g; Sea.join(g); G.sleep(true); feed(); listen(q); state = 'on'; gl.ready = true; K.dirty();
     } catch (e) { console.warn('Planet: ' + e.message); drop(); state = ++count > 2 ? 'no' : ''; idle = -20; }
   }
@@ -25,10 +25,10 @@ const Planet = window.Planet = (() => {
 
   /* ---------- what it needs from the app ---------- */
   // the ground, the houses, the fences, the things. Again when something outside is different
-  const sig = () => JSON.stringify([S.house, S.fence, S.paths, S.pools, S.land, S.yard, S.yardT, S.gone, S.paint, S.use?.deco, Season.now(), S.adv?.open, Object.keys(S.adv?.done || {}).filter(k => k.startsWith('dig-'))]);
+  const sig = () => JSON.stringify([S.house, S.fence, S.paths, S.pools, S.land, S.yard, S.yardT, S.gone, S.paint, S.look && [S.look.roof, S.look.out], HUES.slice(8).join(), S.use?.deco, Season.now(), S.adv?.open, Object.keys(S.adv?.done || {}).filter(k => k.startsWith('dig-'))]);
   function feed() {
-    const k = sig(); if (k === fed || !G) return; fed = k; World3.LOOK.out = S.paint?.out || ''; World3.LOOK.roof = S.paint?.roof || 'red'; const [px, sw] = K.sheet, g = scenery({ out: 2, all: 1, wide: 1, solid: 1, holed: 0, yaw: 0, gate: S.adv?.open ? 1 : 0 });
-    G.app({ px, sw, R: ATLAS.r, paint: paintOf(S.use), walls: HUES.map(q => PAINT.wall[q]), map: g.map, things: g.things.map(t => { const n = VOX.name(t); return { n, pic: t.n, x: t.x, z: t.z, y: t.y || 0, low: t.low || 0, grow: t.grow || 1, a: n && VOX.at[n] ? VOX.turn(n, t) : 0 }; }), faces: g.faces.map(f => ({ n: f.n, o: f.o, u: f.u, v: f.v, rep: f.rep, su: f.su, sv: f.sv, dim: f.dim, thing: f.thing, tri: f.tri, two: f.two, hue: f.hue, top: f.top })) });
+    const k = sig(); if (k === fed || !G) return; fed = k; World3.LOOK.out = Craft.out(); World3.LOOK.roof = S.paint?.roof || 'red'; const [px, sw] = K.sheet, g = scenery({ out: 2, all: 1, wide: 1, solid: 1, holed: 0, yaw: 0, gate: S.adv?.open ? 1 : 0 });
+    G.app({ px, sw, R: ATLAS.r, paint: paintOf(S.use), walls: HUES.map(q => PAINT.wall[q]), map: window.Craft ? Craft.plainMap(g.map) : g.map, things: g.things.map(t => { const n = VOX.name(t) || New.name(t); return { n, pic: t.n, x: t.x, z: t.z, y: t.y || 0, low: t.low || 0, grow: t.grow || 1, a: n && VOX.at[n] ? VOX.turn(n, t) : n && New.name(t) ? t.a || 0 : 0 }; }), faces: g.faces.map(f => ({ n: f.n, o: f.o, u: f.u, v: f.v, rep: f.rep, su: f.su, sv: f.sv, dim: f.dim, thing: f.thing, tri: f.tri, two: f.two, hue: f.hue, top: f.top })) });
   }
   // the grass of now: four colours out of the app's own picture of it, dark to light. In summer the planet has its own
   function colours() {
@@ -42,7 +42,7 @@ const Planet = window.Planet = (() => {
   // Max as he is now: his breed, his coat, his clothes
   function suit() {
     const k = K.E?.pics || ''; if (!G || !G.dogs || k === suitNow) return; suitNow = k; const o = {};
-    for (const p of ['stand', 'walk1', 'walk2', 'sit', 'jump', 'bow', 'thirsty', 'hungry', 'eat', 'sleep', 'lift', 'sock', 'sock1', 'sock2']) for (const v of ['front', 'front3', 'side', 'back3', 'back']) { const n = `w-${p}-${v}`; if (!ATLAS.r[n]) continue; const q = K.sprite(n), i = q.getContext('2d').getImageData(0, 0, q.width, q.height); o[`${p}-${v}`] = { w: q.width, h: q.height, d: new Uint8Array(i.data.buffer), mid: ATLAS.mid[n] }; } G.dogs(o);
+    for (const p of ['stand', 'walk1', 'walk2', 'sit', 'jump', 'bow', 'thirsty', 'hungry', 'eat', 'sleep', 'lift', 'sock', 'sock1', 'sock2', 'snork', ...(window.Moves?.POSES || [])]) for (const v of ['front', 'front3', 'side', 'back3', 'back']) { const n = `w-${p}-${v}`; if (!ATLAS.r[n]) continue; const q = K.sprite(n), i = q.getContext('2d').getImageData(0, 0, q.width, q.height); o[`${p}-${v}`] = { w: q.width, h: q.height, d: new Uint8Array(i.data.buffer), mid: ATLAS.mid[n] }; } G.dogs(o);
   }
   // night, and the looks with few colours: the same sums as in engine.js (colours), for every colour there is
   function tones() {
@@ -63,7 +63,7 @@ const Planet = window.Planet = (() => {
   X.far = () => {
     if (!G || gl.on || !can()) return; const old = S.tab === 'map', v = gl.view(), L = gl.fingers(); feed(); suit(); tones(); mist(1); measure();
     from = { in_: K.out !== 2, x: v.x, z: v.z }; aim = null; tilted = false; blocked = null; spun = 0; idle = 0; gl.go(); X.low = !old; clearTimeout(quiet); G.sleep(true);
-    G.look({ x: v.x, z: v.z, yaw: v.yaw, scale: v.m * 3, k: v.k }); Sea.come(); if (old) { G.fly('planet', true); G.st.keepUp = true; } G.sleep(false); if (L.length) G.take(L); cv.classList.add('on'); layer(1);
+    G.look({ x: v.x, z: v.z, yaw: v.yaw, scale: v.m * 3, k: v.k }); Herd.leave(); Sea.come(); if (old) { G.fly('planet', true); G.st.keepUp = true; } G.sleep(false); if (L.length) G.take(L); cv.classList.add('on'); layer(1);
   };
   // the game stands in front again. p: where Max is now, or nothing: where he was
   function near(p, v, L) { const sat = Sea.leave(); layer(0); X.low = false; aim = null; blocked = null; gl.back(p, v); if (sat && p && !p.room && World3.water(p.x, p.z)) Boat.take(p.x, p.z); if (G) { for (const q of G.held()) G.finger('cancel', ...q); G.sleep(true); } cv?.classList.remove('on'); el('names').hidden = true; names = null; if (S.tab === 'map') go('dog'); else K.draw(); window.Walk?.sync(); if (L?.length) gl.seize(L); }
@@ -107,8 +107,8 @@ const Planet = window.Planet = (() => {
     if (k && a.scale > .5 && Quest.open(k) && !Quest.seen(k) && !G.st.fly) { X.come(k); mist(); }
     block(k && X.low && a.scale > .5 && !G.st.fly && !Quest.open(k) ? k : null);
     if (aim && !aim.here) { const f = G.st.fly; if (!f || f.t > .9) { const q = aim; if (q.home) { gone(); return down(a, { home: 1 }, 1); } const p = stand({ k: a.app?.k || 'garden', x: q.x, z: q.z }) || World3.near(q.x, q.z, World3.swim); return down(a, p.home ? { x: q.x, z: q.z } : p, 1); } }
-    else if (k && a.scale > IN && !G.st.fly) { const p = stand(a.app); if (p) return down(a, p, aim ? 1 : 0); }
-    if (at && MORE[at] && X.low && z < .34 && !G.st.fly) window.Rank?.land(at);
+    else if (k && a.scale > IN && !G.st.fly && !window.Race?.going) { const p = stand(a.app); if (p) return down(a, p, aim ? 1 : 0); }
+    if (at && MORE[at] && X.low && z < .34 && !G.st.fly) { if (window.Locks?.stop('vet')) G.zoom(.5); else window.Rank?.land(at); }
     draw(o, z, at);
   }
   const gone = () => { mist(); };
@@ -119,7 +119,7 @@ const Planet = window.Planet = (() => {
   /* ---------- the names, and Max when he is small ---------- */
   // the same row as on the old map (#names). They let your fingers through; a tap finds them (onTap)
   function build() {
-    const e = el('names'), L = [...Object.keys(PL).filter(Quest.seen).map(k => [k, PL[k].n]), ...Object.entries(MORE)]; const key = L.map(q => q[0]).join() + S.adv?.open; if (names?.key === key) return; names = { key, L: [], tab: el('tabs').offsetTop };
+    const e = el('names'), L = [...Object.keys(PL).filter(Quest.seen).map(k => [k, PL[k].n]), ...Object.entries(MORE)]; const key = L.map(q => q[0]).join() + S.adv?.open; if (names?.key === key) return; names = { key, L: [], tab: Menu.top() };
     e.innerHTML = L.map(([k, n]) => `<button data-do="${PL[k] ? 'run' : 'farto'}:${k}">${PL[k] ? k === 'park' && !S.adv?.open ? K.tag('m-lock', {}, 1) : Quest.tagOf(k) : ''}<span>${n}</span></button>`).join('') + `<button class="me" data-do="leavemap" aria-label="Back to ${esc(S.name)}"><canvas class="sq" width="84" height="46" style="width:84px;height:46px;margin:-12px -24px 0"></canvas></button>`; little.k = '';
     e.hidden = false; names.L = [...e.children].map((q, i) => ({ q, k: L[i]?.[0], w: q.offsetWidth, h: q.offsetHeight, on: null }));
   }
@@ -139,13 +139,30 @@ const Planet = window.Planet = (() => {
       if (on) { taken.push(b); n.box = b; n.q.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)${n.k ? '' : ` scale(${u.toFixed(2)})`}`; if (!n.k) step_(z); } if (on !== n.on) { n.on = on; n.q.dataset.hid = on ? '' : '1'; }
     }
   }
-  ACT.farto = k => { if (gl.on && MORE[k]) { aim = null; tilted = false; G.fly(k, K.calm.matches); } };
-  function onTap(x, y) { const h = names?.L.find(n => n.on && x > n.box[0] - 4 && x < n.box[2] + 4 && y > n.box[1] - 4 && y < n.box[3] + 4); if (h && !(h.q.matches('.me') && Sea.tap(x, y, 1))) return h.q.click(); if (h || Sea.tap(x, y)) return; if (!X.low && S.tab === 'map') X.mapCard(X.card ? 0 : 1); }
+  ACT.farto = k => { if (window.Locks?.stop('vet')) return; if (gl.on && MORE[k]) { aim = null; tilted = false; G.fly(k, K.calm.matches); } };
+  function onTap(x, y) { const h = names?.L.find(n => n.on && x > n.box[0] - 4 && x < n.box[2] + 4 && y > n.box[1] - 4 && y < n.box[3] + 4); if (h && !(h.q.matches('.me') && Sea.tap(x, y, 1))) return h.q.click(); if (h || Sea.tap(x, y) || Herd.tap(x, y)) return; if (!X.low && S.tab === 'map') X.mapCard(X.card ? 0 : 1); }
   function onMove(k) { if (k === 'two') { K.knows('look'); if (G.hand.two?.how === 'tilt' || G.hand.right) tilted = true; } else if (!X.low && ++spun === 4) X.did?.('world'); }
 
+  /* ---------- a finger held still, looking down on the house ---------- */
+  // what lies under it, measured on the screen: a tree or thing first, then the house, a pool, the fence, a path
+  function holds(x, y) {
+    const at = (X_, Z_, h = 0) => G.screen(new G.V(...G.appDir(X_, Z_)), h), far_ = (a, b, h) => { const s = at(a, b, h); return s.on ? Math.hypot(s.x - x, s.y - y) : 1e9; }, best = L => L.sort((a, b) => a[0] - b[0])[0], one_ = Math.max(.02, G.at().scale);
+    const T = best(World3.movers.filter(q => !q.gone && World3.yard(q.x, q.z)).map(q => { const r = ATLAS.r[q.k || q.n], h = r ? r[3] * .45 : 9; return [Math.min(far_(q.x, q.z), far_(q.x, q.z, h)), { t: 'thing', id: q.id, q }, Math.max(9, Math.min(34, (r ? r[2] * .4 : 9) * one_))]; }));
+    const R = World3.rooms, H = []; R.forEach((r, i) => { for (let u = 0; u <= 6; u++) for (let v = 0; v <= 6; v++) { const a = r.x1 + (r.x2 - r.x1) * u / 6, b = r.z1 + (r.z2 - r.z1) * v / 6; H.push([Math.min(far_(a, b, 0), far_(a, b, 70)), { t: 'room', i }]); } }); const h = best(H), cell = Math.max(12, 30 * one_);
+    if (h && h[0] < cell && !(T && T[0] < 7)) return h[1]; if (T && T[0] < T[2]) return T[1];
+    const line = (P, t) => best(Object.keys(P).map(k => { const [a, b, e, f] = World3.ends(k); return [Math.min(...[0, .25, .5, .75, 1].map(u => far_(a + (e - a) * u, b + (f - b) * u))), { t, keys: [k], kind: P[k] }]; })), F = line(World3.pieces, 'fence'), W = line(World3.ways, 'path');
+    if (F && F[0] < 14 && !(W && W[0] < F[0] - 4)) return F[1]; if (W && W[0] < 14) return W[1]; return null;
+  }
+  const TOP_ = () => Math.max(0, app().getBoundingClientRect().top - cv.getBoundingClientRect().top);
+  let hold_ = 0; const calm_ = () => { clearTimeout(hold_); hold_ = 0; };
+  function press(e) {
+    calm_(); if (!gl.on || !G || e.button || G.hand.n > 1 || G.st.fly || window.Race?.on || !window.Edit) return; const f = cv.getBoundingClientRect(), k = (cv.clientWidth || 1) / (f.width || 1), x = (e.clientX - f.left) * k, y = (e.clientY - f.top) * k - TOP_();
+    hold_ = setTimeout(() => { hold_ = 0; if (!gl.on || !G.hand.tap || G.hand.n !== 1 || G.at().scale < .09) return; const q = holds(x, y); if (!q) return; navigator.vibrate?.(12); K.knows(q.t === 'room' ? 'rooms' : 'hold'); shut(); K.later(80, () => { Edit.open(q); if (!Edit.on) { const w = Edit.why?.(); if (w) K.say(w, 2200); } }); }, 520);
+  }
   /* ---------- fingers and keys ---------- */
   // a finger that came down on one picture may still belong to it after the change over: then its moves are sent on
   function listen(q) {
+    q.addEventListener('pointerdown', press); q.addEventListener('pointerup', calm_); q.addEventListener('pointercancel', calm_);
     const R = el('room'), on = { pointermove: 'move', pointerup: 'up', pointercancel: 'cancel' };
     for (const k in on) { if (!R.planet) R.addEventListener(k, e => { if (gl.on && G) G.finger(on[k], e.pointerId, e.clientX, e.clientY); }); q.addEventListener(k, e => { if (!gl.on) R.dispatchEvent(new PointerEvent(k, { pointerId: e.pointerId, isPrimary: e.isPrimary, pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY, button: e.button, buttons: e.buttons, bubbles: true, cancelable: true })); }); } R.planet = 1;
   }
@@ -154,13 +171,14 @@ const Planet = window.Planet = (() => {
   /* ---------- every moment ---------- */
   { const was = X.tick; X.tick = dt => { const b = was?.(dt); tick(dt); return b; }; }
   function tick(dt) {
+    if (G) G.hand.push = S.steer === 'push';
     if (gl.on) { if (!S.setup || S.tab !== 'map' || Walk.on || Walk.room || X.edit || st.step === 'game' || K.place !== 'home') shut(); else { tones(); suit(); } return; }
     if (G) {
       if (X.map && S.tab === 'map' && !Walk.on && X.away !== 0) return X.far();   // the old map was open and the planet is here now
       if (S.tab === 'dog' && !X.map && K.c.m <= OUT * 1.04 && K.zoom <= OUT * 1.02 && K.over === 1 || K.over < 1 && S.tab === 'dog' && !X.map && K.c.m <= OUT) { if (!sheet.open && !K.held && !X.edit) X.openMap(); return; }
     }
     // when nothing moves: load it, or tell it what is new outside
-    idle = K.stick || K.way || K.busy || S.tab !== 'dog' || !S.setup || gl.fingers?.().length || st.step === 'game' || K.mode === 'follow' ? Math.min(idle, 0) : idle + dt; if (!G) { if (idle > 3 || K.zoom < .5 && S.setup && S.adv) load(); return; }
+    idle = X.edit || K.stick || K.way || K.busy || S.tab !== 'dog' || !S.setup || gl.fingers?.().length || st.step === 'game' || K.mode === 'follow' ? Math.min(idle, 0) : idle + dt; if (!G) { if (idle > 3 || K.zoom < .5 && S.setup && S.adv) load(); return; }
     if (idle > 1 && K.t > fedAt) { fedAt = K.t + 1.5; if (seas !== Season.now()) { drop(); state = ''; return; } feed(); suit(); tones(); }
   }
   return { get G() { return G; }, get state() { return state; }, get aim() { return aim; }, load, drop, feed, flyTo, down, zOf, get names() { return names; } };

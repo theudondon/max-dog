@@ -4,7 +4,7 @@ const dayN = (d = 0) => { const t = D.today(); return D.key(new Date(t.getFullYe
 const alive = () => { const l = runOf(); return [dayN(), dayN(-1)].includes(l.last) ? l.run : 0; };
 // after a lesson: true if the run of days got longer
 function studied() {
-  const l = runOf(), h = dayN(); l.n++; if (l.last === h) return false; l.run = l.last === dayN(-1) ? l.run + 1 : 1; l.best = Math.max(l.best, l.run); l.last = h; l.days = [...l.days, h].slice(-14); return true;
+  const l = runOf(), h = dayN(); l.n++; if (l.last === h) return false; l.run = l.last === dayN(-1) ? l.run + 1 : 1; l.best = Math.max(l.best, l.run); l.last = h; l.days = [...l.days, h].slice(-120); return true;
 }
 // the last seven days, today at the end
 const week = () => { const l = runOf(); return `<div class="wk" role="img" aria-label="${l.days.filter(k => k > dayN(-7)).length} of the last 7 days">${[-6, -5, -4, -3, -2, -1, 0].map(d => { const k = dayN(d), g = l.days.includes(k); return `<span class="${g ? 'g' : ''}${d ? '' : ' now'}"><i>${g ? ic('tick') : ''}</i>${'SMTWTFS'[D.of(k).getDay()]}</span>`; }).join('')}</div>`; };

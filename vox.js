@@ -9,6 +9,7 @@ const VOX = (() => {
   V.turn = (n, t) => (ANY.has(n) ? (t.id >= 60 ? H2(t.id, 7) : H2(Math.round(t.x), Math.round(t.z))) * 6.2832 : 0) + (t.a ?? (t.flip ? Math.PI : 0));
   V.name = t => t.k ? t.k === 'k-house' ? 'house' : null : t.n === 'oak-bare' ? 'oak' : t.n;
   // the colours go behind those of the sheet (engine.js). Gives back where the colours of each thing start
+  V.pal = n => pals[n];
   V.colours = (RGB, SLOT, GLOW) => { const from = {}; for (const n in V.at) { from[n] = RGB.length; for (const c of pals[n]) { RGB.push([c[0], c[1], c[2]]); SLOT.push(0); GLOW.push(c[3] ? 1 : 0); } } return from; };
   // other colours: snow, leaves in autumn, fairy lights. f(name, colours) gives { pal, f(colour, depth under the sky, u, v, l) } or nothing (seasons.js, block)
   V.paint = f => {

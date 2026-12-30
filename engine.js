@@ -5,21 +5,31 @@ const tall_ = k => k <= .6 ? 1 : Math.max(.1, 1 - (k - .6) / .4 * .9);   // how 
 function Scene(px, SW, atlas, W = 130, H = 282) {
   const R = atlas.r, MID = atlas.mid, BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
   // colours as numbers. Slots you can repaint: wall 1, rug 2, bed 3, bowl 4, and people 5.. (skin hair top low shoe)
-  const ids = new Map(), RGB = [[0, 0, 0]], SLOT = [0], GLOW = [0], T = new Uint16Array(px.length / 4);
+  const ids = new Map(), RGB = [[0, 0, 0]], SLOT = [0], GLOW = [0], base = px.length / 4, T = new Uint16Array(base + (window.Craft ? Craft.rows(base / SW) * SW : 0));
   // 1 to 6: the wall colours of the house. After them the same six for every other paint: a room with its own colour (hue) counts on from there
   const HU = typeof HUES === 'undefined' ? 0 : HUES.length; for (let h = 0; h <= HU; h++) for (let s = 0; s < 6; s++) { const g = h ? 9 + h : 1; if (!h) ids.set(65536 + 254 * 256 + s, RGB.length); GLOW.push(0); RGB.push([g, 254, s]); SLOT.push(g * 16 + s); }
-  for (let i = 0; i < T.length; i++) { const a = px[i * 4 + 3]; if (!a) continue; const c = px[i * 4] << 16 | px[i * 4 + 1] << 8 | px[i * 4 + 2], glow = a === 254 ? 1 : 0, key = c + glow * 16777216; let n = ids.get(key); if (!n) { n = RGB.length; ids.set(key, n); GLOW.push(glow); RGB.push([c >> 16, c >> 8 & 255, c & 255]); SLOT.push((c >> 8 & 255) === 254 ? (c >> 16) * 16 + (c & 255) : 0); } T[i] = n; }
+  for (let i = 0; i < base; i++) { const a = px[i * 4 + 3]; if (!a) continue; const c = px[i * 4] << 16 | px[i * 4 + 1] << 8 | px[i * 4 + 2], glow = a === 254 ? 1 : 0, key = c + glow * 16777216; let n = ids.get(key); if (!n) { n = RGB.length; ids.set(key, n); GLOW.push(glow); RGB.push([c >> 16, c >> 8 & 255, c & 255]); SLOT.push((c >> 8 & 255) === 254 ? (c >> 16) * 16 + (c & 255) : 0); } T[i] = n; }
   const vox = typeof VOX === 'undefined' ? {} : VOX.colours(RGB, SLOT, GLOW);   // the colours of the blocks (vox.js)
+  const own = window.Craft ? Craft.start({ RGB, SLOT, GLOW, T, SW, rows: base / SW }) : null;   // any colour, any size (craft.js)
   const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-  const N = RGB.length, buf = new Uint16Array(W * H), sh = new Uint8Array(W * H), zb = new Float32Array(W * H), id = new Uint16Array(W * H), gr = new Uint8Array(W * H), out = new Uint32Array(W * H), who = new Uint8Array(W * H);
-  let LUT = [], lutKey = '';
+  // round 42: free colours for what he puts on. So other clothes, or a photo on the wall, only paint their own rows again (rewear) and not the whole sheet: that was 70 MB each time, too much for a phone
+  const SPARE = own ? 2400 : 0, sp0 = RGB.length; let sp = sp0; const extra = []; for (let i = 0; i < SPARE; i++) { RGB.push([0, 0, 0]); SLOT.push(0); GLOW.push(0); }
+  const N = RGB.length; let buf, sh, zb, id, gr, out, who; const room_ = () => { buf = new Uint16Array(W * H); sh = new Uint8Array(W * H); zb = new Float32Array(W * H); id = new Uint16Array(W * H); gr = new Uint8Array(W * H); out = new Uint32Array(W * H); who = new Uint8Array(W * H); }; room_();
+  // the rows from `from` on are new in px. Gives back false when there are more new colours than fit
+  function rewear(px, from) {
+    if (!own) return false; for (const k of extra) ids.delete(k); extra.length = 0; sp = sp0;
+    for (let i = from * SW; i < base; i++) { const a = px[i * 4 + 3]; if (!a) { T[i] = 0; continue; } const c = px[i * 4] << 16 | px[i * 4 + 1] << 8 | px[i * 4 + 2], glow = a === 254 ? 1 : 0, key = c + glow * 16777216; let n = ids.get(key); if (!n) { if (sp >= N) return false; n = sp++; ids.set(key, n); extra.push(key); GLOW[n] = glow; RGB[n] = [c >> 16, c >> 8 & 255, c & 255]; SLOT[n] = (c >> 8 & 255) === 254 ? (c >> 16) * 16 + (c & 255) : 0; own.dirty.push(n); } T[i] = n; }
+    own.wet.push([from, base / SW - from]); for (const k of MIPS.keys()) { const r = R[k.slice(0, -2)]; if (!r || r[1] >= from && r[1] < base / SW) MIPS.delete(k); } return true;
+  }
+  let LUT = [], lutKey = '', redo = null;
   // the light. pop 0 = everything the same. More = the dog and the people keep full colour and what is behind them goes soft, step by step.
   // Kinds: 0 lit, 1 shade, 2 things, then the same three in haze (3-5, 6-8, 9-11), 12 dog and people, 13 ground in the sun, 14 their light edge, 15 the clear gap round them (few-colour looks)
   const lum = v => (v[0] * .3 + v[1] * .59 + v[2] * .11) / 255, mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t);
-  function colours(paint, tone, night, pop = 0, soft = .5) {
-    const key = JSON.stringify([paint, tone, night, pop, soft]); if (key === lutKey) return; lutKey = key; LUT = Array.from({ length: pop ? 16 : 3 }, () => new Uint32Array(N * 16)); const to = tone && tone.map(hex), m = to ? to.length - 1 : 0, few = m === 1, dusk = night === 'dusk', low = dusk && to.map((q, i) => q.map(v => Math.round(v * [1, .8, .72, .8][i]))); if (dusk) night = false; // dusk: a dark look, the room in darker shades than the dog and people
+  // only: just these colours, for one small picture (icon). The big list for the scene stays as it is
+  function colours(paint, tone, night, pop = 0, soft = .5, only) {
+    const key = JSON.stringify([paint, tone, night, pop, soft]); if (!only && key === lutKey) { if (own?.dirty.length) { for (const n of new Set(own.dirty)) redo(n); own.log.push(...own.dirty); own.dirty.length = 0; } return; } if (only) LUT = [{}, {}, {}]; else { lutKey = key; if (own) { own.log.push(...own.dirty); own.dirty.length = 0; } LUT = Array.from({ length: pop ? 16 : 3 }, () => new Uint32Array(N * 16)); } const to = tone && tone.map(hex), m = to ? to.length - 1 : 0, few = m === 1, dusk = night === 'dusk', low = dusk && to.map((q, i) => q.map(v => Math.round(v * [1, .8, .72, .8][i]))); if (dusk) night = false; // dusk: a dark look, the room in darker shades than the dog and people
     const mist = night ? [44, 58, 104] : [196, 226, 206];
-    for (let n = 1; n < N; n++) {
+    redo = n => {
       let c = RGB[n]; if (SLOT[n]) c = hex(((SLOT[n] >> 4 > 9 ? PAINT.wall[HUES[(SLOT[n] >> 4) - 10]] : paint[SLOT[n] >> 4]) || [])[SLOT[n] & 15] || '#ff00ff');
       for (let K = 0; K < LUT.length; K++) {
         const star = K === 12 || K === 14, d = star ? 2 : K >= 13 ? 0 : K % 3, far = K < 12 ? (K / 3 | 0) / 3 : 0;
@@ -44,7 +54,7 @@ function Scene(px, SW, atlas, W = 130, H = 282) {
           LUT[K][n * 16 + b] = 255 << 24 | o[2] << 16 | o[1] << 8 | o[0];
         }
       }
-    }
+    }; if (only) for (const n of only) redo(n); else for (let n = 1; n < N; n++) redo(n);
   }
   const mod = (a, n) => ((a % n) + n) % n, mir = (a, n) => { a = mod(a, 2 * n); return a < n ? a : 2 * n - 1 - a; };
   const tex = (r, u, v) => T[(r[1] + v) * SW + r[0] + u];
@@ -78,7 +88,7 @@ function Scene(px, SW, atlas, W = 130, H = 282) {
         const mx = Math.floor((wx - x1) / cell), mz = Math.floor((wz - z1) / cell), e = map[clamp(mz, 0, mh - 1) * mw + clamp(mx, 0, mw - 1)], t0 = e & 127, t = s.nofloor && (t0 === 7 || t0 === 10 || t0 > 11 && t0 < 22) ? 0 : t0; let n;
         if (e & 128) sh[i] = 1;
         if (t === 7 || t > 11 && t !== 23) {        // the floor of the room, with the rug
-          n = t > 11 ? G[t].m[0].t[mod(Math.floor(wz), 64) * 64 + mod(Math.floor(wx), 64)] : fl.t[mir(Math.floor(wz * .4), 162) * fl.w + mir(Math.floor(wx + 93.5), 187)]; if (RU) { const a = Math.floor((RU.t ? wz - RU.z : wx - RU.x) + 50.5), b_ = Math.floor((RU.t ? RU.x - wx : wz - RU.z) * .4 + 14.5); if (a >= 0 && a < ru.w && b_ >= 0 && b_ < ru.h) n = ru.t[b_ * ru.w + a] || n; }
+          n = t > 11 && G[t].r[2] === 64 ? G[t].m[0].t[mod(Math.floor(wz), 64) * 64 + mod(Math.floor(wx), 64)] : (t > 11 ? G[t].m[0] : fl).t[mir(Math.floor(wz * .4), 162) * fl.w + mir(Math.floor(wx + 93.5), 187)]; if (RU) { const a = Math.floor((RU.t ? wz - RU.z : wx - RU.x) + ru.w / 2), b_ = Math.floor((RU.t ? RU.x - wx : wz - RU.z) * .4 + ru.h / 2); if (a >= 0 && a < ru.w && b_ >= 0 && b_ < ru.h) n = ru.t[b_ * ru.w + a] || n; }
           if (s.corner) { const o = s.rooms.find(o => wx > o.x1 - 1 && wx < o.x2 + 1 && wz > o.z1 - 1 && wz < o.z2 + 1), near = o ? Math.min(wz - o.z1, wx - o.x1, o.x2 - wx) : 99; if (near > -1 && near < 7 && (1 - near / 7) * .95 > b) sh[i] = 1; } else if (wz < 2 && wz > 0) sh[i] = 1;
         } else if (t === 11 && L) n = G[11].m[0].t[mod(Math.floor(wz / 5), 64) * 64 + mod(Math.floor(wx / 5), 64)]; else {
           let o = G[t]; const flat = o.r[3] === 64 && o.r[2] === 64; if (t === 0 && above > b) o = G[8]; const p = o.m[L], z_ = o === G[8] || flat ? 1 : .4;
@@ -180,8 +190,8 @@ function Scene(px, SW, atlas, W = 130, H = 282) {
   }
   // the spot on the ground under a square of the screen
   function ground(x, y) { const c = C, v = (c.Yd - y - .5) / c.Z, den = c.k - c.q * v; if (den <= c.k * .1) return null; const dz = v / den, dx = (x + .5 - c.X0) / c.Z * (1 + c.q * dz); return { x: c.x + c.rx * dx + c.fx * dz, z: c.z + c.rz * dx + c.fz * dz }; }
-  function icon(n, paint, tone) { const r = R[n], o = new Uint32Array(r[2] * r[3]); colours(paint, tone, false); for (let y = 0; y < r[3]; y++) for (let x = 0; x < r[2]; x++) { const v = tex(r, x, y); if (v) o[y * r[2] + x] = LUT[2][v * 16 + (y & 3) * 4 + (x & 3)]; } return { w: r[2], h: r[3], px: o }; }
+  function icon(n, paint, tone) { const r = R[n], o = new Uint32Array(r[2] * r[3]), keep = [LUT, redo], only = new Set(); for (let y = 0; y < r[3]; y++) for (let x = 0; x < r[2]; x++) { const v = tex(r, x, y); if (v) only.add(v); } colours(paint, tone, false, 0, .5, only); for (let y = 0; y < r[3]; y++) for (let x = 0; x < r[2]; x++) { const v = tex(r, x, y); if (v) o[y * r[2] + x] = LUT[2][v * 16 + (y & 3) * 4 + (x & 3)]; } [LUT, redo] = keep; return { w: r[2], h: r[3], px: o }; }
   // what fine.js (the same picture on the graphics chip) needs from here
   const aim = cam => C = setCam(cam), lut = s => { colours(s.paint, s.tone, s.night, s.pop || 0, s.soft); return { L: LUT, key: lutKey, N }; };
-  return { W, H, draw, at, id, icon, ground, R, MID, T, SW, mip, pick, aim, lut, thin, airs, vox };
+  return { get W() { return W; }, get H() { return H; }, get id() { return id; }, resize: (w, h) => { W = w; H = h; room_(); }, rewear, draw, at, icon, ground, R, MID, T, SW, mip, pick, aim, lut, thin, airs, vox, own };
 }

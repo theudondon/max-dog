@@ -4,9 +4,9 @@
 // The first push of your thumb stops it. Every part of an act goes by the time e, so it can stop anywhere.
 const Play = window.Play = (() => {
   // by himself (self): the same acts, but quiet, and the camera stays where you had it
-  const K = Object.create(Home.kit, { say: { value: (...a) => p?.self || me ? 0 : Home.kit.say(...a) } }), { X, c, d } = K, N = () => esc(S.name), r = (a, b) => a + Math.random() * (b - a), beep = (...q) => S.tab === 'dog' && !p?.self && MiniGames.api.beep(...q), calm = () => K.calm.matches || S.calm, one = L => L[Math.floor(Math.random() * L.length)];
+  const K = Object.create(Home.kit, { say: { value: (...a) => p?.self || me ? 0 : Home.kit.say(...a) } }), { X, c, d } = K, N = () => esc(S.name), r = (a, b) => a + Math.random() * (b - a), beep = (...q) => S.tab === 'dog' && p?.self !== 1 && MiniGames.api.beep(...q), calm = () => K.calm.matches || S.calm, one = L => L[Math.floor(Math.random() * L.length)];
   const see = () => c.yaw + 3.55, clamp = v => Math.max(0, Math.min(1, v)), ease = f => { f = clamp(f); return f * f * (3 - 2 * f); }, wear_ = s => SHELF.find(q => q[0] === s)[2].filter(q => S.own.includes(s + '-' + q[0])), today = () => S.dn || 0;
-  let p = null, loan = null, me = 0;
+  let p = null, loan = null, me = 0, aim = null;
   const at = (a, b) => p.q.n ? World3.from_(p.q, a, b) : { x: p.q.x + a, z: p.q.z + b }, to = o => K.dirH(d, o), once = (k, f) => { if (!p.did[k]) { p.did[k] = 1; f(); } };
   const puff = (n, k, x, y, z, a = 14, s = 1) => { for (let i = 0; i < k; i++) K.bit(Array.isArray(n) ? one(n) : n, x + r(-a, a), y + r(-3, 5), z + r(-3, 6), r(10, 34), s * r(.8, 1.2)); };
   // he jumps from one place to another: f goes from 0 to 1
@@ -18,7 +18,7 @@ const Play = window.Play = (() => {
   const FACTS = ['Every dog has its own nose print, like your fingerprint', 'Puppies are born with their eyes closed', 'Dogs sweat through their paws', 'A dog hears sounds that are too high for you', 'A dog can learn more than a hundred words', 'Chocolate, grapes and onions are not safe for dogs', 'Most grown dogs sleep about half the day'];
   const BIG = {
     bed: { at: q => [[-q.la - 15, 6], [q.la + 15, 6], [0, q.lb + 16]], s: 6.4, f(e) {
-      const top = p.q.h, m = at(0, 6), T = .58, n = 6, b = e - .5; if (e < .5) return hop(p.back, m, e / .5, 20, 0, top);
+      const top = p.q.h, m = at(X.share || 0, 6), T = .58, n = 6, b = e - .5; if (e < .5) return hop(p.back, m, e / .5, 20, 0, top);
       if (b < n * T) {
         const i = Math.floor(b / T), f = b / T - i, up = (calm() ? 5 : [11, 15, 19, 22, 19, 12][i]); once('l' + i, () => { p.dip = K.t; beep(170 + i * 18, .16, 'sine', .06, 360 + i * 40); puff('feather', i > 1 ? 5 : 2, d.x, top + 4, d.z, 16, 1.5); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(8); });
         d.x = m.x + Math.sin(i * 2.1) * 5 * f; d.z = m.z + Math.cos(i * 1.7) * 6 * f; d.y = top + Math.sin(f * Math.PI) * up; d.p = f > .12 && f < .86 ? 'jump' : 'bow'; d.h = see() + (i === 3 ? f * 2 * Math.PI : Math.sin(i * 2.6) * .7);
@@ -46,7 +46,7 @@ const Play = window.Play = (() => {
       once('say', () => K.say(`${N()} found ${p.snack[1]}`, 2800)); if (e < 6.1) { d.p = e < 4.4 ? 'sit' : e % .36 > .18 ? 'hungry' : 'sit'; if (e > 4.4 && beat && p.n % 3 === 0) { K.bit('spark', d.x + r(-6, 6), 8, d.z + 5, r(4, 16), .4); beep(r(150, 210), .05, 'square', .025); } } else { once('yum', () => { joy(4); chime(); }); d.p = e % .7 > .35 ? 'thirsty' : 'sit'; }
     } },
     'f-kitchen': { at: q => [[14, q.lb + 14], [-14, q.lb + 14], [0, q.lb + 16]], s: 5.4, f(e, beat) {
-      const o = at(28, 0); if (e < 3.4) { d.h = to(at(p.back.a || 0, -30)) + (e > 1 ? Math.sin(e * 3) * .35 : 0); d.p = e > .3 ? 'jump' : 'stand'; d.y = e > .3 ? 4 : 0; if (e > .4 && beat && p.n % 3 === 0) { K.bit('steam', o.x + r(-7, 7), 32, o.z, 14, 1.2); if (p.n % 6 === 0) beep(r(900, 1300), .04, 'sine', .015); } }
+      const o = at(p.q.la - 17, 0); if (e < 3.4) { d.h = to(at(p.back.a || 0, -30)) + (e > 1 ? Math.sin(e * 3) * .35 : 0); d.p = e > .3 ? 'jump' : 'stand'; d.y = e > .3 ? 4 : 0; if (e > .4 && beat && p.n % 3 === 0) { K.bit('steam', o.x + r(-7, 7), 32, o.z, 14, 1.2); if (p.n % 6 === 0) beep(r(900, 1300), .04, 'sine', .015); } }
       else { d.y = 0; d.p = e % .7 > .35 ? 'thirsty' : 'sit'; d.h = see(); once('say', () => { beep(620, .1, 'sine', .04, 820); K.say('That smells good. But it is food for people', 2800); }); }
     } },
     'f-books': { at: q => [[0, q.lb + 18]], s: 8.6, f(e, beat) {
@@ -115,9 +115,9 @@ const Play = window.Play = (() => {
 
   /* ---------- start, stop, every moment ---------- */
   const ok = () => S.tab === 'dog' && S.setup && !K.out && K.mode === 'room' && K.place === 'home' && !K.held && !K.fly && !carer() && !(S.away && parent()) && !Edit.on && !Walk.on && !Walk.room && !Tour_() && !window.Fun?.on && !window.Bath?.on && !X.map;
-  function go_to(way, start) { K.stop(); if (!me) { K.st.open = false; K.st.step = 'free'; K.st.words = null; K.knows('things'); } K.idleAt = K.t + 60; K.go_([way], () => { if (K.busy !== 'playgo') return; start(); }, me ? 62 : 112); K.busy = 'playgo'; K.draw(); }
+  function go_to(way, start, k, q) { K.stop(); aim = { k, q }; if (!me) { K.st.open = false; K.st.step = 'free'; K.st.words = null; K.knows('things'); } K.idleAt = K.t + 60; K.go_([way], () => { if (K.busy !== 'playgo') return; start(); }, me ? 62 : 112); K.busy = 'playgo'; K.draw(); }
   function begin(A, q, back) {
-    p = { A, q, self: me, back: { ...back }, t0: K.t, n: -1, did: {}, z: K.zoom }; K.busy = 'play'; if (me) { if (q.n === 'f-fridge') p.none = 1; return K.draw(); } if (K.zoom < 1.12 && K.deep) p.zoomed = 1;
+    p = { A, q, aim, self: me, back: { ...back }, t0: K.t, n: -1, did: {}, z: K.zoom }; K.busy = 'play'; if (me) { if (q.n === 'f-fridge') { if (me === 2) p.snack = one(SNACKS); else p.none = 1; } return K.draw(); } if (K.zoom < 1.12 && K.deep) p.zoomed = 1;
     // you see the front of the thing: the camera turns when it looks away from you
     if (q.n && K.deep && !K.above) { const o = World3.from_({ x: 0, z: 0, t: q.t }, 0, 1), yaw = Math.atan2(-o.x, o.z), g = Math.atan2(Math.sin(c.yaw - yaw), Math.cos(c.yaw - yaw)); if (Math.abs(g) > 1) K.face_(yaw + Math.sign(g) * .45); }
     if (q.n === 'f-fridge') { const s = S.snack?.d === today() ? S.snack : { d: today(), n: 0 }; p.none = s.n >= DAY; if (!p.none) { p.snack = SNACKS[((S.snk = (S.snk ?? -1) + 1)) % SNACKS.length]; S.snack = { d: s.d, n: s.n + 1 }; save(); } } X.did?.('use'); K.draw();
@@ -125,9 +125,9 @@ const Play = window.Play = (() => {
   const cant = () => me ? 0 : K.say(`${N()} can’t get to it. Move something`, 2400);
   function big(q) {
     const A = BIG[q.n]; if (!A) return false; mineNow(); if (p || K.busy === 'playgo') return true; if (K.asleep()) return K.say(`${N()} is asleep`, 1800), true; if (!ok()) return true;
-    for (const [a, b] of A.at(q)) { const o = World3.from_(q, a, b), n = K.near_(o.x, o.z); if (Math.hypot(n.x - o.x, n.z - o.z) < 14 && (Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) return go_to(n, () => begin(A, q, { ...n, a })), true; } cant(); return true;
+    for (const [a, b] of A.at(q)) { const o = World3.from_(q, a, b), n = K.near_(o.x, o.z); if (Math.hypot(n.x - o.x, n.z - o.z) < 14 && (Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) return go_to(n, () => begin(A, q, { ...n, a }), q.n, q), true; } cant(); return true;
   }
-  function small(k) { const A = SMALL[k]; mineNow(); if (p || K.busy === 'playgo') return true; if (K.asleep()) return K.say(`${N()} is asleep`, 1800), true; if (!ok()) return true; const n = A.spot(); if (!(Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) return cant(), true; go_to(n, () => begin(A, A.q(), n)); return true; }
+  function small(k) { const A = SMALL[k]; mineNow(); if (p || K.busy === 'playgo') return true; if (K.asleep()) return K.say(`${N()} is asleep`, 1800), true; if (!ok()) return true; const n = A.spot(); if (!(Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) return cant(), true; go_to(n, () => begin(A, A.q(), n), 's-' + k, A.q()); return true; }
   // you want something else: what he did by himself is over at once
   function mineNow() { if (!me) return; if (p) end(true); else if (K.busy === 'playgo') K.stop(); me = 0; }
   // a thing in the house, chosen by himself. Not the wardrobe: he does not change what you gave him to wear
@@ -136,9 +136,12 @@ const Play = window.Play = (() => {
     if (p || K.busy === 'playgo' || !ok()) return false; me = 1; const L = [...World3.kit.filter(q => BIG[q.n] && !['f-wardrobe', 'f-loo'].includes(q.n)).map(q => [q.n, q]), ...['plant', 'lamp', 'rug'].filter(k => !S.hide?.[k] && (k === 'rug' || STAND[k])).map(k => [k]), ...(K.ball.n && !K.held ? [['toy'], ['toy']] : [])].filter(a => !lately.includes(a[0])).sort(() => Math.random() - .5);
     for (const [k, q] of nap ? [['doze'], ['lie']] : [...L.slice(0, 6), ['doze'], ['lie']]) {
       const A = q ? BIG[k] : ALONE[k] || SMALL[k]; let to = null; if (q) { for (const [a, b] of A.at(q)) { const o = World3.from_(q, a, b), n = K.near_(o.x, o.z); if (Math.hypot(n.x - o.x, n.z - o.z) < 14 && (Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) { to = { ...n, a }; break; } } } else { const n = A.spot(); if (n && (Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) to = n; }
-      if (!to) continue; lately = [...lately, k].slice(-4); go_to(to, () => begin(A, q || A.q(), to)); return true;
+      if (!to) continue; lately = [...lately, k].slice(-4); go_to(to, () => begin(A, q || A.q(), to), q ? q.n : ALONE[k] ? k : 's-' + k, q || A.q()); return true;
     } me = 0; return false;
   }
+  // with a friend who is on a visit (share.js): like by himself, but you hear it
+  function along(k) { if (p || K.busy === 'playgo' || !ok()) return false; const q = k[1] === '-' && k[0] === 's' ? null : World3.kit.filter(o => o.n === k).sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z))[0]; if (k[0] === 's' && k[1] === '-') { const n = k.slice(2), A = SMALL[n], w = A?.spot(); if (!w || !(Math.hypot(w.x - d.x, w.z - d.z) < 6 || K.roomWay(d, w, 1))) return false; me = 2; go_to(w, () => begin(A, A.q(), w), k, A.q()); return true; }
+    const A = q && BIG[k]; if (!A) return false; for (const [a, b] of A.at(q)) { const o = World3.from_(q, a, b), n = K.near_(o.x, o.z); if (Math.hypot(n.x - o.x, n.z - o.z) < 14 && (Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) { me = 2; go_to(n, () => begin(A, q, { ...n, a }), k, q); return true; } } return false; }
   function end(stopped) {
     const q = p; q.A.off?.(); p = null; me = 0; q.hiss?.(); if (q.q.n) { q.q.open = q.q.dip = 0; if (!K.held) q.q.y = 0; } if (q.zoomed) K.zoom = q.z; if (!stopped || K.busy === 'play') { K.stop(); K.idleAt = K.t + (q.self ? r(2.5, 6) : r(6, 10)); } K.hid = false; K.gait = K.carry = null; d.y = 0;
     const o = q.off || q.back; if (!K.out && !K.asleep() && !K.roomFree(d.x, d.z)) Object.assign(d, K.near_(o.x, o.z)); if (!stopped) { d.p = 'sit'; d.h = see(); } K.dirty(); K.draw();
@@ -166,5 +169,5 @@ const Play = window.Play = (() => {
   { const was = X.faces; X.faces = F => { was?.(F); if (K.out || K.above) return; for (const q of World3.kit) { if (q.n !== 'f-sink' || q.y) continue; const c_ = Math.cos(q.t * Math.PI / 2), s_ = Math.sin(q.t * Math.PI / 2), dx = d.x - q.x, dz = d.z - q.z, a = dx * c_ + dz * s_, b = -dx * s_ + dz * c_; if (b < 0 || b > 70) continue; const f = .86 / (1 + b * .008), x = a * f * .5, k = Math.sin(d.h - q.t * Math.PI / 2), P = ['stand', 'sit', 'jump', 'bow', 'thirsty', 'walk1', 'walk2'].includes(d.p) ? d.p : 'sit', n = ['w-' + P + (Math.abs(k) > .5 ? '-front3' : '-front'), 'w-sit-front'].find(o => ATLAS.r[o]), R = ATLAS.r[n], w = R[2] * f, h = R[3] * f; if (Math.abs(x) > 11 - w / 2 + 2) continue; const y = Math.max(29, 27 + d.y * .6), o = World3.from_(q, x - w / 2, -6.8); F.push({ n, o: [o.x, y, o.z], u: [c_ * w, 0, s_ * w], v: [0, h, 0], peek: 0, thing: 1, bias: -.6, id: 400 + q.no }); } }; }
   { const was = X.tap; X.tap = (i, o) => { if (S.tab === 'dog') mineNow(); if (p && S.tab === 'dog') return true; if (S.tab === 'dog' && ok()) { if (i >= 400 && i < 900) { const q = World3.kit[i - 400]; if (q && BIG[q.n]) return big(q); } const k = { 5: 'bed', 16: 'plant', 38: 'lamp' }[i]; if (k) return small(k); if (!i && o && !['toys', 'care'].includes(K.st.step) && !K.st.open && K.onRug(K.E.ground(o.x, o.y))) return was?.(i) || small('rug'); } return was?.(i); }; }
   const mine = () => !me && (p || K.busy === 'playgo'); { const was = X.talk; X.talk = v => mine() ? null : was?.(v); } { const was = X.goal; X.goal = () => mine() ? null : was?.(); } { const was = X.quiet; X.quiet = () => !!was?.() || !!mine(); }
-  return { big: n => { const q = World3.kit.find(o => o.n === n); return q && big(q); }, small, self, get slept() { return ['doze', 'lie'].includes(lately.at(-1)); }, get self_() { return me; }, get on() { return p; }, get loan() { return loan; }, BIG, SMALL };
+  return { big: n => { const q = World3.kit.find(o => o.n === n); return q && big(q); }, small, self, along, get aim() { return aim; }, get slept() { return ['doze', 'lie'].includes(lately.at(-1)); }, get self_() { return me; }, get on() { return p; }, get loan() { return loan; }, BIG, SMALL };
 })();

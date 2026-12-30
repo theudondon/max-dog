@@ -7,7 +7,11 @@ const APP = { name: 'Pexel', dog: 'Pexel' };
 // goal: the goals in the games, from easy to hard. steps: a set of first steps. challenge: a small one. paws: wiped before the message. dig, guest: found in the garden. present: when all presents are used up
 // for now every game is open, without a lesson, and so is the part of the map it stands in (28 Dec 2026, round 31). To go back: false. Nothing is written into the saved dog
 const GAMES_OPEN = true;
-const COINS = { job: 10, late: 4, lesson: 6, subject: 8, play: 1, beat: 2, record: 3, goal: [1, 2, 3, 5], steps: 3, challenge: 1, paws: 2, dig: 2, guest: 1, present: 10 };
+// the six things to find out open parts of the game (round 45). For testing everything is open. Before the final version: true, together with GAMES_OPEN = false
+// the boat race and the sea race. false: they show nowhere and cannot start (29 Dec 2026). To bring them back: true
+const RACES = false;
+const LOCKS = false;
+const COINS = { job: 100, late: 40, lesson: 30, subject: 8, play: 1, beat: 2, record: 3, goal: [1, 2, 3, 5], steps: 3, challenge: 1, paws: 2, dig: 2, guest: 1, present: 10 };
 // a toilet break: this many minutes outside (outside.js)
 const BREAK = 5;
 const KINDS = {
@@ -22,7 +26,7 @@ const KINDS = {
 // what a job is called when it's made, and what the child's game says
 const JOBS = { food: ['Food', 'is hungry', 'Feed NAME'], water: ['Fresh water', 'is thirsty', 'Fill the bowl'], walk: ['Walk', 'wants a walk', 'Go for a walk'], toilet: ['Toilet break', 'needs the toilet', 'Take NAME out'], teeth: ['Brush teeth', 'needs clean teeth', 'Brush the teeth'], med: ['Tablet', 'needs a tablet', 'Give the tablet'], other: ['Something else', '', 'Done'] };
 const EVERY = { day: 'Every day', week: 'Monday to Friday', end: 'Weekends', once: 'Just once' };
-const activeOn = (t, wd) => !t.every || t.every === 'day' || t.every === 'once' || (t.every === 'end') === (wd === 0 || wd === 6);
+const activeOn = (t, wd) => t.days ? t.days.includes(wd) : !t.every || t.every === 'day' || t.every === 'once' || (t.every === 'end') === (wd === 0 || wd === 6);
 const HOW = { tap: 'One tap', type: 'Type in the time', photo: 'Send a photo' };
 // medals, only for real jobs: what is counted, then each level as [how many, coins]. old: no longer given, but whoever has it keeps it (lessons win trophies now, learn.js)
 const ACHIEVE = [
@@ -43,11 +47,11 @@ const freshTasks = () => [
   { id: 'toilet1', kind: 'toilet', name: 'First toilet break', at: hm(7), who: 'You', how: 'tap', wait: 45, rep: true, done: { by: 'You', t: hm(7, 5) } },
   { id: 'breakfast', kind: 'food',  name: 'Breakfast',    at: hm(7, 30), who: 'You',    how: 'tap',  wait: 60, rep: true, done: { by: 'You', t: hm(7, 34) } },
   { id: 'walk1',     kind: 'walk',  name: 'Morning walk', at: hm(8),     who: 'You',    how: 'type', wait: 60, rep: true, plan: 45, done: { by: 'You', t: hm(8, 50), note: '45 minutes' } },
-  { id: 'water1',    kind: 'water', name: 'Fresh water',  at: hm(12),    who: 'Anyone', how: 'tap',  wait: 60, rep: true, done: { by: 'Jo', t: hm(12, 5) } },
-  { id: 'toilet2', kind: 'toilet', name: 'Toilet break', at: hm(13), who: 'Anyone', how: 'tap', wait: 60, rep: true, done: { by: 'Jo', t: hm(13, 10) } },
+  { id: 'water1',    kind: 'water', name: 'Fresh water',  at: hm(12),    who: 'Anyone', how: 'tap',  wait: 60, rep: true, done: { by: 'You', t: hm(12, 5) } },
+  { id: 'toilet2', kind: 'toilet', name: 'Toilet break', at: hm(13), who: 'Anyone', how: 'tap', wait: 60, rep: true, done: { by: 'You', t: hm(13, 10) } },
   { id: 'toilet3', kind: 'toilet', name: 'Toilet break', at: hm(16, 30), who: 'Anyone', how: 'tap', wait: 60, rep: true },
   { id: 'water2',    kind: 'water', name: 'Fresh water',  at: hm(17),    who: 'Anyone', how: 'tap',  wait: 60, rep: true },
-  { id: 'dinner',    kind: 'food',  name: 'Dinner',       at: hm(18),    who: 'Jo',     how: 'tap',  wait: 60, rep: true },
+  { id: 'dinner',    kind: 'food',  name: 'Dinner',       at: hm(18),    who: 'Anyone', how: 'tap',  wait: 60, rep: true },
   { id: 'tablet',    kind: 'med',   name: 'Tablet',       at: hm(18, 15), who: 'You',   how: 'tap',  wait: 30, rep: true },
   { id: 'walk2',     kind: 'walk',  name: 'Evening walk', at: hm(19),    who: 'You',    how: 'type', wait: 60, rep: true, plan: 45 },
   { id: 'teeth',     kind: 'teeth', name: 'Brush teeth',  at: hm(21),    who: 'Anyone', how: 'tap',  wait: 120, rep: false },
@@ -57,11 +61,11 @@ const freshTasks = () => [
 const kidTasks = kid => [
   { id: 'toilet1', kind: 'toilet', name: 'First toilet break', at: hm(7, 20), who: kid, how: 'tap', wait: 15, rep: true },
   { id: 'breakfast', kind: 'food',  name: 'Breakfast',    at: hm(7, 30), who: kid, how: 'tap',   wait: 15, rep: true },
-  { id: 'water1',    kind: 'water', name: 'Fresh water',  at: hm(7, 45), who: kid, how: 'tap',   wait: 15, rep: true },
+  { id: 'water1',    kind: 'water', name: 'Morning water',  at: hm(7, 45), who: kid, how: 'tap',   wait: 15, rep: true },
   { id: 'walk1',     kind: 'walk',  name: 'Afternoon walk', at: hm(16),  who: kid, how: 'type', wait: 15, rep: true, plan: 30 },
   { id: 'dinner',    kind: 'food',  name: 'Dinner',       at: hm(18),    who: kid, how: 'tap',   wait: 15, rep: true },
-  { id: 'walk2',     kind: 'walk',  name: 'Evening walk', at: hm(19),    who: kid, how: 'photo', wait: 15, rep: true, plan: 20 },
-  { id: 'teeth',     kind: 'teeth', name: 'Brush teeth',  at: hm(20),    who: kid, how: 'tap',   wait: 15, rep: true },
+  { id: 'walk2',     kind: 'walk',  name: 'Evening walk', at: hm(19),    who: kid, how: 'photo', wait: 15, rep: true, plan: 30 },
+  { id: 'water2',    kind: 'water', name: 'Evening water',  at: hm(20),    who: kid, how: 'tap',   wait: 15, rep: true },
   { id: 'toilet2', kind: 'toilet', name: 'Last toilet break', at: hm(20, 30), who: kid, how: 'tap', wait: 15, rep: true },
 ];
 const freshLists = kid => kid ? [{ id: 'l1', name: 'Get ready for a dog', who: kid, items: [{ n: 'Pick a place for the bed' }, { n: 'Find a safe spot for shoes' }] }] : [{ id: 'l1', name: 'Shopping', who: 'Anyone', items: [{ n: 'Dog food' }, { n: 'Poo bags' }, { n: 'Toothpaste for dogs' }] }];
@@ -81,6 +85,8 @@ const RECORDS = [
   ['Medication', [['meds', 'Tablet', 'One a day with dinner'], ['allergy', 'Allergies', 'Chicken']]],
   ['Vet and insurance', [['vet', 'Vet', 'Harbour Vets'], ['vettel', 'Vet phone', '020 7946 0112'], ['night', 'Night vet phone', '020 7946 0187'], ['policy', 'Insurance number', ''], ['limit', 'Treat without asking, up to', '£500']]],
 ];
+const EXAMPLE = Object.fromEntries(RECORDS.flatMap(g => g[1].filter(r => r[2]).map(r => [r[0], r[2]])));   // only to know them again in an old save
+RECORDS.forEach(g => g[1].forEach(r => { r[2] = ''; }));
 const LESSONS = [
   { name: 'What your dog is saying', about: 'Read the tail, the ears and the face.', pose: 'bow', bg: '#98bbd0',
     teach: 'Look at the whole dog, not only the tail. A loose, wiggly body is relaxed. A stiff or very still body is a warning.',
@@ -182,7 +188,7 @@ const LESSONS = [
 // Learn: the subjects, each with its lessons
 const TOPICS = [['Reading him', 'stand', '#98bbd0', [0, 3]], ['Food', 'eat', '#eab496', [1, 4]], ['Every day', 'walk1', '#a6bd98', [2, 5]], ['Health', 'sleep', '#b7a9cf', [6, 7]], ['Harder lessons', 'jump', '#9cc3a0', [8, 9, 10, 11]]];
 // what he learns from each lesson: the first ones are easy, the last ones are hard. [name, short name, pose, words when it is new]
-const TRICKS = { bow: ['Take a bow', 'Bow', 'bow'], treat: ['Catch a treat', 'Catch', 'jump'], spin: ['Spin', 'Spin', 'stand'], speak: ['Speak', 'Speak', 'thirsty'], beg: ['Sit up and beg', 'Beg', 'jump'], stay: ['Stay', 'Stay', 'sit'], crawl: ['Crawl', 'Crawl', 'sleep'], shake: ['Shake it off', 'Shake', 'walk2'], free: ['Walk off the lead', 'No lead', 'walk1'], slippers: ['Fetch your slippers', 'Slippers', 'sock'], dead: ['Play dead', 'Play dead', 'sleep'], dance: ['Dance on two legs', 'Dance', 'jump'],
+const TRICKS = { bow: ['Take a bow', 'Bow', 'bow'], treat: ['Catch a treat', 'Catch', 'jump'], spin: ['Spin', 'Spin', 'stand'], speak: ['Speak', 'Speak', 'thirsty'], beg: ['Sit up and beg', 'Beg', 'jump'], stay: ['Stay', 'Stay', 'sit'], crawl: ['Crawl', 'Crawl', 'sleep'], shake: ['Shake it off', 'Shake', 'walk2'], free: ['Run free', 'Run free', 'walk1'], slippers: ['Fetch your slippers', 'Slippers', 'sock'], dead: ['Play dead', 'Play dead', 'sleep'], dance: ['Dance on two legs', 'Dance', 'jump'],
   tail: ['Chase his tail', 'Tail', 'walk1'], howl: ['Howl at the moon', 'Howl', 'thirsty'], moon: ['Moonwalk', 'Moonwalk', 'walk2'], roll: ['Roll over', 'Roll', 'sleep'], sneeze: ['A big sneeze', 'Sneeze', 'hungry'], paw: ['Give a paw', 'Paw', 'jump'] };
 // round 18: these come out of the presents for good days (aim.js), not out of a lesson
 const MOVES = ['tail', 'howl', 'moon', 'roll', 'sneeze', 'paw'];
@@ -232,8 +238,8 @@ const icUrl = n => icOf[n] ||= (() => {
 })();
 // with the clean text style the same icons stay smooth lines
 const icLine = {}, icSvg = n => icLine[n] ||= `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`).replace(/[()']/g, q => '%' + q.charCodeAt(0).toString(16))}`;
-const ic = (n, c = '') => `<i class="i ${c}" aria-hidden="true" style="--i:url(${document.documentElement.classList.contains('clean') ? icSvg(n) : icUrl(n)})"></i>`;
-const icA = (n, k = 3) => ART_ICON[n] && !(ICONS[n] && document.documentElement.classList.contains('clean')) ? `<img class="sq" src="${Skin.art(ART_ICON[n][0])}" alt="" style="width:${ART_ICON[n][1] * k}px;height:${ART_ICON[n][2] * k}px">` : ic(n);
+const ic = (n, c = '') => `<i class="i ${c}" aria-hidden="true" style="--i:url(${document.documentElement.classList.contains('plain') ? icSvg(n) : icUrl(n)})"></i>`;
+const icA = (n, k = 3) => ART_ICON[n] && !(ICONS[n] && document.documentElement.classList.contains('plain')) ? `<img class="sq" src="${Skin.art(ART_ICON[n][0])}" alt="" style="width:${ART_ICON[n][1] * k}px;height:${ART_ICON[n][2] * k}px">` : ic(n);
 const pic = (dog, pose) => Home.max(pose), art = n => Skin.art(n);
 
 /* ---------- what coins buy ---------- */
@@ -242,9 +248,10 @@ const SHELF = [
   ['fun', 'He uses these himself', [['couch', 'Couch', 60], ['kettle', 'Tea table', 70], ['runway', 'Red carpet', 80], ['easel', 'Painting set', 90], ['cake', 'Party table', 100], ['bear', 'Giant teddy', 120], ['disco', 'Record player', 140], ['tv', 'TV', 180], ['mill', 'Running machine', 220], ['piano', 'Piano', 260], ['tub', 'Hot tub', 400]]],['sleep', 'His bed', [['blanket', 'Blanket', 0], ['cushion', 'Cushion', 30], ['round', 'Round bed', 70], ['sofa', 'Dog sofa', 140], ['royal', 'Royal bed', 300]]],
   ['bed', 'Bed colours', [['blue', 'Blue', 0], ['red', 'Red', 10], ['green', 'Green', 10], ['purple', 'Purple', 10]]],
   ['neck', 'Round his neck', [['red', 'Red collar', 0], ['blue', 'Blue collar', 10], ['green', 'Green collar', 10], ['pink', 'Pink collar', 10], ['spots', 'Red scarf', 25], ['stars', 'Star scarf', 25], ['purple', 'Purple collar', 10], ['orange', 'Orange collar', 10], ['pumpkin', 'Pumpkin scarf', 25], ['snow', 'Snow scarf', 25], ['bow', 'Bow tie', 30], ['redbow', 'Red bow tie', 30], ['rainbow', 'Rainbow collar', 60], ['pearl', 'Pearls', 120], ['gold', 'Gold collar', 80], ['silver', 'Silver chain', 90], ['goldchain', 'Gold chain', 150], ['bling', 'Big gold chain', 280], ['bugs', 'Bug scarf', null]]],
-  ['hat', 'Hats', [['beanie', 'Woolly hat', 25], ['party', 'Party hat', 25], ['straw', 'Sun hat', 35], ['cap', 'Red cap', 30], ['rain', 'Rain hat', 35], ['santa', 'Santa hat', 40], ['flowers', 'Flower crown', 40], ['bunny', 'Bunny ears', 45], ['antlers', 'Antlers', 50], ['pilgrim', 'Pilgrim hat', 60], ['witch', 'Witch’s hat', 60], ['cowboy', 'Cowboy hat', 70], ['tophat', 'Top hat', 80], ['pirate', 'Pirate hat', 90], ['wizard', 'Wizard’s hat', 120], ['crown', 'Crown', 200], ['helmet', 'Mole helmet', null], ['chef', 'Chef’s hat', null], ['forest', 'Forest hat', null], ['lotus', 'Water lily', null]]],
-  ['body', 'Clothes', [['red', 'Red jumper', 40], ['stripe', 'Stripy jumper', 45], ['rain', 'Raincoat', 60], ['stars', 'Star pyjamas', 60], ['pumpkin', 'Pumpkin suit', 70], ['xmas', 'Christmas jumper', 70], ['bee', 'Bee suit', 80]]],
+  ['hat', 'Hats', [['beanie', 'Woolly hat', 25], ['party', 'Party hat', 25], ['straw', 'Sun hat', 35], ['cap', 'Red cap', 30], ['rain', 'Rain hat', 35], ['santa', 'Santa hat', 40], ['flowers', 'Flower crown', 40], ['bunny', 'Bunny ears', 45], ['antlers', 'Antlers', 50], ['pilgrim', 'Pilgrim hat', 60], ['witch', 'Witch’s hat', 60], ['cowboy', 'Cowboy hat', 70], ['tophat', 'Top hat', 80], ['pirate', 'Pirate hat', 90], ['wizard', 'Wizard’s hat', 120], ['crown', 'Crown', 200], ['helmet', 'Mole helmet', null], ['chef', 'Chef’s hat', null], ['forest', 'Forest hat', null], ['lotus', 'Water lily', null], ['dolphin', 'Dolphin hat', null]]],
+  ['body', 'Clothes', [['red', 'Red jumper', 40], ['stripe', 'Stripy jumper', 45], ['rain', 'Raincoat', 60], ['stars', 'Star pyjamas', 60], ['pumpkin', 'Pumpkin suit', 70], ['xmas', 'Christmas jumper', 70], ...Object.entries(DISGUISE.D).map(([k, o]) => ['z-' + k, o.n, null])]],
   ['face', 'Glasses', [['round', 'Blue glasses', 30], ['sun', 'Sunglasses', 45], ['heart', 'Heart glasses', 60], ['green', 'Green glasses', 30], ['cinema', 'Cinema glasses', 40], ['mask', 'Hero mask', 60], ['ski', 'Ski goggles', 70], ['star', 'Star glasses', 90]]],
   ['extra', 'For his room', [['bone', 'Bone pillow', 20], ['teddy', 'Small teddy', 30], ['lamp', 'Lamp', 45], ['portrait', 'His portrait', 60]]],
-  ['bowl', 'Bowls', [['red', 'Red', 15], ['blue', 'Blue', 15], ['yellow', 'Yellow', 15], ['silver', 'Silver', 25]]], ['rug', 'Rugs', [['cream', 'Cream', 30], ['red', 'Red', 30], ['blue', 'Blue', 30], ['green', 'Green', 30], ['sun', 'Yellow', 30], ['rose', 'Pink', 30], ['stripe', 'Stripes', 40], ['round', 'Round rug', 40], ['paw', 'Paw rug', 50]]], ['wall', 'Wall paint', [['sage', 'Green', 20], ['sky', 'Blue', 20], ['peach', 'Peach', 20], ['cream', 'Cream', 20], ['plum', 'Purple', 20], ['rose', 'Pink', 20], ['butter', 'Yellow', 20], ['navy', 'Dark blue', 20]]], ['season', 'Weather', [['summer', 'Summer', 0], ['fall', 'Fall', 200], ['winter', 'Winter', 250]]], ['deco', 'Holidays', [['halloween', 'Halloween', 300], ['thanks', 'Thanksgiving', 300], ['xmas', 'Christmas', 400]]], ['toy', 'Toys', [['ball', 'Tennis ball', 0], ['blue', 'Blue ball', 10], ['rope', 'Rope', 10], ['duck', 'Duck', 15], ['bone', 'Bone', 15], ['disc', 'Frisbee', 20], ['squirrel', 'Squirrel', 25], ['donut', 'Doughnut', 15], ['star', 'Star', 15], ['burger', 'Burger', 20], ['dino', 'Dinosaur', 25], ['plane', 'Plane', 30], ['mole', 'Toy mole', null], ['tick', 'Toy tick', null], ['carrot', 'Carrot', null], ['acorn', 'Acorn', null], ['frog', 'Toy frog', null], ['pink', 'Pink tennis ball', null]]]];
+  ['bowl', 'Bowls', [['red', 'Red', 15], ['blue', 'Blue', 15], ['yellow', 'Yellow', 15], ['silver', 'Silver', 25]]], ['rug', 'Rugs', [['cream', 'Cream', 30], ['red', 'Red', 30], ['blue', 'Blue', 30], ['green', 'Green', 30], ['sun', 'Yellow', 30], ['rose', 'Pink', 30], ['stripe', 'Stripes', 40], ['round', 'Round rug', 40], ['paw', 'Paw rug', 50]]], ['wall', 'Wall paint', [['sage', 'Green', 20], ['sky', 'Blue', 20], ['peach', 'Peach', 20], ['cream', 'Cream', 20], ['plum', 'Purple', 20], ['rose', 'Pink', 20], ['butter', 'Yellow', 20], ['navy', 'Dark blue', 20]]], ['season', 'Weather', [['summer', 'Summer', 0], ['fall', 'Fall', 200], ['winter', 'Winter', 250]]], ['deco', 'Holidays', [['halloween', 'Halloween', 300], ['thanks', 'Thanksgiving', 300], ['xmas', 'Christmas', 400]]], ['toy', 'Toys', [['ball', 'Tennis ball', 0], ['blue', 'Blue ball', 10], ['rope', 'Rope', 10], ['duck', 'Duck', 15], ['bone', 'Bone', 15], ['disc', 'Frisbee', 20], ['squirrel', 'Squirrel', 25], ['donut', 'Doughnut', 15], ['star', 'Star', 15], ['burger', 'Burger', 20], ['dino', 'Dinosaur', 25], ['plane', 'Plane', 30], ['mole', 'Toy mole', null], ['tick', 'Toy tick', null], ['carrot', 'Carrot', null], ['acorn', 'Acorn', null], ['frog', 'Toy frog', null], ['dolphin', 'Toy dolphin', null], ['pink', 'Pink tennis ball', null]]]];
+window.New?.shelf(SHELF);   // the new things of round 46, by price
 const OWNED = ['sleep-blanket', 'neck-red', 'bed-blue', 'bowl-red', 'rug-cream', 'wall-sage', 'toy-ball', 'season-summer'], USED = { season: 'summer', deco: '', sleep: 'blanket', neck: 'red', hat: '', face: '', body: '', fun: [], extra: [], bed: 'blue', bowl: 'red', rug: 'cream', wall: 'sage' };

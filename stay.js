@@ -68,7 +68,7 @@ function receiptSheet(s, kind) {
 }
 function leave(s) {
   S.away = { ...s, asks: 0, since: S.t, code: newCode() }; S.planned = null; S.view = 'you'; sheet.close(); go('dog'); save();
-  Room.move('friend', () => note('dog', `${S.name} is with ${s.who}`, 'Your receipt is on the You page.', () => { go('you'); receiptSheet(S.away, 'on'); }));
+  Room.move('friend', () => note('dog', `${S.name} is with ${s.who}`, 'Your receipt is on the page Profile.', () => { go('you'); receiptSheet(S.away, 'on'); }));
 }
 function bringHome() {
   const { hello, asked, code, ...s } = S.away; S.stays = [{ ...s, back: D.key(D.today()) }, ...(S.stays || [])].slice(0, 12); S.away = null; S.view = 'you'; save(); go('dog');
@@ -82,7 +82,7 @@ function dayReport() {
 }
 // on a new day: is he going, or coming home?
 function stayNote() {
-  const h = D.key(D.today()); if (S.planned && S.planned.from <= h) { note('dog', `${S.name} goes to ${S.planned.who} today`, `At ${S.planned.ft}. Tap to hand him over.`, () => { S.view = 'you'; go('you'); if (S.planned) receiptSheet(S.planned, 'planned'); }); return true; }
+  const h = D.key(D.today()); if (S.planned && S.planned.from <= h) { note('dog', `${S.name} goes to ${S.planned.who} today`, `At ${S.planned.ft}. Tap to see it.`, () => { S.view = 'you'; go('you'); if (S.planned) receiptSheet(S.planned, 'planned'); }); return true; }
   if (S.away?.to === h) { note('dog', `${S.name} comes home today`, `${S.away.who} has him until ${S.away.tt}.`); return true; }
 }
 

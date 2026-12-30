@@ -10,9 +10,14 @@
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAABKUlEQVR4nGNkQAJJcf7/GQiAeYs2MsLYTAwUAEZsNr7/+I2gxvUbdzMyYtO4rlAazA7qf4rChoGP336BaRZsNn58+QyhEImNrPHd528McJuRnQpSwM/FBqeRNcE0ggATSBMIX7r3HKwApgiZBmGYhocv3jLAAAuyiTBTH957DGGv8mAQCtsBZssrycINgAGmfbsPwuMNBIR4uXD6FxlcOHGaEa7RydX+/95uWwjnwxMGw4qrDJ+/fgdz7ywOAIt9fPmMwaH/PVgjRmiDFGC1ESp+/+4XFGF4CoM5H6YRZisMwMRhtmLajATO1kgx8ItLgTVdOHaL4dodVFsxNCfPe8+Qq4Gk6O4tMAXT2H2NHUUzSkh/zYoAJ5jXt55j2HL1BcQb3ldOwfUAAMGzsKtl02LuAAAAAElFTkSuQmCC">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADnUlEQVR4nO3dv4sdVRiA4YkEJdEQEkElQbNabWstgoWCdrKiYCUSWwUbSWFpQEiRQggpgiDCCha2WritXUCFpAhJJBhNRDRZovFH5T8wrzBwd+/c8Dzl2btzB/blFB9nZvdsbp0dYMx9o6sgDv6POEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA6SOEjiIImDJA7S3mH2vv7ky+Fe9PwbLw3zZucgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDtKeza2zw711PuPW9t3hXvTqO6/s8jfaOUjiIImDJA6SOEjiIImDZcw5ljXP+OLdo5Ous3H6px29zlTbd/+d9Pm3Trw+7Aw7B0kcJHGQxEESB0kcJHGwyu/nmHo+Y/uXnxfyvdsLus6i5hm/39ntcyp2DpI4SOIgiYMkDpI4SOJgFeYci3reZOPcP6PrB/ffP2ne8Obm+OcXNbeYzzyj2DlI4iCJgyQOkjhI4iCJg2XMOabOLb6/emN0/dhjDy/kfqbOIbYXdN7i8IH9o+vXbv42un7gwX3DPNg5SOIgiYMkDpI4SOIgiYNlzDkWdb5h6lzh2tUfp13n8xdH1w+/9tWk6xx76vGZn8+Yys5BEgdJHCRxkMRBEgdJHCxjzlHvxzz34WcLuX6ek5jZezgW5b2Tx4fdZecgiYMkDpI4SOIgiYMkDub0f2VLzT+2Tj077UK3r48uP33iwuj6nT//mnT5y5++POl7a47y3OlbM5lnFDsHSRwkcZDEQRIHSRwkcbAK7yFNMT9Y2vmM29Pu54crfwyryc5BEgdJHKS9a+enPRHKTpvPX8TOQRIHSRyswpzjgxcO7eg8Y+q5jamm3s+ZjaPDvNk5SOIgiYMkDpI4SOIgiYNVmHPstPPvHxldP/jokUlzi2+/uTS6fvHytHMbT64/MsybnYMkDpI4SOIgiYMkDpI4WOU5x/GPx99j8fb6gp4HuTI+tyhT5xmnLj4wun5mfZg5OwdJHCRxkMRBEgdJHCRxsMpzjo8e2jf+g+tPjC7/eunGjt7PM8P48zUXbo4/F3NyWFV2DpI4SOIgiYMkDpI4SOJglecc3639Pe0X1qa952NRDsX8Y3XZOUjiIImDJA6SOEjiIImDJA6G8h+9M62Laqu55QAAAABJRU5ErkJggg==">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="clean.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="full.css">
+<link rel="stylesheet" href="house.css">
+<link rel="stylesheet" href="emerg.css">
 </head>
 <body>
 <div id="app" class="wait">
@@ -27,7 +32,9 @@
   <div id="held" hidden><button data-do="put:no" aria-label="Put it back"><svg viewBox="0 0 9 9" width="27" height="27" shape-rendering="crispEdges"><path fill="#fff" d="M0 1h1V0h2v1h1v1h1V1h1V0h2v1h1v2H8v1H7v1h1v1h1v2H8v1H6V8H5V7H4v1H3v1H1V8H0V6h1V5h1V4H1V3H0z"/></svg></button><button data-do="put:turn" aria-label="Turn it"><svg viewBox="0 0 11 11" width="33" height="33" shape-rendering="crispEdges"><path fill="#fff" d="M3 1h4v1h1V0h2v5H6V4h1V3H4v1H3v3h1v1h3V7h1V6h2v2H9v1H8v1H3V9H2V8H1V3h1V2h1z"/></svg></button><button data-do="put:ok" aria-label="Put it down here"><svg viewBox="0 0 11 9" width="33" height="27" shape-rendering="crispEdges"><path fill="#fff" d="M9 0h1v1h1v2h-1v1H9v1H8v1H7v1H6v1H5v1H3V8H2V7H1V6H0V4h1V3h2v1h1v1h1V4h1V3h1V2h1V1h1z"/></svg></button></div>
   <section id="page" hidden><button id="pull"></button><button id="shutp" aria-label="Close" data-do="shutpage"></button><div id="shelfbar" hidden></div><main id="main" tabindex="-1"></main><div id="buybar" hidden></div></section>
   <div id="hud" hidden></div>
-  <nav id="tabs" aria-label="Main" hidden></nav>
+  <button id="mapx" data-do="leavemap" aria-label="Back to the dog"><svg viewBox="0 0 9 9" width="27" height="27" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1f3f44" d="M0 0h3v1h1v1h1V1h1V0h3v3H8v1H7v1h1v1h1v3H6V8H5V7H4v1H3v1H0V6h1V5h1V4H1V3H0z"/><path fill="#fffdf2" d="M1 1h1v1h1v1h1v1h1V3h1V2h1V1h1v1H7v1H6v1H5v1h1v1h1v1h1v1H7V7H6V6H5V5H4v1H3v1H2v1H1V7h1V6h1V5h1V4H3V3H2V2H1z"/></svg></button>
+  <button id="mlow" aria-label="Show the menu" hidden></button><div id="mtip" aria-hidden="true">Swipe up for the menu</div>
+  <div id="mclip"><section id="menu" hidden><div id="minn"><div id="mbar"><nav id="tabs" aria-label="Main" hidden></nav></div><div id="mbody"></div></div></section></div>
   <div id="iris" aria-hidden="true" hidden></div>
   <div id="mini" hidden>
     <div id="g-stage"><canvas id="g-c"></canvas><canvas id="g-t"></canvas>
@@ -43,16 +50,26 @@
 <input type="file" id="pick" accept="image/*" hidden>
 <script src="pics.js"></script>
 <script src="atlas.js"></script>
+<script src="small.js"></script>
+<script src="landlife.js"></script>
 <script src="dogs.js"></script>
 <script src="blocks.js"></script>
 <script src="vox.js"></script>
 <script src="engine.js"></script>
 <script src="fine.js"></script>
 <script src="hatpics.js"></script>
+<script src="disguise.js"></script><script src="costumes7.js"></script>
+<script src="moves.js"></script>
+<script src="moves2.js"></script>
+<script src="moves3.js"></script>
 <script src="decopics.js"></script>
+<script src="furni.js"></script>
 <script src="tops.js"></script>
 <script src="make.js"></script>
+<script src="games43.js"></script>
 <script src="world.js"></script>
+<script src="newpics.js"></script>
+<script src="craft.js"></script>
 <script src="skin.js"></script>
 <script src="data.js"></script>
 <script src="seasons.js"></script>
@@ -67,6 +84,8 @@
 <script src="games/lilypics.js"></script>
 <script src="games/lilytune.js"></script>
 <script src="games/lily.js"></script>
+<script src="games/dolphin.js"></script>
+<script src="menu.js"></script>
 <script src="app.js"></script>
 <script src="page.js"></script>
 <script src="stay.js"></script>
@@ -82,9 +101,17 @@
 <script src="shop.js"></script>
 <script src="fun.js"></script>
 <script src="acts.js"></script>
-<script src="emo.js"></script>
+<script src="emo.js"></script><script src="helppics.js"></script>
 <script src="wildpics.js"></script>
+<script src="quests.js"></script><script src="lands7pics.js"></script><script src="lands7.js"></script>
 <script src="wild.js"></script>
+<script src="baked.js"></script>
+<script src="herdpics.js"></script>
+<script src="smallpics.js"></script>
+<script src="moodpics.js"></script>
+<script src="landpics.js"></script>
+<script src="herd.js"></script>
+<script src="bees.js"></script>
 <script src="live.js"></script>
 <script src="lake.js"></script>
 <script src="bath.js"></script>
@@ -92,11 +119,35 @@
 <script src="pool.js"></script>
 <script src="aim.js"></script>
 <script src="steps.js"></script>
-<script src="tour.js"></script>
-<script src="seapics.js"></script>
+<script src="voices.js"></script><script src="seapics.js"></script><script src="weakpics.js"></script><script src="seamoves.js"></script>
 <script src="sea.js"></script>
 <script src="boat.js"></script>
 <script src="rank.js"></script>
+<script src="hang.js"></script>
+<script src="wheel.js"></script><script src="stage.js"></script><script src="mates.js"></script><script src="help.js"></script><script src="weak.js"></script><script src="palpics.js"></script><script src="pals.js"></script><script src="visits.js"></script><script src="share.js"></script><script src="newfun.js"></script><script src="wear.js"></script><script src="mood.js"></script><script src="solid.js"></script>
+<script src="racemap.js"></script>
+<script src="ships.js"></script>
+<script src="race.js"></script>
+<script src="dive.js"></script>
+<script src="dip.js"></script>
+<script src="landdogs.js"></script>
+<script src="landbreeds.js"></script>
+<script src="lands.js"></script>
 <script src="planet.js"></script>
+<script src="lessons.js"></script>
+<script src="level.js"></script>
+<script src="pages.js"></script>
+<script src="found.js"></script>
+<script src="full.js"></script>
+<script src="house.js"></script>
+<script src="trial.js"></script>
+<script src="find.js"></script>
+<script src="start.js"></script>
+<script src="parent.js"></script>
+<script src="owner.js"></script>
+<script src="end.js"></script>
+<script src="landpup.js"></script>
+<script src="emerg.js"></script>
+<script src="tour.js"></script>
 </body>
 </html>

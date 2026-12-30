@@ -10,7 +10,7 @@ const Skin = (() => {
     const parts = /empty/.test(n) ? [[0, c.width, NONE[tone]]] : /half/.test(n) ? [[0, Math.round(c.width / 2), full], [Math.round(c.width / 2), c.width, NONE[tone]]] : [[0, c.width, full]];
     for (const [a, b, p] of parts) { const i = x.getImageData(a, 0, b - a, c.height); map(i.data, p); x.putImageData(i, a, 0); } return q.toDataURL();
   }
-  const NAMES = ['coin', 'fire', 'max', 'today', 'learn', 'you', 'more', 'trophy', 'medal', 'trophy-off', 'medal-off', 'cup', 'cup-off', 'star', 'star-off', 's-heart', 's-half', 's-empty', 's-white', 'j-home', 'j-door', ...['poo', 'bone', 'drop', 'ball', 'paw', 'n-poo', 'n-bone', 'n-drop', 'n-ball', 'n-paw'].flatMap(k => ['', '-half', '-empty', '-white'].map(q => k + q))];
+  const NAMES = ['g-dog', 'g-learn', 'g-today', 'g-you', 'coin', 'fire', 'max', 'today', 'learn', 'you', 'more', 'trophy', 'medal', 'trophy-off', 'medal-off', 'cup', 'cup-off', 'star', 'star-off', 's-heart', 's-half', 's-empty', 's-white', 'j-home', 'j-door', ...['poo', 'bone', 'drop', 'ball', 'paw', 'n-poo', 'n-bone', 'n-drop', 'n-ball', 'n-paw'].flatMap(k => ['', '-half', '-empty', '-white'].map(q => k + q))];
   const raw = {}, made = {}, vars = {}, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 + .03); let tone = '';
   const now = () => { try { const k = S.setup ? look().tone : 'full'; return k && k !== 'full' && TONES[k] ? k : ''; } catch { return ''; } };
   const lum = (a, b, c) => (a * .3 + b * .59 + c * .11) / 255;
@@ -35,4 +35,4 @@ const Skin = (() => {
 })();
 
 // the text style. Game: game letters everywhere. Clean: plain letters and round corners on My jobs, Learn, You and the settings (clean.css); Max's own tab, the world and the games keep the game letters
-const Type = { now: () => look().text ?? (kidView() ? 'game' : 'clean'), set() { document.documentElement.classList.toggle('clean', !!S.setup && Type.now() === 'clean' && ['today', 'learn', 'you', 'guide'].includes(S.tab)); } };
+const Type = { now: () => look().text ?? 'clean', set() { const full = !!window.Full?.on, on = full || !!S.setup && Type.now() === 'clean', page = full || Menu.SOLID.includes(S.tab); $('menu').classList.toggle('clean', on); for (const e of [$('sheet'), $('note')]) e.classList.toggle('clean', on && page); document.documentElement.classList.toggle('plain', on && (page || Menu.ghost)); } };
