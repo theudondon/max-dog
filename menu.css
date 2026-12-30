@@ -1,0 +1,48 @@
+/* Round 45: the menu is a sheet at the bottom (menu.js), and what stood round the old one */
+:root{--mb:calc(84px + max(var(--bot) - 14px,0px));--px:"Press Start 2P",ui-monospace,Menlo,monospace;--gr:"Jersey 15",ui-monospace,Menlo,monospace}
+html{scrollbar-width:none}*{scrollbar-width:none}::-webkit-scrollbar{display:none;width:0;height:0}
+#mclip{position:absolute;z-index:7;left:0;right:0;top:calc(-1*var(--up));bottom:calc(-1*var(--dn));overflow:hidden;pointer-events:none}#menu{position:absolute;inset:0;overflow:hidden;pointer-events:auto;background:var(--bg);color:var(--ink);box-shadow:0 -6px 30px rgba(18,38,30,.22);will-change:transform}
+#app[data-menu=full] #mclip{z-index:8}
+#minn{position:absolute;inset:0;padding-top:calc(var(--up) + var(--top));padding-bottom:var(--dn);display:flex;flex-direction:column;will-change:transform}
+#mbar{flex:none;position:relative;height:var(--mb);padding:20px 12px 0;touch-action:none;cursor:grab}#mbar::before{content:"";position:absolute;left:50%;top:8px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,var(--bg))}
+#mbar #tabs{position:static;display:grid;height:54px;padding:0;background:none;box-shadow:none!important;clip-path:none}
+#mbar #tabs button{position:relative;display:grid;place-items:center;place-content:center;height:54px;min-height:0;padding:0;gap:0;background:none;clip-path:none;overflow:visible;touch-action:none}
+.g_{position:static;display:block;filter:grayscale(.7) opacity(.4)}#tabs [aria-current] .g_{filter:grayscale(.7) opacity(.72)}#tabs button:active .g_{transform:translateY(1px)}
+#mbar #tabs [aria-current]{background:none}#mbar #tabs [aria-current]::after{content:"";position:absolute;left:50%;bottom:2px;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:var(--gre)}
+:root{--gre:#76a549;--pale:#e6dcc3;--red:#c93a32}:root[data-tone]{--gre:var(--fill);--pale:var(--no);--red:var(--late)}:root:is([data-tone=grey],[data-tone=amber]) #tabs{--o:1}
+:root:is([data-tone=grey],[data-tone=amber]) .g_{filter:opacity(.62)}:root:is([data-tone=grey],[data-tone=amber]) #tabs [aria-current] .g_{filter:opacity(1)}
+#mbar #tabs .n{position:absolute;left:calc(50% + 7px);right:auto;top:3px;min-width:18px;width:auto;height:18px;padding:0 3px;display:grid;place-items:center;background:var(--red);color:var(--bg);font:400 9px/19px var(--px);clip-path:none;border-radius:0;box-shadow:none;clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
+#mbody{flex:1;min-height:0;position:relative}#mbody>main,#mbody>.gmain{position:absolute;inset:0;margin:0!important;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;animation:none}
+#mbody>.gmain{overflow:hidden}#mbody>main{z-index:1;background:var(--bg)}
+#app.solid #mbody>main{animation:none}
+.full #mbar{display:none}
+#mlow{position:absolute;z-index:6;left:0;right:0;bottom:calc(-1*var(--dn));width:100%;height:calc(var(--mb) + var(--dn));touch-action:none}
+#mtip{position:absolute;z-index:6;left:50%;bottom:calc(30px + var(--bot));transform:translateX(-50%);padding:12px 15px 18px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;background:var(--bg);color:var(--ink);box-shadow:inset 0 -6px 0 var(--lo);clip-path:var(--r2);font:400 10px/15px var(--px);text-transform:uppercase}#mtip.on{opacity:1}
+
+/* top left, one under the other: hearts, coins, the day */
+#hud{flex-direction:column;align-items:flex-start;justify-content:flex-start;right:auto}#hud .money{flex-direction:row-reverse;gap:9px;margin-top:-9px}#hud .aimb{order:3;padding:0;margin-top:-6px;align-items:flex-start}#hud .aimb b{font-size:14px;line-height:21px}
+#hud .aimb .dotp{right:-15px;top:6px}#hud #coins i{right:auto;left:calc(100% + 9px);top:0}
+#app:has(#needs:not([hidden])) #hud :is(.money,.aimb){visibility:hidden}
+/* with a card open there is one row: the card hangs right under it */
+.nav:not(.solid,.low) #hud{flex-direction:row;justify-content:space-between;right:12px}.nav:not(.solid,.low) #hud .money{margin:0;flex-direction:row}.nav:not(.solid,.low) #hud .aimb{display:none}
+#msgs{top:calc(var(--top) + 138px)}#place{top:calc(var(--top) + 147px)}
+/* the whole world: no menu and no hearts, a cross brings you back to him */
+#mapx{position:absolute;z-index:6;left:6px;top:calc(var(--top) + 9px);width:48px;height:48px;display:none;place-items:center;color:var(--lt)}.far_ #mapx{display:grid}.far_ #hud{visibility:hidden}.nav.low.far_ #page{top:calc(var(--top) + 63px)}
+/* things that hang at the lower edge */
+#heldb{bottom:calc(var(--mb) + 24px)}#app[data-menu=gone] #heldb{bottom:calc(var(--bot) + 36px)}
+.editing :is(#menu,#mlow,#mtip,#hud .money,#mapx),:is(.racing,.dipping) :is(#menu,#mlow,#mtip,#mapx){visibility:hidden!important;pointer-events:none!important}.editing #hud .money{visibility:visible!important}
+#stage::after{height:calc(var(--dn) + 60px);opacity:.5}
+.solid #page{display:none}
+@media (prefers-reduced-motion:reduce){#menu,#minn{transition:none!important}}
+#app:has(#hud:not([hidden])):not(.solid):not(.big):not(.nav:not(.low)) #note{top:calc(var(--top) + 138px)}
+/* no dark edge under the picture any more: the menu lies there. On the whole world one cross is enough */
+#stage::after{display:none}.far_ #shutp{display:none}
+/* a short screen (Safari with its bar, a small phone): only while something is said, hearts, coins in one row, so that the message does not lie on him */
+@media (max-height:700px){
+#app#app:not(.nav):has(:is(#bubble,#note):not([hidden])) #hud{flex-direction:row;justify-content:space-between;right:12px}
+#app#app:not(.nav):has(:is(#bubble,#note):not([hidden])) #hud .money{margin:0;flex-direction:row}
+#app#app:not(.nav):has(:is(#bubble,#note):not([hidden])) #hud .aimb{display:none}
+#app#app:not(.nav) #msgs,#app#app:has(#hud:not([hidden])):not(.solid,.big,.nav) #note{top:calc(var(--top) + 54px)}
+}
+/* Safari tints the strip behind its own bar with the colour of the page: cream, as long as the menu lies there */
+@media (max-width:480px){html:has(#app[data-menu=icons]:not(.editing,.racing,.dipping)):not(:has(.touring)),html:has(#app[data-menu=icons]:not(.editing,.racing,.dipping)):not(:has(.touring)) body{background:var(--bg)}}
