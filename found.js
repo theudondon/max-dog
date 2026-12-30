@@ -50,7 +50,7 @@ const Found = window.Found = (() => {
   function page() {
     const L = [...(stat().found?.L || [])], b = L.reverse().filter(one), tile = id => { const v = one(id); return `<li><span aria-hidden="true">${v[0]}</span><b>${v[1]}</b><small>${v[2]}</small></li>`; }, list = q => `<ul class="fo5">${q.map(tile).join('')}</ul>`, Q = near(), num = v => Math.floor(v).toLocaleString('en-GB');
     return `${Q.length ? `<h2>Nearly there</h2><ul class="ne5">${Q.map(q => `<li><b>${q[1]}</b><small><span>${q[2]}</span><span>${num(q[3])} of ${num(q[4])}</span></small><span class="bar"><i style="width:${(q[0] * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul>` : ''}
-      ${b.length ? `<h2>The newest</h2>${list(every ? b : b.slice(0, 6))}${b.length > 6 ? `<button class="mo5" data-do="foundall">${every ? 'Show fewer' : `Show all ${b.length}`}</button>` : ''}` : `<p class="mut">Nothing yet. Go out with ${N()} and look around.</p>`}`;
+      ${b.length ? `<h2>The newest</h2>${list(every ? b : b.slice(0, 6))}${b.length > 6 ? `<button class="mo5" data-do="foundall">${every ? 'Show fewer' : `Show all ${b.length}`}</button>` : ''}` : `<p class="mut">Nothing yet. Take ${N()} out exploring!</p>`}`;
   }
   Home.ACT.foundall = () => { every = !every; const y = main.scrollTop; render(); main.scrollTop = y; };
   Home.ACT.found = open;

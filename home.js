@@ -118,7 +118,7 @@ const Home = (() => {
     if (using) return { w: `${N} ${USES[kin(using.k)].w}` };
     if (S.away && parent()) return { key: 'away', w: `${N} is at ${esc(S.away.who)}’s`, L: [[`How is ${N}?`, 'you', 1]] };
     const L = jobs().filter(q => q.emg || q.id === st.sel || !shut_(jobKey(q))), j = L.find(q => q.id === st.sel) || L[0], check = parent() && test() && S.tasks.find(q => q.done?.check);
-    if (hearts() === 0) return { w: `${N} has gone to sleep. Do a job to wake him up`, L: [['Do a job', 'wake', 1]] };
+    if (hearts() === 0) return { w: `${N} fell asleep waiting. Do a job to wake him up`, L: [['Do one now', 'wake', 1]] };
     if (j) {
       if (j.mess) return { key: jobKey(j), w: `${N} had an accident`, L: [[st.scrub ? `Scrub again ${3 - st.scrub}` : 'Clean it up', 'scrub:' + j.id, 1]] };
       if (j.emg) return { w: `${N} needs the toilet now!`, small: 'Wake up a grown-up and go together', L: [['Go outside', 'yes:' + j.id, 1]] };
@@ -129,7 +129,7 @@ const Home = (() => {
     if (carer() && S.away.asked) return { w: `How is ${N}?`, L: [['Send a photo', 'hello', 1]] };
     if (kidView() && S.paws && S.t >= S.paws.at + 15 && !shut_('paws')) return { key: 'paws', w: `${N} has muddy paws`, L: [['Wipe his paws', 'give:paws', 1]] };
     if (kidView() && test()) return asleep() ? { idle: 1, w: `${N} is asleep` } : { idle: 1, w: `${N} is happy`, L: [[`Look after ${N}`, 'care', 1]] };
-    const nx = upNext(); return { idle: 1, w: night() ? `${N} is asleep` : `${N} is happy`, small: nx ? `Next: ${esc(nx.name)} at ${time(nx.at)}` : 'Everything is done today' };
+    const nx = upNext(); return { idle: 1, w: night() ? `${N} is asleep` : `${N} is happy`, small: nx ? `Next: ${esc(nx.name)} at ${time(nx.at)}` : 'All done for today!' };
   }
   const jobKey = q => `${q.id}-${q.mess ? 'mess' : isLate(q) ? 'late' : 'due'}`;
   const say = (w, ms = 2800) => { hush = ''; st.words = w; draw(); const id = say.id = {}; later(ms, () => { if (say.id === id) { st.words = null; draw(); } }); };
@@ -191,7 +191,7 @@ const Home = (() => {
   const tune = (L, i, v_ = .03) => { const f = L[i % L.length]; if (f && S.sound !== false && S.tab === 'dog') MiniGames.api.beep(f, .16, 'triangle', v_); };
   function useIt(k, asked) {
     if (asked) { const b = kin(k); if (['runway', 'cake'].includes(b)) { if (b !== k) { swap_(k, b); suit(); k = b; } if (X.use?.(k)) return true; } else if (X.use?.(k)) return true; }
-    const U_ = USES[kin(k)], p = U_ && spot_(k); if (!p) { if (asked) say(`${esc(S.name)} can’t get to it. Move something`, 2400); return false; } stop(); st.open = false; lastUse = k; busyWith = 'walk'; aim = { k }; idleAt = t + 60;
+    const U_ = USES[kin(k)], p = U_ && spot_(k); if (!p) { if (asked) say(`Something’s in the way. Move it so ${esc(S.name)} can get there`, 2400); return false; } stop(); st.open = false; lastUse = k; busyWith = 'walk'; aim = { k }; idleAt = t + 60;
     go_([p], () => { const c_ = from_(k, [0, 0]); Object.assign(d, { p: 'stand', h: dirH(d, c_) }); using = { k, aim, back: p, on: 0, t0: t, n: 0, beat: -1 }; busyWith = 'use'; if (kin(k) === 'easel') { art[k] = 0; X.unpaint?.(k); } if (kin(k) === 'tv') carry = 't-remote'; draw(); }, asked ? 100 : 62); return true;
   }
   // every moment he uses something. First he gets ready (on: 0), then he does it until the time is over, then he leaves it
@@ -402,9 +402,9 @@ const Home = (() => {
 
   /* ---------- hints ---------- */
   // one short line at the top for a few seconds, when nothing else is going on. A how-to stops for good once you have done it (S.hint). In between the goal stands there (quest.js)
-  const mouse = matchMedia('(pointer: fine)').matches, TURN_ = [['turn', mouse ? 'Drag with the right button to look round' : 'Turn two fingers to look round', '', () => deep()]], HOW = {
-    in: [['slide', mouse ? 'Drag the floor and he walks' : 'Slide one finger and he walks', 'm-paw'], ...TURN_, ['hold', 'Hold a thing to move, turn or colour it', 't-duck'], ['look', mouse ? 'Scroll to zoom out and in' : 'Pinch two fingers to zoom out', ''], ['edit', 'Hold a thing to change it or to build', 'm-home'], ['rooms', 'Zoom out, then hold a room to change it', 'm-home', () => canShop()], ['season', 'Try snow or fall: tap your coins, then Seasons', 'ss-winter', () => canShop()], ['out', 'Walk into the door and it opens', ''], ['toys', 'Tap the basket for his toys', 't-rope'], ['things', 'Tap the bed, the closet or the fridge', 't-carrot'], ['bath', 'Tap the bath to wash him', 'soap3'], ['pat', 'Double tap him to stroke him', ''], ['ask', 'Hold a finger on him: he does a trick', '']],
-    out: [['slide', mouse ? 'Drag the ground and he walks' : 'Slide one finger and he walks', ''], ...TURN_, ['look', mouse ? 'Scroll to zoom out. Very far out is the map' : 'Pinch to zoom out. Very far out is the map', ''], ['edit', 'Hold a thing to change it or to build', 'm-home'], ['rooms', 'Zoom out, then hold a room to change it', 'm-home', () => canShop()], ['season', 'Try snow or fall: tap your coins, then Seasons', 'ss-winter', () => canShop()], ['home', 'Walk into the door to go home', 'm-home'], ['basket', 'Tap the toy basket to throw a toy', 't-duck'], ['pool', 'Tap the pool and he jumps in', '', () => World3.pools.length], ['swim', 'Walk into the lake to swim', ''], ['swing', 'Tap the swing on the old oak', '']],
+  const mouse = matchMedia('(pointer: fine)').matches, TURN_ = [['turn', mouse ? 'Drag with the right button to look round' : 'Twist two fingers to look around', '', () => deep()]], HOW = {
+    in: [['slide', mouse ? 'Drag the floor and he walks' : 'Slide one finger to walk', 'm-paw'], ...TURN_, ['hold', 'Hold a thing to move, turn or colour it', 't-duck'], ['look', mouse ? 'Scroll to zoom out and in' : 'Pinch two fingers to zoom out', ''], ['edit', 'Press and hold anything to change it', 'm-home'], ['rooms', 'Zoom out, then hold a room to change it', 'm-home', () => canShop()], ['season', 'Try snow or fall: tap your coins, then Seasons', 'ss-winter', () => canShop()], ['out', 'Walk up to the door to open it', ''], ['toys', 'Tap the basket for his toys', 't-rope'], ['things', 'Tap the bed, the closet or the fridge', 't-carrot'], ['bath', 'Tap the bath to wash him', 'soap3'], ['pat', 'Double tap him to stroke him', ''], ['ask', 'Press and hold him to see a trick', '']],
+    out: [['slide', mouse ? 'Drag the ground and he walks' : 'Slide one finger to walk', ''], ...TURN_, ['look', mouse ? 'Scroll to zoom out. Very far out is the map' : 'Pinch to zoom out. Keep going to see the map', ''], ['edit', 'Press and hold anything to change it', 'm-home'], ['rooms', 'Zoom out, then hold a room to change it', 'm-home', () => canShop()], ['season', 'Try snow or fall: tap your coins, then Seasons', 'ss-winter', () => canShop()], ['home', 'Walk up to the door to go home', 'm-home'], ['basket', 'Tap the toy basket to throw a toy', 't-duck'], ['pool', 'Tap the pool and he jumps in', '', () => World3.pools.length], ['swim', 'Walk into the lake to swim', ''], ['swing', 'Tap the swing on the old oak', '']],
   };
   let told = [], laps = 0;      // what was shown lately: everything gets its turn before anything comes back
   function knows(k) { if (['swim', 'swing'].includes(k)) X.did?.(k); if (!S.hint?.[k]) { S.hint = { ...S.hint, [k]: 1 }; save(); } if (hint && hint.k === k) { hint = null; hintAt = t + 5; draw(); } }
@@ -607,7 +607,7 @@ const Home = (() => {
     if (nap) return say(`${esc(S.name)} smiles in his sleep`, 1700);
     stop(); busyWith = 'love'; idleAt = t + 12; const lie = n >= 4, P = lie ? 'sleep' : 'sit'; if (lie) gait = ['sleep']; Object.assign(d, { p: P, h: lie ? 1.9 + c.yaw : see, y: 0 });
     if (!lie) for (let i = 0; i < 12; i++) later(i * 120, () => { if (!still()) return; d.p = i % 4 > 1 ? 'thirsty' : 'sit'; d.h = see + (i & 1 ? .16 : -.16); dirty = true; });
-    later(lie ? 2600 : 1700, () => { if (!still()) return; stop(); Object.assign(d, { p: 'sit', h: see }); dirty = true; draw(); }); say(n > 5 ? 'He could stay here all day' : n > 3 ? 'He lies down for more' : n > 1 ? 'More, please' : 'He likes that', 1700);
+    later(lie ? 2600 : 1700, () => { if (!still()) return; stop(); Object.assign(d, { p: 'sit', h: see }); dirty = true; draw(); }); say(n > 5 ? 'He could lie here all day' : n > 3 ? 'He lies down for more' : n > 1 ? 'More, please' : 'He loves that!', 1700);
     const m = (S.dn || 0) * 1440 + S.t; if (S.need.play < 10 && !(S.petAt > m - 30 && S.petAt <= m)) { S.petAt = m; change({ play: 1 }, 'play'); }
   }
   const basket_ = i => World3.movers.some(q => q.id === i && q.n === 'bucket' && !q.gone);
@@ -686,7 +686,7 @@ const Home = (() => {
     busyWith = 'trick'; draw();
   }
   // after a walk his paws are muddy. Wiping them without being told is worth something
-  function wipe() { if (!S.paws) return say(NOTNOW.paws(), 2000); if (out || hid) return; const soon = S.t < S.paws.at + 15; stop(); rest(); st.step = 'free'; st.words = 'Wipe, wipe, wipe'; busyWith = 'pose'; draw(); const h_ = hand; later(1300, () => { S.paws = null; const s = stat(); if (soon) { s.coins += COINS.paws; s.paws = (s.paws || 0) + 1; } save(); if (h_ === hand) { stop(); rest(); } say(soon ? `Clean paws! ${COINS.paws} coins, because you thought of it yourself` : 'Clean paws', 3000); }); }
+  function wipe() { if (!S.paws) return say(NOTNOW.paws(), 2000); if (out || hid) return; const soon = S.t < S.paws.at + 15; stop(); rest(); st.step = 'free'; st.words = 'Wipe, wipe, wipe'; busyWith = 'pose'; draw(); const h_ = hand; later(1300, () => { S.paws = null; const s = stat(); if (soon) { s.coins += COINS.paws; s.paws = (s.paws || 0) + 1; } save(); if (h_ === hand) { stop(); rest(); } say(soon ? `Clean paws! +${COINS.paws} coins for remembering on your own` : 'Clean paws', 3000); }); }
 
   /* ---------- buttons ---------- */
   Object.assign(ACT, {
@@ -696,7 +696,7 @@ const Home = (() => {
     shutmsg: k => { S.shut = { ...S.shut, [k]: 1 }; st.sel = null; save(); draw(); },
     needs: () => { if (S.tab !== 'dog') go('dog'); st.open = !st.open; draw(); }, shop: () => S.tab === 'things' && S.shelf === 'shop' ? go('dog') : things('shop'), you: () => go('you'), check: id => checkSheet(id), hello: () => photoSheet(null),
     care: () => { st.step = st.step === 'care' ? 'free' : 'care'; if (out) goIn(); else { stop(); rest(); } draw(); }, trick,
-    need: k => { st.open = false; if (k === 'play') { if (out) return draw(); return ACT.basket(); } if (kidView() && test()) { draw(); return ACT.give(k); } const q = jobs().find(j => j.kind === k); if (q) { st.sel = q.id; if (out) goIn(); return draw(); } const nx = S.tasks.filter(j => j.kind === k && !j.done).sort((a, z) => a.at - z.at)[0]; say(nx ? `${esc(nx.name)} is at ${time(nx.at)}` : 'That is all done today', 2200); },
+    need: k => { st.open = false; if (k === 'play') { if (out) return draw(); return ACT.basket(); } if (kidView() && test()) { draw(); return ACT.give(k); } const q = jobs().find(j => j.kind === k); if (q) { st.sel = q.id; if (out) goIn(); return draw(); } const nx = S.tasks.filter(j => j.kind === k && !j.done).sort((a, z) => a.at - z.at)[0]; say(nx ? `${esc(nx.name)} is at ${time(nx.at)}` : 'That’s all done today', 2200); },
     yes: id => { const t = S.tasks.find(q => q.id === id); if (t?.kind === 'toilet' && !t.mess && how(t) !== 'photo' && Out.asks()) return Out.asked(t); record(id); }, earlier: id => alreadySheet(id), wait: id => { st.sel = null; S.snooze[id] = S.t + 30; save(); say(`I’ll ask again at ${time(S.t + 30)}`, 2000); },
     scrub: id => { const q = job(id); if (!q) return; st.scrub++; if (st.scrub >= 3) { st.scrub = 0; finish(q); } else draw(); },
     wake: () => { const by = {}; NEED.forEach(q => { by[q[0]] = 2; }); const q = S.tasks.filter(isLate).filter(mine)[0]; if (q && !q.mess) { S.need = Object.fromEntries(Object.keys(S.need).map(k => [k, 1])); st.sel = q.id; save(); rest(); return record(q.id); } if (q) return finish(q); change(by); rest(); say(`${esc(S.name)} is awake again`); },
@@ -705,7 +705,7 @@ const Home = (() => {
     pick: (kind, k) => {
       const [, , L] = SHELF.find(q => q[0] === kind), i = L.findIndex(q => q[0] === k), [, name, cost] = L[i], id = kind + '-' + k, x = S.use.extra || []; st.said = null; st.tr = null;
       if (S.own.includes(id)) { if (kind === 'toy') st.said = `${name} is in the basket`; else use(kind, k); save(); }
-      else if (cost === null) st.said = Goals.where(id); else if (kind === 'fun' && !spotFor(k)) st.said = 'No room for it. Move something, or make a room bigger in Edit'; else if (kind === 'sleep' && !S.own.includes('sleep-' + L[i - 1][0])) st.said = `First comes the ${L[i - 1][1].toLowerCase()}`; else st.tr = [kind, k, ONE[kind] ? `${name} ${ONE[kind]}` : name, cost]; render(); draw();
+      else if (cost === null) st.said = Goals.where(id); else if (kind === 'fun' && !spotFor(k)) st.said = 'There’s no room. Move something, or make a room bigger in Edit'; else if (kind === 'sleep' && !S.own.includes('sleep-' + L[i - 1][0])) st.said = `You need the ${L[i - 1][1].toLowerCase()} first`; else st.tr = [kind, k, ONE[kind] ? `${name} ${ONE[kind]}` : name, cost]; render(); draw();
     },
     put: how => putDown(how),
     buy: () => { const s = stat(), q = st.tr; if (!q || s.coins < q[3]) return; s.coins -= q[3]; S.own = [...S.own, q[0] + '-' + q[1]]; st.tr = null; X.bought?.(q[0], q[1]); if (q[0] !== 'toy') use(q[0], q[1]); st.said = q[2] + (q[0] === 'toy' ? ' is in the basket' : ' is yours'); save(); render(); draw(); },
@@ -716,7 +716,7 @@ const Home = (() => {
   /* ---------- pages on the sheet: shop, my things, prizes, Max ---------- */
   const ONE = { bed: 'bed', bowl: 'bowl', rug: 'rug', wall: 'wall paint' };
   // put it on or in the room. A hat comes off again, and a thing in the room goes away again, with a second tap
-  function use(kind, k) { if (['hat', 'neck', 'face', 'body'].includes(kind)) X.did?.('wear'); const x = S.use[kind === 'fun' ? 'fun' : 'extra'] || []; S.use = { ...S.use, [kind]: kind === 'extra' || kind === 'fun' ? x.includes(k) ? x.filter(q => q !== k) : [...x, k] : ['hat', 'face', 'body', 'deco'].includes(kind) && S.use[kind] === k ? '' : k }; if (kind === 'fun') { if (using?.k === k) stop(); suit(); if (STAND[k] && S.use.fun.includes(k) && !S.put?.[k]) S.put = { ...S.put, [k]: STAND[k].slice(0, 2) }; if (!x.includes(k) && !S.use.fun.includes(k)) st.said = 'No room for it. Move something, or make a room bigger in Edit'; else if (!x.includes(k)) idleAt = Math.min(idleAt, t + 2.5); } if (kind === 'sleep') { if (S.put?.bed) { S.put = { ...S.put }; delete S.put.bed; } if (!out) later(60, () => { if (!asleep() && !roomFree(d.x, d.z)) { stop(); rest(); draw(); } }); } }
+  function use(kind, k) { if (['hat', 'neck', 'face', 'body'].includes(kind)) X.did?.('wear'); const x = S.use[kind === 'fun' ? 'fun' : 'extra'] || []; S.use = { ...S.use, [kind]: kind === 'extra' || kind === 'fun' ? x.includes(k) ? x.filter(q => q !== k) : [...x, k] : ['hat', 'face', 'body', 'deco'].includes(kind) && S.use[kind] === k ? '' : k }; if (kind === 'fun') { if (using?.k === k) stop(); suit(); if (STAND[k] && S.use.fun.includes(k) && !S.put?.[k]) S.put = { ...S.put, [k]: STAND[k].slice(0, 2) }; if (!x.includes(k) && !S.use.fun.includes(k)) st.said = 'There’s no room. Move something, or make a room bigger in Edit'; else if (!x.includes(k)) idleAt = Math.min(idleAt, t + 2.5); } if (kind === 'sleep') { if (S.put?.bed) { S.put = { ...S.put }; delete S.put.bed; } if (!out) later(60, () => { if (!asleep() && !roomFree(d.x, d.z)) { stop(); rest(); draw(); } }); } }
   const PIC = { sleep: ['i-', 1.5], neck: ['neck-', 3], hat: ['hat-', 3], extra: ['i-', 2], fun: ['i-', 2], face: ['face-', 4], body: ['body-', 4], toy: ['t-', 3] };
   function tile(kind, [k, name, cost]) {
     const id = kind + '-' + k, own = S.own.includes(id), on_ = kind === 'extra' || kind === 'fun' ? !!S.use[kind]?.includes(k) : kind !== 'toy' && S.use[kind] === k, L_ = SHELF.find(q => q[0] === kind)[2], i_ = L_.findIndex(q => q[0] === k), shut_ = !own && (cost === null || kind === 'sleep' && !S.own.includes('sleep-' + L_[i_ - 1][0])), sel = st.tr && st.tr[0] === kind && st.tr[1] === k, n = PIC[kind] ? k === 'portrait' ? k : PIC[kind][0] + k : kind === 'bed' ? 'i-' + S.use.sleep : kind === 'rug' && RUGS[k] ? RUGS[k] : kind, q = ATLAS.r[n], z = k === 'portrait' ? 1.5 : k === 'lamp' ? 1.1 : k === 'teddy' ? 3 : PIC[kind] ? Math.min(PIC[kind][1], 57 / q[2] * (kind === 'sleep' ? 1.6 : 1.1), (kind === 'sleep' ? 72 : 57) / q[3]) : !q ? 1 : q[2] > 60 ? .66 : kind === 'bed' ? Math.min(1.5, 81 / q[2], 54 / q[3]) : q[2] > 24 ? 2 : 3;

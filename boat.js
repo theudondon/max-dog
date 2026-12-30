@@ -12,7 +12,7 @@ const Boat = window.Boat = (() => {
     K.go_(q, () => { if (!coming) return; coming = false; K.busy = null; take(b.x, b.z); hop = { t: 0, l: .42, h: 26, y0: 0, y1: 8 }; }, dist(d, to) > 220 ? 200 : 130); K.busy = 'boat'; K.draw(); return true;
   }
   // he sits in it, here. Also when the planet hands him over in a boat
-  function take(x, z, a) { on = true; been = 0; last = { x, z }; if (a !== undefined) b.a = a; b.x = d.x = x; b.z = d.z = z; X.air = 1; X.did?.('boat'); if (S.adv && !S.adv.boat) { S.adv.boat = 1; save(); window.Rank?.news('boat', 'Slide your finger to steer. Reach land to jump out.', 1); } K.dirty(); window.Race?.offer(); }
+  function take(x, z, a) { on = true; been = 0; last = { x, z }; if (a !== undefined) b.a = a; b.x = d.x = x; b.z = d.z = z; X.air = 1; X.did?.('boat'); if (S.adv && !S.adv.boat) { S.adv.boat = 1; save(); window.Rank?.news('boat', 'Slide to steer. Sail to land to get out.', 1); } K.dirty(); window.Race?.offer(); }
   function out(quiet) { if (!on) return; on = false; if (!quiet || !X.map) window.Race?.forget(); X.air = 0; if (last) { b.x = last.x; b.z = last.z; } if (!quiet) { hop = { t: 0, l: .46, h: 24, y0: 8, y1: 0 }; plop(300); drops(10, b.x, b.z); } K.dirty(); }
   function row(dt) {
     if (coming && K.busy !== 'boat') coming = false; if (hop && (hop.t += dt) >= hop.l) { if (on) { plop(180); drops(8, b.x, b.z); } hop = null; } if (!on) return !!hop; if (!here()) { if (!X.map) out(true); return false; }

@@ -116,7 +116,7 @@ const Plane = window.Plane = (() => {
     const at = vec(spot(s, u * (s.f || 1), v)); p.a = (s.f === -1 ? Math.PI - a : a) + s.g * RAD; p.pi = o.u === undefined ? 0 : cl((o.v - 300) / 130, 0, 1) * .16; const dir = dirOf(at, p.a); p.d = at; G.st.F.copy(step1(at, dir, -seat(p))); square(); G.st.vx = G.st.vy = 0; p.h = s.h + .4; o.H = p.h; o.F = G.st.F.clone(); o.dir = dir;
     if (q > 0 && !calm() && Math.random() < dt * 14) G.bit(s.look === 'snow' ? 'dot' : 'grain', r(-14, 14), 1, r(-14, 14), r(8, 20), .5);
     if (o.u !== undefined && o.u > (p.k === 'jet' ? p.u + 330 : 95)) { o.free = true; o.up = 0; o.t = 0; p.air = 1; o.z = Math.max(.2, Math.min(.3, G.st.zt + .1)); G.st.zt = o.z; o.F = G.st.F.clone(); const D = G.dog; o.way = Math.atan2(dir.dot(G.st.T), dir.dot(D.rt)); for (const [i, f] of [[0, 520], [90, 660], [180, 880]]) setTimeout(() => beep(f, .12, 'triangle', .04), i);
-      if (S.adv && !S.adv.plane) { S.adv.plane = 1; save(); window.Rank?.news('plane', 'Slide your finger to steer. Tap the plane to jump out.', 1); } }
+      if (S.adv && !S.adv.plane) { S.adv.plane = 1; save(); window.Rank?.news('plane', 'Slide to steer. Tap the plane to jump out.', 1); } }
   }
   // the flips, only on a very sharp turn: [seconds]. half: up and over, and back the way it came. roll: once round itself
   const TURNS = { half: 1.15, roll: .85 };

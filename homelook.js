@@ -49,12 +49,12 @@ const HomeLook = window.HomeLook = (() => {
     // the card waits until he is out again: inside, a dog has something to say
     wait.push(k); return true;
   }
-  const wait = []; function tell() { if (!wait.length || window.Lands?.at) return; const k = wait.shift(); note('dog', `New style: ${D[k].n}`, 'For the outside of your house. It is in the shop.', () => { Shop.at('home', 'look'); Home.things('shop'); }, null, { img: Home.tag('hi-' + k, {}, 1.2) }); }
+  const wait = []; function tell() { if (!wait.length || window.Lands?.at) return; const k = wait.shift(); note('dog', `New style: ${D[k].n}`, 'For the outside of your house. It’s in the shop.', () => { Shop.at('home', 'look'); Home.things('shop'); }, null, { img: Home.tag('hi-' + k, {}, 1.2) }); }
   if (window.Lands) { Lands.on(k => { if (k) unlock(k); else setTimeout(tell, 900); }); setInterval(() => { try { tell(); } catch (e) { console.error(e); } }, 3000); }
 
   /* ---------- the shop ---------- */
   const tile = k => { const have = k === 'own' || got(k), on = (now() || 'own') === k, n = k === 'own' ? 'My own colours' : D[k].n; return `<button class="tile${on ? ' on' : ''}${have ? '' : ' shut'}" data-do="homelook:${k}" aria-label="${n}, ${on ? 'in use' : have ? 'yours' : `not yours yet. Go inside ${D[k].how}`}"><span class="p">${Home.tag('hi-' + k, {}, 1.4)}</span><span>${n}</span><em>${on ? 'In use' : have ? 'Yours' : 'Find it'}</em></button>`; };
-  const shelf = () => { const have = K.filter(got); return `<p class="mut">Go inside a place on the map and you can style the outside of your house like it. You have ${have.length} of ${K.length}.</p><div class="tiles">${['own', ...have, ...K.filter(k => !got(k))].map(tile).join('')}</div>`; };
+  const shelf = () => { const have = K.filter(got); return `<p class="mut">Go inside a place on the map to unlock its style for your house. You have ${have.length} of ${K.length}.</p><div class="tiles">${['own', ...have, ...K.filter(k => !got(k))].map(tile).join('')}</div>`; };
   const mine = () => { const have = K.filter(got); return have.length ? `<h3>House styles</h3><div class="tiles">${['own', ...have].map(tile).join('')}</div>` : ''; };
   Home.ACT.homelook = k => { const st = Home.kit.st; st.tr = st.said = null; if (k !== 'own' && !got(k)) st.said = `Go inside ${D[k].how} to get it`; else { put(k); st.said = k === 'own' ? 'Your house has its own colours again' : `Your house looks like ${D[k].how} now`; } render(); Home.kit.draw(); };
   return { D, K, pics, now, put, got, unlock, shelf, mine, sig };

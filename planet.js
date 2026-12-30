@@ -15,7 +15,7 @@ const Planet = window.Planet = (() => {
   async function load() {
     if (G || state || !can()) return; state = 'load';
     try {
-      await script(); const q = document.createElement('canvas'); q.id = 'planet'; q.setAttribute('role', 'img'); q.setAttribute('aria-label', 'The whole world. Slide a finger to walk or to turn it, two fingers to come nearer'); el('stage').append(q); cv = q; seas = Season.now();
+      await script(); const q = document.createElement('canvas'); q.id = 'planet'; q.setAttribute('role', 'img'); q.setAttribute('aria-label', 'This is the whole world! Slide to walk or spin it. Pinch to zoom in'); el('stage').append(q); cv = q; seas = Season.now();
       q.addEventListener('webglcontextlost', () => { if (cv === q) { drop(); state = ''; idle = 0; } });
       const g = await PexelGlobe.start(q, { ...window.Lands?.opt, asleep: true, shift: 0, glide: 2.1, blocks: () => ({ ...VOX.give(), ...New.give() }), tricks: () => known(), pal: colours(), drop: /^(boat|sail|cow|sheep|goat)$/, near: () => Herd.things(), onNear: a => Herd.visited(a), onStep: (dt, going, v, free) => Sea.step(dt, going, v, free), extra: () => ({ ...window.Ships?.kinds(), ...window.Plane?.kinds(), ...window.Sub?.kinds() }), late: all => window.Wreck?.kinds(all), stand: window.Plane?.still, free: window.Plane?.free, wall: window.Plane?.wall, seen: () => ({ top: top_() + (window.Race?.low ? Math.round(app().clientHeight * .13) : 0), h: app().clientHeight }), onFrame, onTap, onMove, onTouch: () => { aim = null; } });
       if (cv !== q) return g.stop(); G = g; Sea.join(g); G.sleep(true); feed(); listen(q); state = 'on'; gl.ready = true; K.dirty();
@@ -115,7 +115,7 @@ const Planet = window.Planet = (() => {
   const gone = () => { mist(); };
   // over a place that no walk has opened yet
   function block(k) { if (k === blocked || k && quiet === k) return; if (!k) quiet = null; blocked = k; K.draw(); }
-  X.farTalk = () => blocked ? { w: 'You have not been here yet', small: 'Go for a real walk that way and it opens', L: [['Go for a walk', 'walk', 1], ['Not now', 'farno']] } : null; ACT.farno = () => { quiet = blocked; blocked = null; K.draw(); };
+  X.farTalk = () => blocked ? { w: 'You haven’t been here yet', small: 'Go for a real walk to open it', L: [['Go for a walk', 'walk', 1], ['Not now', 'farno']] } : null; ACT.farno = () => { quiet = blocked; blocked = null; K.draw(); };
 
   /* ---------- the names, and Max when he is small ---------- */
   // the same row as on the old map (#names). They let your fingers through; a tap finds them (onTap)

@@ -12,12 +12,12 @@ const Tour = (() => {
 
   const LIST = {
     start: { n: 'Start', when: home, to: () => go('dog'), L: () => [
-      { at: ['dog'], w: `This is ${N()}`, t: 'This is where he lives.', L: ['Show me', 'Skip'], big: 1 },
+      ...(own() ? [] : [{ at: ['dog'], w: `This is ${N()}`, t: 'This is where he lives.', L: ['Show me', 'Skip'], big: 1 }]),
       ...(carer() ? [] : [
         { at: ['dog'], w: 'Walk', t: S.steer === 'push' ? `Push the way ${N()} should go. Let go and he stops.` : mouse ? `Drag the floor and ${N()} walks.` : `Slide one finger and ${N()} walks.`, h: ['slide'] },
         S.looks[kidView() ? 'kid' : carer() ? 'carer' : 'you'].deep ? { at: ['dog'], w: 'Look round', t: mouse ? 'Drag with the right button to turn the view. Scroll to zoom out.' : 'Turn two fingers to turn the view. Pinch to zoom out.', h: ['turn', 'look'] } : { at: ['dog'], w: 'Look round', t: mouse ? 'Scroll to zoom out.' : 'Pinch to zoom out.', h: ['look'] }]),
       { at: ['@bowl', '.hearts'], w: 'Do it for real first', t: carer() ? 'Feed him for real. Then tick it on the page Today.' : `${own() ? 'Feed your real dog first. Then fill his bowl here, and ' + N() + ' eats too.' : 'Feed him for real. Then fill his bowl here, and he feels better.'} Real jobs pay the most coins.` },
-      { at: ['#mbar'], w: 'The menu', t: mouse ? 'Click a picture to open a page. Drag the menu down to come back here.' : 'Tap a picture to open a page. Swipe down to come back here.', L: ['Start'] }] },
+      { at: ['#mbar'], w: 'The menu', t: mouse ? 'Click an icon to open a page. Drag the menu down to come back.' : 'Tap an icon to open a page. Swipe down to come back.', L: ['Start'] }] },
     house: { n: 'Dog house', for: fun, when: page('things', '.cd5'), to: () => go('things'), L: () => [
       { at: ['.cd5'], w: 'How strong he is', t: 'Walk, learn and do his jobs, and his bars fill up. A full bar unlocks a prize. Tap the card for all his stats.' },
       ...(main.querySelector('.ge_5') ? [{ at: ['.ge_5'], w: 'Settings', t: may('look') ? 'Change the colours, the picture and the sound.' : 'Change the sound here.' }] : []),
@@ -64,9 +64,6 @@ const Tour = (() => {
       { at: ['#etray .ef'], w: 'Undo and Done', t: `Undo takes back the last thing. Done takes you back to ${N()}.` }] },
     walls: { n: 'Walls', for: () => fun() && canShop() && !!window.Hang, when: () => editing() && !!X.wall, L: () => [{ at: ['[data-do="ed:wtab:photo"]', '#etray'], one: 1, w: 'Walls', t: 'Put in windows, and hang up photos of animals you met.' }] },
     move: { n: 'Moving things', for: () => fun() && canShop() && !!window.Edit, when: () => home() && S.own.some(q => /^(extra|fun|sleep|rug|bowl)-/.test(q) && !OWNED.includes(q)), to: () => go('dog'), L: () => [{ at: ['bed'], w: 'Move things', t: 'Hold a thing to move it or to build.', h: ['hold', 'edit'] }] },
-    parent: { n: 'After the set-up', for: () => test() && (parent() || S.hello === 'tour'), when: () => S.hello === 'tour' && home(), L: () => [
-      { at: ['dog'], w: `The dog asks, ${C()} does it`, t: `When a job is due, the dog asks for it. ${C()} does it for real, then ${Plan.get().food === 'photo' ? 'takes a photo of the food or water' : 'ticks it here'}.` },
-      { at: [nameTab('you')], w: 'You can always look', t: `With your PIN, as often as you like, on ${C()}’s Profile page. You see the real jobs, and you can change anything.`, L: [`${C()}’s turn`] }] },
     area: { n: 'Parent settings', by: 'parent', for: () => test() && full() === 'parent', when: () => full() === 'parent' && test(), L: () => [
       { at: [['.fmn .br5:nth-of-type(1)', '.fmn .br5:nth-of-type(3)']], w: `How ${C()} is doing`, t: `The real jobs decide if ${C()} passes.${Plan.need().length ? ' The getting-ready tasks must be done too.' : ''}` },
       { at: ['[data-go=sched]'], w: 'Change the plan', t: 'Times, jobs and rules. Tap one to change it.' }] },
@@ -131,16 +128,16 @@ const Tour = (() => {
   const next = () => { if (i >= L.length - 1) return end(); i++; show(); };
   function end() {
     if (!L) return; const q = id, f = after; L = null; id = ''; after = null; clearInterval(timer); loose(); box.remove(); box = null; app.classList.remove('touring', 'tq'); acted = false; if (back && back[0].isConnected) back[0].scrollTop = back[1]; back = null; if (q === 'mood') chased = false; tell(q);
-    if (q === 'parent') { if (S.hello === 'tour') S.hello = S.pick ? 'pick' : 'hello'; save(); S.tab = 'dog'; return render(); } save(); if (f) return f(); if (['dog', 'map'].includes(S.tab)) Home.draw(); if (q === 'start') Room.mood();
+    save(); if (f) return f(); if (['dog', 'map'].includes(S.tab)) Home.draw(); if (q === 'start') Room.mood();
   }
   // nothing else may be going on: no message, no pop-up, no game, no chase, nobody who has to go out at once
   const free = () => K.E && S.setup && !L && !sheet.open && !document.querySelector('dialog[open]') && $('mini').hidden && $('note').hidden && !urgent() && !(S.away && parent()) && !app.classList.contains('first') && !app.classList.contains('wait') && !Quest.P && !Quest.chase && !window.Wild?.Q && !window.Race?.asks && !window.Mood?.on && !['racing', 'dipping', 'playing'].some(c => app.classList.contains(c));
   // looked at often. acted: somebody did something since the last card, so two never follow each other. A page only explains itself while it is new on the screen: later it waits for the next time
   function check() {
     if (L || !S.setup || typeof Quest === 'undefined') return; if (window.Mood?.on) chased = true; const p = full() || (editing() ? X.wall ? 'walls' : 'edit' : S.tab === 'dog' && K.out === 2 ? 'out' : S.tab), t = performance.now(); if (p !== opened) { opened = p; openAt = t; } if (manual) { const q = manual; if (t > till) manual = ''; else if (free() && (LIST[q].when() || t - openAt > 1500 && !full() && !LIST[q].must)) { manual = ''; start(q, null, true); } return; }
-    if (S.hello === 'tour') { if (free() && t - openAt > 500 && LIST.parent.when()) start('parent'); return; } if (S.hello || !On_('walk') || !acted || !free()) return;
+    if (S.hello || !On_('walk') || !acted || !free()) return;
     const isPage = !['dog', 'map', 'out'].includes(p), stay = t - openAt; if (stay < (isPage ? 550 : 900)) return; if (isPage && stay > 5000 && !(S.tab === 'things')) return;
-    for (const q in LIST) if (q !== 'parent' && (q === 'start' || S.toured?.[who_()]) && !seen(q) && stay > (LIST[q].slow || 0) && has(q) && LIST[q].when()) return void start(q);
+    for (const q in LIST) if ((q === 'start' || S.toured?.[who_()]) && !seen(q) && stay > (LIST[q].slow || 0) && has(q) && LIST[q].when()) return void start(q);
   }
   setInterval(() => { try { check(); } catch (e) { console.error(e); } }, 300);
   for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { if (!L) acted = true; }, { capture: true, passive: true });
@@ -152,5 +149,5 @@ const Tour = (() => {
   Home.ACT.tour = () => { if (!L) Full.open('round'); };
   document.addEventListener('keydown', e => { if (!L) return; if (e.key === 'Escape') { e.preventDefault(); end(); } else if (e.key === 'Enter' && !document.activeElement?.dataset.tour) { e.preventDefault(); next(); } else if (e.key === 'Tab') { const B = [...box.querySelectorAll('button')], n = B.indexOf(document.activeElement); e.preventDefault(); B[(n < 0 ? 0 : n + (e.shiftKey ? B.length - 1 : 1)) % B.length].focus(); } e.stopPropagation(); }, true);
   addEventListener('resize', () => { if (L) { const H = lights(L[i]); place(H); now = H; paint(H); } });
-  return { parent: () => { S.hello = 'tour'; if (S.tab !== 'dog') go('dog'); else render(); }, LIST, seen, start, end, next, check, get on() { return !!L; }, get id() { return id; }, get step() { return L ? i : -1; } };
+  return { LIST, seen, start, end, next, check, get on() { return !!L; }, get id() { return id; }, get step() { return L ? i : -1; } };
 })();

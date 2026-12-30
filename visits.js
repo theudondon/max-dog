@@ -163,18 +163,18 @@ const Visits = window.Visits = (() => {
   function* leave_() { g.off = 2; if (g.tubAt) yield* Visits.share.back(); g.y = g.o.fly ? g.y : 0; if (max()) look(); say(['paw', 'heart'], 1.6); voice(g); K.say(more.length ? `Bye, ${g.name.replace(/^The /, 'the ')}!` : `Bye! Come again soon`, 2400); yield 1.3; K.doorTo = 1; if (mine() && dist(d, g) < 130) { M('stand', to(d, DOOR)); } yield { to: DOOR }; yield { way: [YARD] }; K.doorTo = 0; g.in = 0; }
   const bell = () => { beep(660, .16); setTimeout(() => beep(520, .24), 180); };
   function start(k) {
-    if (g || !KIND[k]) return false; g = born(k); life = call(); wait = 0; act = null; menu = 0; quiet = back = 0; next = r(100, 170); K.stop(); d.p = 'stand'; K.busy = 'guest'; const q = A().calls || { n: {} }; S.adv.calls = { n: { ...q.n, [k]: (q.n[k] || 0) + 1 }, last: k, at: Date.now() }; save(); bell(); const meet = K.near_(-4, 66); if (dist(d, meet) > 46 || behind(d)) go(meet, 112); K.later(600, () => { if (g && !K.stick && !K.way) { d.h = to(d, DOOR); K.dirty(); } }); K.say(`The doorbell! ${g.name} ${are(k)} here`, 3200); return true;
+    if (g || !KIND[k]) return false; g = born(k); life = call(); wait = 0; act = null; menu = 0; quiet = back = 0; next = r(100, 170); K.stop(); d.p = 'stand'; K.busy = 'guest'; const q = A().calls || { n: {} }; S.adv.calls = { n: { ...q.n, [k]: (q.n[k] || 0) + 1 }, last: k, at: Date.now() }; save(); bell(); const meet = K.near_(-4, 66); if (dist(d, meet) > 46 || behind(d)) go(meet, 112); K.later(600, () => { if (g && !K.stick && !K.way) { d.h = to(d, DOOR); K.dirty(); } }); K.say(`Ding dong! ${g.name} ${are(k)} here`, 3200); return true;
   }
   // you asked this one to come (level.js). It waits until you are at home and he is awake
   const HERE = 4; function invite(k) {
-    if (!KIND[k]) return false; const w = name(k); if (all().some(o => o.k === k)) { goto_(); K.say(`${w} ${are(k)} here already`, 2600); return true; } if (all().length + asked.length >= HERE) { goto_(); K.say('The house is full. Say goodbye to a friend first', 3600); return false; }
+    if (!KIND[k]) return false; const w = name(k); if (all().some(o => o.k === k)) { goto_(); K.say(`${w} ${are(k)} here already`, 2600); return true; } if (all().length + asked.length >= HERE) { goto_(); K.say('The house is full! Say goodbye to someone first', 3600); return false; }
     if (!asked.some(q => q.k === k)) asked.push({ k, till: Date.now() + 9e5 }); goto_(); if (K.asleep()) K.say(`${w} will come when ${N()} is awake`, 3600); return true;
   }
   function goto_() { window.Fun?.party && 0; if (S.tab !== 'dog') go_('dog'); Quest.menu = null; st.open = false; st.words = null; if (K.gl.on || X.map) X.goHome?.(); else if (K.out) ACT.in(); K.draw(); } const go_ = t => window.go(t);
   function come() {
     if (!asked.length) return; while (asked.length && asked[0].till < Date.now()) asked.shift(); const q = asked[0]; if (!q || !here() || S.tab !== 'dog' || Tour_() || K.asleep() || window.Fun?.on || K.t < come.at) return; if (!g && (K.busy && K.busy !== 'guest' || K.held)) return; if (g && (cam || !g.in)) return;
     asked.shift(); come.at = K.t + 2.6; const k = q.k; if (!g) { start(k); if (g) { g.till = K.t + 300; } return; }
-    const f = born(k, more.length + 1), o = { g: f, life: null, todo: [], wait: 0, act: null }; f.till = K.t + 300; more.push(o); turn1(o, () => { life = call(); }); const c_ = A().calls || { n: {} }; S.adv.calls = { n: { ...c_.n, [k]: (c_.n[k] || 0) + 1 }, last: k, at: Date.now() }; save(); bell(); K.say(`The doorbell! ${f.name} ${are(k)} here`, 3000);
+    const f = born(k, more.length + 1), o = { g: f, life: null, todo: [], wait: 0, act: null }; f.till = K.t + 300; more.push(o); turn1(o, () => { life = call(); }); const c_ = A().calls || { n: {} }; S.adv.calls = { n: { ...c_.n, [k]: (c_.n[k] || 0) + 1 }, last: k, at: Date.now() }; save(); bell(); K.say(`Ding dong! ${f.name} ${are(k)} here`, 3000);
   } come.at = 0;
   // the others: each its own turn. When the first one goes home, the next one is the first
   function others(dt) {

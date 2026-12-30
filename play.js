@@ -15,7 +15,7 @@ const Play = window.Play = (() => {
 
   /* ---------- the big things ---------- */
   // at: where he can stand (right, front of the thing), s: how long, f(e, beat): what he does. beat is true nine times a second
-  const FACTS = ['Every dog has its own nose print, like your fingerprint', 'Puppies are born with their eyes closed', 'Dogs sweat through their paws', 'A dog hears sounds that are too high for you', 'A dog can learn more than a hundred words', 'Chocolate, grapes and onions are not safe for dogs', 'Most grown dogs sleep about half the day'];
+  const FACTS = ['Every dog’s nose print is different, like your fingerprint', 'Puppies are born with their eyes closed', 'Dogs only sweat a little, through their paws. They pant to cool down', 'A dog hears sounds that are too high for you', 'Some dogs learn more than 100 words', 'Chocolate, grapes and onions are not safe for dogs', 'Most grown dogs sleep about half the day'];
   const BIG = {
     bed: { at: q => [[-q.la - 15, 6], [q.la + 15, 6], [0, q.lb + 16]], s: 6.4, f(e) {
       const top = p.q.h, m = at(X.share || 0, 6), T = .58, n = 6, b = e - .5; if (e < .5) return hop(p.back, m, e / .5, 20, 0, top);
@@ -42,12 +42,12 @@ const Play = window.Play = (() => {
       if (e > .3) once('o', () => { beep(330, .12, 'sine', .04, 520); }); if (e < .95) { d.p = e % .4 > .2 ? 'bow' : 'stand'; d.h = to(Q); return; } if (e < 1.4) return hop(p.back, m, (e - .95) / .42, 9, 0, 4);
       if (e < 3) { d.x = m.x; d.z = m.z; d.y = 4 + (calm() ? 0 : Math.abs(Math.sin(e * 11)) * 1.6); d.h = to(at(0, -30)) + Math.sin(e * 8) * .2; d.p = e % .7 > .4 ? 'hungry' : 'stand'; if (beat && p.n % 3 === 0) { const o = at(r(-9, 9), 13); K.bit(one(['t-berry', 't-cuke', 'spark']), o.x, r(16, 32), o.z, r(24, 46), .6); beep(r(260, 420), .04, 'triangle', .025); } return; }
       if (!none) K.carry = e < 6.1 ? p.snack[0] : null; if (e < 3.5) { once('got', () => none || beep(500, .16, 'sine', .05, 900)); return hop(m, p.back, (e - 3) / .45, 10, 4, 0); } d.y = 0; Object.assign(d, { x: p.back.x, z: p.back.z, h: see() });
-      if (e > 4.05) once('shut', () => beep(110, .09, 'square', .035)); if (none) { once('no', () => K.say('No more snacks today. Too many are not good for him', 3400)); d.p = e % 1.4 > .9 ? 'thirsty' : 'sit'; return; }
+      if (e > 4.05) once('shut', () => beep(110, .09, 'square', .035)); if (none) { once('no', () => K.say('No more snacks today. Too many are bad for him', 3400)); d.p = e % 1.4 > .9 ? 'thirsty' : 'sit'; return; }
       once('say', () => K.say(`${N()} found ${p.snack[1]}`, 2800)); if (e < 6.1) { d.p = e < 4.4 ? 'sit' : e % .36 > .18 ? 'hungry' : 'sit'; if (e > 4.4 && beat && p.n % 3 === 0) { K.bit('spark', d.x + r(-6, 6), 8, d.z + 5, r(4, 16), .4); beep(r(150, 210), .05, 'square', .025); } } else { once('yum', () => { joy(4); chime(); }); d.p = e % .7 > .35 ? 'thirsty' : 'sit'; }
     } },
     'f-kitchen': { at: q => [[14, q.lb + 14], [-14, q.lb + 14], [0, q.lb + 16]], s: 5.4, f(e, beat) {
       const o = at(p.q.la - 17, 0); if (e < 3.4) { d.h = to(at(p.back.a || 0, -30)) + (e > 1 ? Math.sin(e * 3) * .35 : 0); d.p = e > .3 ? 'jump' : 'stand'; d.y = e > .3 ? 4 : 0; if (e > .4 && beat && p.n % 3 === 0) { K.bit('steam', o.x + r(-7, 7), 32, o.z, 14, 1.2); if (p.n % 6 === 0) beep(r(900, 1300), .04, 'sine', .015); } }
-      else { d.y = 0; d.p = e % .7 > .35 ? 'thirsty' : 'sit'; d.h = see(); once('say', () => { beep(620, .1, 'sine', .04, 820); K.say('That smells good. But it is food for people', 2800); }); }
+      else { d.y = 0; d.p = e % .7 > .35 ? 'thirsty' : 'sit'; d.h = see(); once('say', () => { beep(620, .1, 'sine', .04, 820); K.say('That smells good, but it’s people food', 2800); }); }
     } },
     'f-books': { at: q => [[0, q.lb + 18]], s: 8.6, f(e, beat) {
       if (e < 1.2) { d.h = to(p.q); d.p = e > .3 && e < 1 ? 'jump' : 'stand'; d.y = e > .3 && e < 1 ? Math.abs(Math.sin(e * 9)) * 8 : 0; if (e > .8) once('b', () => { beep(200, .1, 'triangle', .05, 120); const o = at(0, 10); puff('feather', 3, o.x, 34, o.z, 8, .8); }); return; }
@@ -60,13 +60,13 @@ const Play = window.Play = (() => {
     'f-sink': { at: q => [[0, q.lb + 11]], s: 7, f(e, beat) {
       const m = at(0, p.q.lb + 7); p.stool = m; if (e < .35) return hop(p.back, m, e / .35, 9, 0, 9); if (e < 6.6) {
         const t = e - .35; Object.assign(d, { x: m.x, z: m.z, y: 9, h: to(at(0, -20)) }); d.p = 'stand'; if (t < 2.4) { if (t < 2) { const o = at(0, 1); if (beat) K.bit(p.n % 2 ? 'drip1' : 'drip2', o.x + r(-.6, .6), 27, o.z, -20, .22); if (beat && p.n % 2 === 0) { beep(r(500, 900), .03, 'sine', .015); if (t > .7) K.bit('drip3', o.x + r(-8, 8), 27, o.z + 3, r(14, 26), .35); } } if (t > .7) d.p = e % .4 > .2 ? 'bow' : 'stand'; }
-        else { once('say', () => { K.say('Who is that good looking dog?', 2800); beep(440, .16, 'sine', .05, 660); }); d.h += t % 1.6 > .8 ? .22 : -.22; if (t > 4.4) once('hi', () => { const o = at(0, -6); puff('heartp', 3, o.x, 46, o.z + 2, 8, 1.4); }); }
+        else { once('say', () => { K.say('Who’s that handsome dog?', 2800); beep(440, .16, 'sine', .05, 660); }); d.h += t % 1.6 > .8 ? .22 : -.22; if (t > 4.4) once('hi', () => { const o = at(0, -6); puff('heartp', 3, o.x, 46, o.z + 2, 8, 1.4); }); }
       } else hop(m, p.back, (e - 6.6) / .38, 7, 9, 0);
     } },
     'f-loo': { at: q => [[0, q.lb + 13]], s: 6, f(e, beat) {
       const o = at(0, 3), a = p.back, b = p.off ||= K.near_(at(0, p.q.lb + 34).x, at(0, p.q.lb + 34).z); if (e < 1.5) { d.h = to(p.q); d.p = e % .8 > .3 ? 'hungry' : 'stand'; return; } if (e < 2) { d.p = 'jump'; d.y = 6; d.h = to(p.q); return; }
       once('flush', () => { p.hiss = MiniGames.api.hiss?.(1.7, .05); beep(420, .5, 'sine', .04, 130); }); if (e < 3.4 && beat) K.bit(one(['drip3', 'soap1', 'drip2']), o.x + r(-5, 5), 14, o.z + r(-3, 5), r(18, 40), .5);
-      if (e < 2.35) { hop(a, b, (e - 2) / .35, 12, 6, 0); d.h = to(p.q); return; } d.y = 0; Object.assign(d, b); if (e < 3.2) { d.p = 'stand'; d.h = to(p.q) + (p.n % 2 ? .3 : -.3); } else { once('say', () => K.say('That is not a water bowl!', 2600)); d.h = see(); d.p = e % .7 > .35 ? 'thirsty' : 'sit'; }
+      if (e < 2.35) { hop(a, b, (e - 2) / .35, 12, 6, 0); d.h = to(p.q); return; } d.y = 0; Object.assign(d, b); if (e < 3.2) { d.p = 'stand'; d.h = to(p.q) + (p.n % 2 ? .3 : -.3); } else { once('say', () => K.say('That’s not your water bowl!', 2600)); d.h = see(); d.p = e % .7 > .35 ? 'thirsty' : 'sit'; }
     } },
     'f-towels': { at: q => [[0, q.lb + 14]], s: 5, f(e, beat) {
       if (e < .7) { d.h = to(p.q); d.p = 'jump'; d.y = Math.sin(clamp(e / .7) * Math.PI) * 7; return; } d.y = 0; if (e < 3.6) { p.wrap = 1; d.p = Math.floor(e * 3) % 3 === 2 ? 'bow' : 'stand'; d.h = see() + (calm() ? 0 : Math.sin(e * 21) * .42); if (beat) { K.bit(one(['drip2', 'feather', 'drip1']), d.x + r(-14, 14), r(14, 30), d.z + 2, r(14, 34), .5); if (p.n % 2) beep(r(200, 300), .03, 'triangle', .018); } }
@@ -76,7 +76,7 @@ const Play = window.Play = (() => {
   // something to wear: what you bought comes round one after the other, and now and then a second thing with it. With nothing bought he borrows a hat
   function dress() {
     const L = ['hat', 'body', 'face', 'neck'].flatMap(s => { const q = wear_(s); return s === 'neck' && q.length < 2 ? [] : q.map(o => [s, o]); }), on = q => S.use[q[0]] === q[1][0] ? 1 : 0; loan = null; X.wear = null;
-    if (!L.some(q => q[0] !== 'neck')) { const [k, w] = one([['party', 'a party hat'], ['straw', 'a sun hat'], ['beanie', 'a woolly hat']].filter(q => ATLAS.r['hat-' + q[0]])); loan = { till: K.t + 90 }; X.wear = { hat: k }; Home.suit(); p.words = `${N()} found ${w}. He borrows it for a while`; return; }
+    if (!L.some(q => q[0] !== 'neck')) { const [k, w] = one([['party', 'a party hat'], ['straw', 'a sun hat'], ['beanie', 'a woolly hat']].filter(q => ATLAS.r['hat-' + q[0]])); loan = { till: K.t + 90 }; X.wear = { hat: k }; Home.suit(); p.words = `${N()} found ${w}. He’s just borrowing it`; return; }
     let i = S.ward ?? -1, q; do { i = (i + 1) % L.length; q = L[i]; } while (on(q) && L.length > 1 && i !== (S.ward ?? -1)); S.ward = i; const u = { ...S.use, hat: '', face: '', body: '' }; u[q[0]] = q[1][0]; const more = L.filter(o => o[0] !== q[0] && o[0] !== 'neck'), m = more.length && Math.random() < .45 ? one(more) : null; if (m) u[m[0]] = m[1][0]; S.use = u; K.suit(); save(); X.did?.('wear');
     p.words = `${N()} picked: ${[q, m].filter(Boolean).map((o, j) => j ? o[1][1].toLowerCase() : o[1][1]).join(' and ')}`;
   }
@@ -86,14 +86,14 @@ const Play = window.Play = (() => {
   const SMALL = {
     bed: { s: 6.6, spot: () => { const b = K.bed_(); return K.near_(b.x + 26, b.z + 18); }, q: () => K.bed_(), f(e, beat) {
       const m = p.q, top = K.bedTop; if (e < .4) return hop(p.back, m, e / .4, 10, 0, top); Object.assign(d, { x: m.x, z: m.z, y: top }); if (e < 2) { d.p = p.n % 2 ? 'walk1' : 'walk2'; d.h = see() + (e - .4) * 5.9; if (beat && p.n % 3 === 0) beep(180, .03, 'triangle', .02); return; }
-      if (e < 5) { K.gait = ['sleep']; d.p = 'sleep'; d.h = 1.9 + c.yaw; if (beat && p.n % 8 === 0) K.bit('z1', d.x - 6, top + 20, d.z + 2, 12, 1.4); once('say', () => K.say('Two turns, and down', 2000)); return; } K.gait = null; if (e < 6.1) { d.p = 'bow'; d.h = see(); once('up', () => beep(300, .3, 'sine', .04, 480)); return; } hop(m, p.back, (e - 6.1) / .4, 8, top, 0);
+      if (e < 5) { K.gait = ['sleep']; d.p = 'sleep'; d.h = 1.9 + c.yaw; if (beat && p.n % 8 === 0) K.bit('z1', d.x - 6, top + 20, d.z + 2, 12, 1.4); once('say', () => K.say('Round and round, then flop!', 2000)); return; } K.gait = null; if (e < 6.1) { d.p = 'bow'; d.h = see(); once('up', () => beep(300, .3, 'sine', .04, 480)); return; } hop(m, p.back, (e - 6.1) / .4, 8, top, 0);
     } },
     plant: { s: 4.6, spot: () => K.side_('plant'), q: () => { const [x, z] = K.put_('plant'); return { x, z }; }, f(e, beat) {
       if (e < 1.8) { d.h = to(p.q); d.p = e % .5 > .25 ? 'hungry' : 'stand'; if (beat && p.n % 3 === 0) beep(r(500, 700), .03, 'sine', .015); return; } if (e < 2.4) { d.p = 'thirsty'; d.h = see() + .4; d.y = 0; return; }
       once('a', () => { beep(700, .22, 'sawtooth', .04, 160); K.say('Achoo!', 1800); for (let i = 0; i < 9; i++) K.bit(i % 3 ? 'leafbit' : 'feather', p.q.x + r(-10, 10), r(26, 44), p.q.z + 3, r(4, 26), r(.8, 1.4)); }); if (e < 2.8) { d.p = 'bow'; d.y = 2; d.h = see(); } else { d.y = 0; d.p = 'sit'; d.h = see() + (e < 3.4 ? p.n % 2 ? .3 : -.3 : 0); }
     } },
     lamp: { s: 4.4, spot: () => K.side_('lamp'), q: () => { const [x, z] = K.put_('lamp'); return { x, z }; }, f(e, beat) {
-      if (e < 1.6) { d.h = to(p.q); d.p = 'jump'; d.y = Math.abs(Math.sin(e * 6)) * 9; if (beat && p.n % 4 === 0) { beep(p.n % 8 ? 900 : 700, .03, 'square', .02); puff('spark', 2, p.q.x, 36, p.q.z + 4, 7, .6); } return; } d.y = 0; d.p = e % .8 > .4 ? 'thirsty' : 'sit'; d.h = see(); once('say', () => { joy(2); K.say('Bright! He likes to sit in the light', 2400); });
+      if (e < 1.6) { d.h = to(p.q); d.p = 'jump'; d.y = Math.abs(Math.sin(e * 6)) * 9; if (beat && p.n % 4 === 0) { beep(p.n % 8 ? 900 : 700, .03, 'square', .02); puff('spark', 2, p.q.x, 36, p.q.z + 4, 7, .6); } return; } d.y = 0; d.p = e % .8 > .4 ? 'thirsty' : 'sit'; d.h = see(); once('say', () => { joy(2); K.say('He likes sitting in the light', 2400); });
     } },
     rug: { s: 5, spot: () => { const [x, z] = K.rugAt(); return K.near_(x, z); }, q: () => ({ x: d.x, z: d.z }), f(e, beat) {
       if (e < .5) { d.p = 'bow'; d.h = see(); return; } if (e < 3.7) { K.gait = ['sleep']; d.p = 'sleep'; d.y = calm() ? 0 : Math.abs(Math.sin(e * 5)) * 2.5; d.h = see() + Math.floor((e - .5) / .27) * Math.PI / 4; d.x = p.back.x + Math.sin(e * 2.4) * 9; if (beat && p.n % 4 === 0) { K.bit('feather', d.x + r(-12, 12), 8, d.z + 3, r(8, 20), .7); beep(r(240, 340), .05, 'triangle', .025); } once('say', () => K.say('Roll, roll, roll', 2000)); return; } K.gait = null; once('end', () => joy(3)); d.y = 0; d.p = 'sit'; d.h = see();
@@ -122,7 +122,7 @@ const Play = window.Play = (() => {
     if (q.n && K.deep && !K.above) { const o = World3.from_({ x: 0, z: 0, t: q.t }, 0, 1), yaw = Math.atan2(-o.x, o.z), g = Math.atan2(Math.sin(c.yaw - yaw), Math.cos(c.yaw - yaw)); if (Math.abs(g) > 1) K.face_(yaw + Math.sign(g) * .45); }
     if (q.n === 'f-fridge') { const s = S.snack?.d === today() ? S.snack : { d: today(), n: 0 }; p.none = s.n >= DAY; if (!p.none) { p.snack = SNACKS[((S.snk = (S.snk ?? -1) + 1)) % SNACKS.length]; S.snack = { d: s.d, n: s.n + 1 }; save(); } } X.did?.('use'); K.draw();
   }
-  const cant = () => me ? 0 : K.say(`${N()} can’t get to it. Move something`, 2400);
+  const cant = () => me ? 0 : K.say(`Something’s in the way. Move it so ${N()} can get there`, 2400);
   function big(q) {
     const A = BIG[q.n]; if (!A) return false; mineNow(); if (p || K.busy === 'playgo') return true; if (K.asleep()) return K.say(`${N()} is asleep`, 1800), true; if (!ok()) return true;
     for (const [a, b] of A.at(q)) { const o = World3.from_(q, a, b), n = K.near_(o.x, o.z); if (Math.hypot(n.x - o.x, n.z - o.z) < 14 && (Math.hypot(n.x - d.x, n.z - d.z) < 6 || K.roomWay(d, n, 1))) return go_to(n, () => begin(A, q, { ...n, a }), q.n, q), true; } cant(); return true;

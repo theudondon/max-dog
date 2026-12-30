@@ -12,7 +12,7 @@
   });
   add('LIFE', { giraffe: { eat: 26, look: 26, walk: 30, tail: 12, shake: 4 }, macaque: { eat: 24, look: 22, walk: 24, lie: 6, shake: 10, hop: 6 }, ibex: { eat: 26, look: 26, walk: 28, lie: 10, tail: 4, shake: 5, hop: 8 }, bighorn: { eat: 28, look: 22, walk: 28, lie: 12, tail: 4, shake: 6 }, roadrunner: { eat: 24, look: 24, walk: 36, tail: 22, shake: 4 }, lemur: { eat: 20, look: 18, walk: 26, lie: 6, tail: 14, hop: 14 } });
   add('WHO', { giraffe: ['the giraffe', ['apple', 'carrot', 'hay'], 125, 40], macaque: ['the snow monkey', ['berries', 'apple', 'carrot'], 100, 26], ibex: ['the ibex', ['hay', 'carrot', 'apple'], 110, 34], bighorn: ['the bighorn', ['hay', 'carrot', 'berries'], 110, 36], roadrunner: ['the roadrunner', ['shrimp', 'berries'], 100, 24], lemur: ['the lemur', ['berries', 'apple', 'carrot'], 100, 26] });
-  add('GIFTS', { giraffe: ['pod', 'Seed pod', 'From the top of the tree.'], macaque: ['snowball', 'Snowball', 'Rolled by a monkey.'], ibex: ['pebble', 'Smooth pebble', 'From the very top.'], bighorn: ['flowerc', 'Cactus flower', 'Picked very carefully.'], roadrunner: ['footp', 'Tiny footprint', 'Two toes go forward, two go back.'], lemur: ['sun', 'A bit of sun', 'Still warm.'] });
+  add('GIFTS', { giraffe: ['pod', 'Seed pod', 'From the top of the tree.'], macaque: ['snowball', 'Snowball', 'Rolled by a monkey.'], ibex: ['pebble', 'Smooth pebble', 'From the very top.'], bighorn: ['flowerc', 'Cactus flower', 'Picked very carefully.'], roadrunner: ['footp', 'Tiny footprint', 'A roadrunner has two toes at the front and two at the back.'], lemur: ['sun', 'A bit of sun', 'Still warm.'] });
   add('PIX', {
     'g-pod': ['.......nn.', '......nN..', '..nnnnn...', '.nooonnn..', 'nnooonnnN.', 'noonnooN..', '.nnnnooN..', '..NNNNN...'], 'g-snowball': ['...wwww...', '.wwwwwwvv.', '.wwwwwwvv.', 'wwwwwwwvvv', 'wwwwwwvvvv', 'wwwwwvvvvV', '.vwvvvvvV.', '.vvvvvvVV.', '...VVVV...'],
     'g-pebble': ['...vvvv...', '..vwwvvv..', '.vwwvvvvV.', 'vwvvvvvvVV', 'uuuuuuuuuu', 'vvvvvvvVVV', '.vvvvvVVV.', '..VVVVVV..'], 'g-flowerc': ['....pp....', '.pp.pp.pp.', '.pppRRppp.', '..pRyyRp..', 'pppyyyyppp', 'pppyyyyppp', '..pRyyRp..', '.pppRRppp.', '...gggg...', '..ggGGgg..', '...gGGg...'],
@@ -20,9 +20,9 @@
   });
   add('TALL', { giraffe: 58, macaque: 24, ibex: 40, bighorn: 38, roadrunner: 20, lemur: 24 });
   add('BOOK', {
-    giraffe: ['Giraffe', 'giraffe-stand-side', 'Lives on the savanna.', 'No other land animal is as tall.'], macaque: ['Snow monkey', 'macaque-stand-side', 'Lives in the snowy hills.', 'No other monkey lives so far north.'],
-    ibex: ['Ibex', 'ibex-stand-side', 'Lives in the mountains.', 'Its hooves grip steep rock.'], bighorn: ['Bighorn sheep', 'bighorn-stand-side', 'Lives at the red rocks.', 'The horns of a ram can weigh as much as a small child.'],
-    roadrunner: ['Roadrunner', 'roadrunner-stand-side', 'Lives at the red rocks.', 'It runs as fast as a bicycle.'], lemur: ['Ring-tailed lemur', 'lemur-stand-side', 'Lives on the islands.', 'In the wild it lives only on Madagascar.'],
+    giraffe: ['Giraffe', 'giraffe-stand-side', 'Lives on the savanna.', 'The tallest animal on land.'], macaque: ['Snow monkey', 'macaque-stand-side', 'Lives in the snowy hills.', 'No other monkey lives this far north. They warm up in hot springs.'],
+    ibex: ['Ibex', 'ibex-stand-side', 'Lives in the mountains.', 'An ibex can climb cliffs that look impossible.'], bighorn: ['Bighorn sheep', 'bighorn-stand-side', 'Lives at the red rocks.', 'The horns of a ram can weigh as much as a small child.'],
+    roadrunner: ['Roadrunner', 'roadrunner-stand-side', 'Lives at the red rocks.', 'It would rather run than fly, and it’s as fast as a bike.'], lemur: ['Ring-tailed lemur', 'lemur-stand-side', 'Lives on the islands.', 'Wild lemurs only live on one island: Madagascar.'],
   });
   // where the others belong
   for (const f of S.FAR) { if (f[2] === 'rocks' && f[0] === 'camel') f[2] = 'desert'; if (f[0] === 'meerkat') f[2] = 'savanna'; }

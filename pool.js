@@ -18,7 +18,7 @@ const Pool = window.Pool = (() => {
   function dive(q, self) {
     if (p || !may() || !q) return false; if (K.asleep()) { K.say(`${N()} is asleep`, 1800); return true; } K.stop(); st.spot = null; st.open = false; if (!self) K.knows('pool');
     if (World3.poolAt(d.x, d.z)) { p = { q, self, ph: 'swim' }; return lengths(), true; }   // he is in it already: a round of swimming
-    const s = sides(q)[0]; if (!s) { if (!self) K.say('No room to run up to the pool', 2200); return false; }
+    const s = sides(q)[0]; if (!s) { if (!self) K.say('He needs more space to run and jump in', 2200); return false; }
     p = { q, self, s, ph: 'go' }; K.go_(in_() ? [s.run] : World3.route(d, s.run), () => { if (!p) return; Object.assign(p, { ph: 'aim', t0: K.t }); d.h = s.h; K.busy = 'dive'; }, s.l > 220 ? 190 : 120); K.busy = 'dive'; K.draw(); return true;
   }
   function lengths() { p.ph = 'swim'; K.go_(line(round(p.q)), () => p && climb(), 62); K.busy = 'dive'; }
@@ -46,7 +46,7 @@ const Pool = window.Pool = (() => {
   }
   // the paddling pool
   function paddle(q, self) {
-    if (p || !may()) return false; if (K.asleep()) { K.say(`${N()} is asleep`, 1800); return true; } const [a, b] = q.hard, L = [[0, b + 15], [a + 15, 0], [-a - 15, 0], [0, -b - 15]].map(([x, z]) => ({ x: q.x + x, z: q.z + z })).filter(o => World3.dry(o.x, o.z)).sort((m, n) => dist(m, d) - dist(n, d)); if (!L.length) { if (!self) K.say('He can’t get to it. Move something', 2200); return false; }
+    if (p || !may()) return false; if (K.asleep()) { K.say(`${N()} is asleep`, 1800); return true; } const [a, b] = q.hard, L = [[0, b + 15], [a + 15, 0], [-a - 15, 0], [0, -b - 15]].map(([x, z]) => ({ x: q.x + x, z: q.z + z })).filter(o => World3.dry(o.x, o.z)).sort((m, n) => dist(m, d) - dist(n, d)); if (!L.length) { if (!self) K.say('Something’s in the way of the pool. Move it first', 2200); return false; }
     K.stop(); st.spot = null; p = { tub: q, self, ph: 'go' }; K.go_(World3.route(d, L[0]), () => { if (p) Object.assign(p, { ph: 'tub', t0: K.t, back: { ...L[0] } }); K.busy = 'dive'; }, 118); K.busy = 'dive'; K.draw(); return true;
   }
 

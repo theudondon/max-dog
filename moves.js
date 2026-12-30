@@ -105,7 +105,7 @@ const Moves = window.Moves = (() => {
   const pics = (body, o) => { const k = String(body || '').replace(/^z-/, ''); if (k !== body && PICS[k]) PICS[k]({ ...o, k }); };
   const POSES = ['slide', 'wad1', 'wad2', 'dol1', 'dol2', 'frog1', 'frog2', 'fly1', 'fly2', 'bee1', 'bee2', ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'ball' + i)];
   // what the friend tells you with its present
-  const SAY = { penguin: 'Run, and he slides on his tummy', frog: 'Walk, and he hops', crab: 'Walk, and he goes sideways', hedgehog: 'Run, and he rolls like a ball', dolphin: 'Walk, and he leaps like in the sea', parrot: 'Run, and he flies', bee: 'Walk, and he buzzes over the grass' };
+  const SAY = { penguin: 'Run and he slides on his tummy', frog: 'Walk and he hops', crab: 'Walk and he scuttles sideways like a crab', hedgehog: 'Run and he rolls like a ball', dolphin: 'Walk and he leaps like a dolphin', parrot: 'Run and he takes off!', bee: 'Walk and he buzzes over the grass' };
   // moves2.js brings the other animals
   const more = (a, b, c, d) => { Object.assign(GO, a); Object.assign(PICS, b); Object.assign(SAY, c); POSES.push(...d); }, flatten = (...a) => { const q = flat(...a); return { p: q, m: q.mid }; };
   return { more, flatten, at, quick, go, rest, fall, planet, pics, POSES, SAY, kind, get on() { return !!kind(); }, get turn() { return s.turn; }, get s() { return s; } };

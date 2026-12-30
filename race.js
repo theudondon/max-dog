@@ -49,7 +49,7 @@ const Race = window.Race = (() => {
 
   /* ---------- the question, when he has got into a boat ---------- */
   function offer() {
-    if (!RACES || on || alt || no || wait || !K.gl.on && (!window.Boat?.on || Planet.state === 'no') || window.carer?.()) return; if (!K.gl.on) Planet.load(); const q = A().race?.best; build(); pill(false); ui.card.innerHTML = `<h2>All aboard!</h2><p>${q ? `Your best race: <b>${time(q)}</b>` : 'Race seven pirates, or just sail.'}</p><div class="acts pair"><button class="yes sea" data-race="sail">Sail</button><button class="yes" data-race="go">Race</button></div>`; ui.card.hidden = false; ui.box.className = 'ask'; ui.box.hidden = false;
+    if (!RACES || on || alt || no || wait || !K.gl.on && (!window.Boat?.on || Planet.state === 'no') || window.carer?.()) return; if (!K.gl.on) Planet.load(); const q = A().race?.best; build(); pill(false); ui.card.innerHTML = `<h2>All aboard!</h2><p>${q ? `Your best race: <b>${time(q)}</b>` : 'Race seven pirates, or just sail around.'}</p><div class="acts pair"><button class="yes sea" data-race="sail">Sail</button><button class="yes" data-race="go">Race</button></div>`; ui.card.hidden = false; ui.box.className = 'ask'; ui.box.hidden = false;
   }
   // while he swims in the sea: a button
   let pillOn = false; function pill(v) { v = RACES && !!v && !on && !alt && !wait && !window.carer?.(); if (v === pillOn) return; pillOn = v; build(); let q = el('race-pill'); if (!q) { q = document.createElement('button'); q.id = 'race-pill'; q.textContent = 'Start race'; q.addEventListener('click', () => go('dive')); el('app').append(q); } q.hidden = !v; }
@@ -140,7 +140,7 @@ const Race = window.Race = (() => {
   // through a gate: from west to east, between the buoys
   function after(b) {
     const lo = latlon(b.d)[1], d = mod(lo - b.lon + 180, 360) - 180; b.lon = lo; b.far += d; const g = M.gates[gateOf(b)], at = mod(g[1] - M.gates[start][1] - .001, 360) + .001, la = latlon(b.d)[0], ok = b !== me || g.slice(2).some(([a, z]) => la > a - .8 && la < z + .8);
-    if (b.far < at) { b.miss = 0; return; } if (b.missed && b.far - d >= at) { b.miss = 1; return; } if (!ok) { b.missed = 1; b.miss = 1; if (b === me) { tell('You missed the gate', 'Turn back to the yellow line', 2.4, 1); beep(200, .3, 'square', .05, 140); } return; }
+    if (b.far < at) { b.miss = 0; return; } if (b.missed && b.far - d >= at) { b.miss = 1; return; } if (!ok) { b.missed = 1; b.miss = 1; if (b === me) { tell('You missed a gate!', 'Go back to the yellow line', 2.4, 1); beep(200, .3, 'square', .05, 140); } return; }
     b.missed = 0; b.miss = 0; b.leg++; b.u = 0; b.wi = undefined; if (b.leg >= NG) { b.end = 1; b.time = clock; if (b === me) finish(); return; } b.way = ways[legOf(b)][b.pick[b.leg]]; b.w = b.way; b.i = 0; if (b === me) { place(b); rank(); tell(g[0], `${nth(order.indexOf(me) + 1)}, ${NG - b.leg} to go`, 1.6); [660, 880].forEach((f, i) => setTimeout(() => beep(f, .1, 'square', .035), i * 90)); }
   }
   const rank = () => { order = [...B].sort((a, b) => done(b) - done(a)); };

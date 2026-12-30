@@ -45,7 +45,7 @@ const Sub = window.Sub = (() => {
   }
   // the lake at home: the same dive, on the glass of the planet while the garden waits behind it
   function near() { const cv = el('planet'); G.sleep(true); cv.classList.add('on'); D.reset(); Object.assign(D.view, { yaw: 0, pit: 0, tun: 0, far: 0 }); fresh(); U.y = D.TOP - 260; Water.sweep(true); try { Voice.splash('m', .8); } catch {} last = 0; const loop = n => { if (!U || !inn?.close) return; raf = requestAnimationFrame(loop); const dt = Math.min(.05, (n - last) / 1e3 || .016); last = n; tick(dt); if (U && inn) paint(dt); }; raf = requestAnimationFrame(loop); told(); }
-  const told = () => { const n = S.adv.dives || 0; S.adv.dives = n + 1; save(); if (n < 2) setTimeout(() => U && say('Slide to turn. Go right up to get out.', 4.5), 500); };
+  const told = () => { const n = S.adv.dives || 0; S.adv.dives = n + 1; save(); if (n < 2) setTimeout(() => U && say('Slide to steer. Swim up to the top to get out.', 4.5), 500); };
   const up = to => { const d = G.st.F, e = new G.V(d.z, 0, -d.x).normalize(), n = d.clone().cross(e); return Math.atan2(to.dot(n), to.dot(e)); };
   function enter(q) { going = null; inn = { q, t: 0 }; G.st.vx = G.st.vy = 0; G.st.zt = cl(G.st.zt, .1, .16); G.acts = false; beep(240, .1, 'triangle', .05, 150); el('app').classList.add('subbing', 'dipping'); screen(); box.hidden = false; }
 
@@ -84,7 +84,7 @@ const Sub = window.Sub = (() => {
   let paintAt = 0;
   function begin() {
     fresh(); const solo = inn.solo; try { Voice.splash(solo ? 'm' : 'l', .9); } catch {} beep(150, .8, 'sine', .06, 60); puff(U, solo ? 16 : 30, solo ? 26 : 60); if (inn.q) inn.q.gone = 1e9;
-    Water.dive({ pos: () => M ? [M.s, M.x, M.y] : [U.s, U.x, U.y], step: tick, paint, end() { if (inn) finish(); U = null; M = null; bub = []; hide(); }, under() { if (solo) return told(); const n = S.adv.sub || 0; if (n < 2) { S.adv.sub = n + 1; save(); } if (n < 2) setTimeout(() => U && say('Slide to turn. Go right up to get out.', 4.5), 500); Home.kit.X.did?.('sub'); } });
+    Water.dive({ pos: () => M ? [M.s, M.x, M.y] : [U.s, U.x, U.y], step: tick, paint, end() { if (inn) finish(); U = null; M = null; bub = []; hide(); }, under() { if (solo) return told(); const n = S.adv.sub || 0; if (n < 2) { S.adv.sub = n + 1; save(); } if (n < 2) setTimeout(() => U && say('Slide to steer. Swim up to the top to get out.', 4.5), 500); Home.kit.X.did?.('sub'); } });
   }
   const puff = (q, n, w = 20, z = 1) => { for (let i = 0; i < n; i++) bub.push({ s: q.s + r(-w, w), x: q.x + r(-w, w), y: q.y + r(-w, w) * .6, t: 0, l: r(.7, 1.6), k: r(.8, 1.9) * z, p: Math.random() < .4, up: r(60, 150), w: r(-22, 22) }); if (bub.length > 320) bub.splice(0, bub.length - 320); };
   const touch = (q, s, x, y, m) => { if (Math.abs(q.s - s) > 170) return false; if (q.arch) { if (Math.abs(s - q.s) > 46) return false; const d = Math.hypot(x - q.x, y - q.y); return d > 180 - m * .5 && d < 236 + m; } if (y > q.h + m * .6 || q.up && y < q.up - m * .6) return false; return Math.hypot(s - q.s, x - q.x) < q.r + m; };
@@ -133,7 +133,7 @@ const Sub = window.Sub = (() => {
   // the world above goes along, so he comes up somewhere else. Before land it turns away by itself
   function drift(ds) { if (U.close) return; const st = G.st; U.glob += ds / 1.1; if (U.glob < 30) return; const l = U.glob; U.glob = 0; const F = st.F, T = st.T; for (const a of [0, .35, -.35, .8, -.8, 1.4, -1.4, 2.2, -2.2, 3.1]) { const dir = T.clone().applyAxisAngle(F, a); let ok = true; for (const e of [l, 120, 260]) if (!G.wetAt(F.clone().addScaledVector(dir, e / G.R).normalize())) { ok = false; break; } if (!ok) continue; F.addScaledVector(dir, l / G.R).normalize(); T.copy(dir).addScaledVector(F, -dir.dot(F)).normalize(); G.dog.d.copy(F); return; } }
   function crash() {
-    const u = U; u.out = 2; u.brk = 0; M = { s: u.s + 10, x: u.x, y: u.y + 20, vy: 60, t: 0 }; puff(u, 60, 60, 1.2); beep(130, .35, 'sawtooth', .08, 40); setTimeout(() => beep(820, .08, 'square', .035, 200), 70); setTimeout(() => beep(560, .1, 'square', .03, 120), 170); setTimeout(() => beep(260, 1, 'triangle', .035, 60), 500); try { navigator.vibrate?.(30); } catch {} box.classList.add('away'); say('Crash! Up we go.', 2);
+    const u = U; u.out = 2; u.brk = 0; M = { s: u.s + 10, x: u.x, y: u.y + 20, vy: 60, t: 0 }; puff(u, 60, 60, 1.2); beep(130, .35, 'sawtooth', .08, 40); setTimeout(() => beep(820, .08, 'square', .035, 200), 70); setTimeout(() => beep(560, .1, 'square', .03, 120), 170); setTimeout(() => beep(260, 1, 'triangle', .035, 60), 500); try { navigator.vibrate?.(30); } catch {} box.classList.add('away'); say('Crash! Back up we go!', 2);
   }
   // he swims up by himself, a bubble on his head
   function swim(dt) { const q = M; q.t += dt; U.brk += dt; if (U.brk < 1.6 && Math.random() < dt * 40) puff(U, 1, 46); const want = q.t < .85 ? 40 : 640; q.vy += (want - q.vy) * Math.min(1, dt * 3); q.y += q.vy * dt; q.x += Math.sin(q.t * 3) * 14 * dt; if (Math.random() < dt * 14) puff(q, 1, 10); if (q.t > .85 && !q.up) { q.up = 1; Water.rise(() => finish()); } if (q.y > D.TOP - 30) { q.y = D.TOP - 30; q.vy = 0; } }

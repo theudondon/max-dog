@@ -19,15 +19,15 @@ const Level = window.Level = (() => {
   // all the sets: [id, the heading it stands under, name, things: { k, n: name, on, say, pic() }]
   function sets(k = who()) {
     const s = stat(k), L = [], a_ = Rank.ANIMALS, met = Rank.met(), rest = Object.keys(a_).filter(q => !LIVE.some(l => l[1].includes(q)));
-    L.push(['p', 'Places', '', Object.entries(Quest.places).map(([q, p]) => ({ k: q, n: p.n, on: q === 'garden' || !!Quest.seen(q), say: 'Walk there, and it is his.', pic: () => card_('p-' + q) }))]);
+    L.push(['p', 'Places', '', Object.entries(Quest.places).map(([q, p]) => ({ k: q, n: p.n, on: q === 'garden' || !!Quest.seen(q), say: 'Walk there to unlock it.', pic: () => card_('p-' + q) }))]);
     L.push(['l', 'Far lands', '', Object.entries(FARS).map(([q, n]) => ({ k: q, n, on: !!A().lands?.[q], say: 'Zoom out until you see the whole world. Then come down there.', pic: () => card_('p-' + q) }))]);
     LIVE.forEach(([n, l], i) => { const all = [...l, ...(i === LIVE.length - 1 ? rest : [])].filter(q => a_[q]); if (all.length) L.push(['a' + i, 'Animals', n, all.map(q => ({ k: q, n: a_[q][0], on: met.includes(q), say: a_[q][2], yes: a_[q][3], pic: () => fit(Rank.animal(q, 1)) }))]); });
-    const P = window.Wild?.PALS || {}, pre = q => P[q]?.pre || DOG8[q] + '-'; L.push(['d', 'Dog friends', '', Object.keys({ ...DOG8, ...P }).map(q => ({ k: q, n: P[q]?.n || cap(q), on: !!A().pals?.[q], say: 'Meet this dog outside and play.', pic: () => tag(pre(q) + 'sit-front3') || tag(pre(q) + 'sit-side') }))]);
+    const P = window.Wild?.PALS || {}, pre = q => P[q]?.pre || DOG8[q] + '-'; L.push(['d', 'Dog friends', '', Object.keys({ ...DOG8, ...P }).map(q => ({ k: q, n: P[q]?.n || cap(q), on: !!A().pals?.[q], say: 'Find this dog outside and play together.', pic: () => tag(pre(q) + 'sit-front3') || tag(pre(q) + 'sit-side') }))]);
     L.push(['m', 'Games', '', PLAY.map(([q, i, n]) => ({ k: q, n, on: !!(s.games?.[q] || (q === 'race' ? A().race?.n : q === 'park' ? A().done?.bella : 0)), say: 'Play it once.', pic: () => tag(i), of: Goals.L[q] ? Goals.L[q].map((_, j) => !!s.goals?.[q + ':' + j]) : null }))]);
     for (const id in Goals.L) L.push(['g' + id, '', '', Goals.L[id].map((g, i) => ({ k: String(i), n: g.w, on: !!s.goals?.[id + ':' + i] }))]);
     L.push(['c', 'Costumes', '', Object.keys(DISGUISE.D).map(q => ({ k: q, n: DISGUISE.D[q].n, on: S.own.includes('body-z-' + q), say: Goals.where('body-z-' + q) + '.', pic: () => tag('body-z-' + q) }))]);
     L.push(['t', 'Tricks', '', ALLTRICKS.map(q => ({ k: q, n: TRICKS[q][0], on: !!S.trk?.L?.includes(q), say: 'Come back every day for a new one.', pic: () => `<img class="sq" src="${pic(S.dog, TRICKS[q][2])}" alt="" style="height:44px;width:52px;object-fit:contain">` }))]);
-    L.push(['x', 'Adventures', '', Rank.FEATS.map((f, i) => ({ k: String(i), n: f[1] || f[2]() ? f[0] : 'A secret', on: !!f[2](), say: f[1] || 'Nobody tells you. Go and look.', hid: !f[1] && !f[2](), pic: () => tag(DID[f[0]] || 't-star') }))]);
+    L.push(['x', 'Adventures', '', Rank.FEATS.map((f, i) => ({ k: String(i), n: f[1] || f[2]() ? f[0] : 'A secret', on: !!f[2](), say: f[1] || 'It’s a secret! Go exploring to find it.', hid: !f[1] && !f[2](), pic: () => tag(DID[f[0]] || 't-star') }))]);
     return L;
   }
   function parts(k = who()) {
@@ -77,7 +77,7 @@ const Level = window.Level = (() => {
   // a new level is told once
   function look() {
     const s = stat(), l = now(); S.adv.rank = l.i; if (l.n <= s.lv.n) return; const old = TAG.filter(t => t <= s.lv.n).length - 1; s.lv.n = l.n; s.coins += COIN; save();
-    note('dog', `Level ${l.n}!`, `${l.i > old ? `${S.name} is a ${l.name} now. ` : ''}${COIN} coins for you.`, () => Home.kit.gl.on ? 0 : Home.ACT.rank(), null, { img: Rank.tagPic(l.i, 2) }); if (S.sound !== false) MiniGames.api.snd.win();
+    note('dog', `Level ${l.n}!`, `${l.i > old ? `${S.name} is now a ${l.name}! ` : ''}You got ${COIN} coins.`, () => Home.kit.gl.on ? 0 : Home.ACT.rank(), null, { img: Rank.tagPic(l.i, 2) }); if (S.sound !== false) MiniGames.api.snd.win();
   }
   return { wall, fresh, left, kind: h => { kind_ = h; more_ = false; open_ = ''; }, now, top, card, icons, have, sets, look, at, TAG };
 })();

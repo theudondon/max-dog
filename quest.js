@@ -21,7 +21,7 @@ const Quest = (() => {
   // a tap on a bowl. First the real job, then the one in the game (round 24): an empty bowl asks, and it is only filled when the job is written down
   function bowl(k) {
     if (K.place !== 'home' || K.out) return; const o = owed(k); if (o) return pour(k, o); const q = jobFor(k); if (K.asleep() && !q) return K.say(`${N()} is asleep`, 1800);   // no hearts left: his food and water wake him
-    if (q && how(q) !== 'tap') return record(q.id); if (!q && (k === 'food' || A().done.water)) { const nx = S.tasks.some(t => t.kind === 'food' && t.done); return K.say(k === 'water' ? 'The water is still fresh' : nx ? `${N()} has had his food` : `${N()} has had enough food`, 2400); } pour(k, q);
+    if (q && how(q) !== 'tap') return record(q.id); if (!q && (k === 'food' || A().done.water)) { const nx = S.tasks.some(t => t.kind === 'food' && t.done); return K.say(k === 'water' ? 'His water is still fresh' : nx ? `${N()} has had his food` : `${N()} is full!`, 2400); } pour(k, q);
   }
   function pour(k, job_) {
     if (P || M || !(k in THING) || !home() || K.out || K.mode !== 'room' || K.fly || K.asleep() && !job_ || document.hidden) return false; if (S.tab !== 'dog') go('dog'); if (sheet.open) sheet.close();
@@ -32,7 +32,7 @@ const Quest = (() => {
   const hold = on => { if (!P || P.ph !== 'pour' || P.on === on) return; P.on = on; if (!on) check(); else P.said = null; };
   function check() {
     if (!P || P.ph !== 'pour') return; const f = P.a - LINE, food = P.k === 'food';
-    if (f < -.05) P.said = P.a > .03 ? 'A bit more. Up to the line' : null; else if (food && f > .1) { P.said = 'Too much makes a dog ill. Tip some back'; P.over = 1; } else { P.ph = food ? 'wait' : 'ok'; P.t = 0; P.said = null; MiniGames.api.snd.good(); }
+    if (f < -.05) P.said = P.a > .03 ? 'A bit more, up to the line' : null; else if (food && f > .1) { P.said = 'That’s too much! Too much food makes him ill. Tip some back'; P.over = 1; } else { P.ph = food ? 'wait' : 'ok'; P.t = 0; P.said = null; MiniGames.api.snd.good(); }
     K.draw();
   }
   function poured() {
@@ -65,7 +65,7 @@ const Quest = (() => {
   function pourTalk() {
     const f = P.k === 'food', p = P.ph; if (p === 'ask') return { w: 'Do it for real first', small: f ? `Did you give ${N()} his food?` : `Did you give ${N()} fresh water?`, L: [['Yes, done', 'pour:go', 1], ['Not yet', 'pour:stop']] };
     if (p === 'old') return P.was ? { w: 'Old water out' } : null; if (p === 'bag') return { w: 'Time to eat!' }; if (p === 'ok') return { w: P.splash ? 'Splash! Full to the top' : 'Fresh water!' };
-    if (p === 'wait') return { w: `${N()} waits. Good dog!`, L: [['Go on!', 'pour:eat', 1]] };
+    if (p === 'wait') return { w: `${N()} waits. Good dog!`, L: [['Go on, drink up!', 'pour:eat', 1]] };
     return { w: P.said || (f ? 'Fill the bowl up to the line' : 'Fill the bowl up to the line'), form: '<div class="meter"><i></i><u></u></div>', L: [[P.over ? 'Hold to tip back' : 'Hold to pour', 'hold', 1]] };
   }
   document.addEventListener('pointerdown', e => { if (P && e.target.closest?.('[data-do=hold]')) { e.preventDefault(); hold(true); } }); for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => hold(false));
@@ -110,7 +110,7 @@ const Quest = (() => {
       water: () => ({ k: 'water', w: 'Give him fresh water', h: icA('drop', 2), room: 1, x: wp[0], z: wp[1], y: 22, go: () => K.out ? ACT.in() : bowl('water') }),
       out: () => ({ k: 'out', w: `${S.name} wants to go out`, h: `<img class="sq" src="${Skin.art('j-door')}" alt="" style="width:21px;height:27px;object-fit:contain">`, room: 1, x: 30, z: 5, y: 50, go: () => ACT.out() }),
       lesson: () => ({ k: 'lesson', w: 'Do your first lesson', h: icA('book', 2), go: () => go('learn') }),
-      shop: () => ({ k: 'shop', w: 'Get him something for the house', i: 'm-bonecoin', room: 1, x: b_[0], z: b_[1], y: 34, go: () => { if (K.out) ACT.in(); menu = 'shoptip'; K.draw(); } }),
+      shop: () => ({ k: 'shop', w: 'Buy him something nice for the house', i: 'm-bonecoin', room: 1, x: b_[0], z: b_[1], y: 34, go: () => { if (K.out) ACT.in(); menu = 'shoptip'; K.draw(); } }),
       edit: () => ({ k: 'edit', w: 'Build his house and garden', i: 'm-home', go: () => ACT.edit() }),
       play: () => ({ ...spotGoal('poo', 'Play Poo patrol'), k: 'play', s: 'poo', at: null }), toy: () => ({ ...step, room: 1, x: b_[0], z: b_[1], y: 34 }),
     };
@@ -166,8 +166,8 @@ const Quest = (() => {
   ACT.edge = () => { edgeNo = 1; st.spot = null; K.draw(); };
   X.here = () => { if (atEdge()) return true; if (!A().open && World3.isOpen(2)) { const l = Math.hypot(d.x - PARK.stand[0], d.z - PARK.stand[1]); if (l > 90) no_ = false; if (st.spot === 'park' ? l < 78 : l < 44 && !no_) { if (st.spot !== 'park') atGate(); return true; } } return false; };
   function parkTalk() {
-    const a = A(), f = a.form; if (!a.met) return { w: 'Hello! That is Bella barking in there', small: 'She has nobody to play with', L: [['Can she come out?', 'pk:met', 1]] };
-    if (!f) return { w: 'Find a real dog park near you, and I will open the gate', small: 'Look on a map, or ask somebody with a dog', L: [['Add a park', 'pk:start', 1], ['Not now', 'pk:no']] };
+    const a = A(), f = a.form; if (!a.met) return { w: 'Hello! That’s Bella barking in there', small: 'She’s got no one to play with', L: [['Can she come out?', 'pk:met', 1]] };
+    if (!f) return { w: 'Find a real dog park near you, and I will open the gate', small: 'Look on a map, or ask someone with a dog', L: [['Add a park', 'pk:start', 1], ['Not now', 'pk:no']] };
     const k = ORDER[f.s], [w, small] = Q[k], n = `${f.s + 1} of ${ORDER.length}`, pick = o => o.map(([v, t]) => [t, `pk:${k}:${v}`, v === f[k] ? 1 : 0]);
     if (k === 'name') return { w, small: f.err || small, form: `<input id="pk-in" class="line" aria-label="${w}" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="next" value="${esc(f.v0 || '')}">`, L: [['Next', 'pk:name', 1], ['Not now', 'pk:no']] };
     if (k === 'where') return { w, small, form: `<input id="pk-in" class="line" aria-label="${w}" maxlength="160" autocomplete="off" enterkeyhint="done" value="${esc(f.v0 || '')}"><label class="snap">${f.img ? `<img src="${f.img}" alt="">` : ic('camera')}<span>${f.img ? 'Change the photo' : 'Add a photo, if you like'}</span><input type="file" accept="image/*" id="pk-pic"></label>`, L: [['Open the gate', 'pk:where', 1]] };
@@ -234,14 +234,14 @@ const Quest = (() => {
   function giftTick() {
     const g = gift, t = K.t, e = t - g.t0; if (K.out !== 2 || Math.hypot(d.x - 1400, d.z - 80) > 460 || !home() && S.tab === 'dog') { gift = null; B.stay = 0; B.p = 'sit'; return true; }
     if (['love', 'sit'].includes(g.ph) && !B.way && t > (g.h || 0) && (g.ph === 'love' || e < 3)) { g.h = t + .24; bits.push({ n: 'heartp', x: B.x + r(-9, 9), y: 27, z: B.z + 2, vx: r(-7, 7), vz: 0, vy: r(20, 32), g: 4, life: r(1, 1.5) }); }
-    if (g.ph === 'love') { B.h = to_(B, d); B.p = Math.floor(e * 4) % 3 === 1 ? 'jump' : e % 1.4 > .7 ? 'bow' : 'sit'; B.y = B.p === 'jump' ? 5 : 0; if (e > 2.6) { B.y = 0; if (g.had) return giftEnd(); g.ph = 'go'; K.say('Where is she going?', 2200); bWalk(World3.route(B, World3.near(BUSH.x, BUSH.z + 22)), 175, () => { g.ph = 'dig'; g.t0 = K.t; }); } }
+    if (g.ph === 'love') { B.h = to_(B, d); B.p = Math.floor(e * 4) % 3 === 1 ? 'jump' : e % 1.4 > .7 ? 'bow' : 'sit'; B.y = B.p === 'jump' ? 5 : 0; if (e > 2.6) { B.y = 0; if (g.had) return giftEnd(); g.ph = 'go'; K.say('Where’s Bella going?', 2200); bWalk(World3.route(B, World3.near(BUSH.x, BUSH.z + 22)), 175, () => { g.ph = 'dig'; g.t0 = K.t; }); } }
     else if (g.ph === 'dig') { B.h = to_(B, BUSH); B.p = Math.floor(e * 6) % 2 ? 'bow' : 'stand'; if (t > (g.h || 0)) { g.h = t + .16; bits.push({ n: 'leafbit', x: BUSH.x + r(-20, 20), y: r(8, 22), z: BUSH.z + 9, vx: r(-26, 26), vz: r(4, 18), vy: r(30, 70), g: 150, life: .8 }); beep(r(260, 420), .04, 'triangle', .03); } if (e > 1.7) { g.ph = 'bring'; g.mouth = 1; beep(620, .14, 'sine', .05, 990); const n = World3.near(d.x + (B.x < d.x ? -26 : 26), d.z + 8); bWalk(World3.route(B, n), 150, () => { g.ph = 'drop'; g.t0 = K.t; g.mouth = 0; const h = to_(B, d); B.h = h; const q = World3.near(B.x + Math.sin(h) * 13, B.z - Math.cos(h) * 13); g.ball = { x: q.x, z: q.z + 2 }; }); } }
     else if (g.ph === 'bring') { if (dist(B, d) > 60 && t > (g.re || 0)) { g.re = t + .8; const n = World3.near(d.x + (B.x < d.x ? -26 : 26), d.z + 8), f = B.then; if (B.way) bWalk(World3.route(B, n), 165, f); } }
     else if (g.ph === 'drop') { B.p = e < .5 ? 'bow' : 'sit'; g.ball.y = Math.max(0, 8 - e * 40) + (e > .2 && e < .55 ? Math.sin((e - .2) / .35 * Math.PI) * 5 : 0); if (e > .6) { g.ph = 'sit'; g.t0 = t; K.say('A present for you! Tap the pink ball', 5200); beep(700, .1, 'sine', .05, 900); } }
     else if (g.ph === 'sit') { B.h = to_(B, d); B.p = e % 2.4 > 1.8 ? 'thirsty' : 'sit'; if (Math.hypot(d.x - g.ball.x, d.z - g.ball.z) < 11 && K.stick) takeBall(); }
     else if (g.ph === 'got' && e > 2.4) giftEnd(); return true;
   }
-  function takeBall() { const g = gift; if (!g?.ball || g.ph === 'got') return; g.ph = 'got'; g.t0 = K.t; S.own = [...new Set([...S.own, 'toy-pink'])]; save(); bits.push({ n: 't-pink', x: g.ball.x, y: 8, z: g.ball.z, vx: 0, vz: 0, vy: 80, g: 70, life: 2 }); for (let i = 0; i < 8; i++) bits.push({ n: 'spark', x: g.ball.x + r(-10, 10), y: r(6, 20), z: g.ball.z + 2, vx: r(-20, 20), vz: 0, vy: r(20, 50), g: 60, life: r(.6, 1.1) }); g.ball = null; hearts_(); MiniGames.api.snd.win?.(); K.say('The pink ball is yours! It is in your toy basket', 3600); d.p = 'jump'; K.later(500, () => { if (d.p === 'jump') d.p = 'sit'; K.dirty(); }); K.draw(); }
+  function takeBall() { const g = gift; if (!g?.ball || g.ph === 'got') return; g.ph = 'got'; g.t0 = K.t; S.own = [...new Set([...S.own, 'toy-pink'])]; save(); bits.push({ n: 't-pink', x: g.ball.x, y: 8, z: g.ball.z, vx: 0, vz: 0, vy: 80, g: 70, life: 2 }); for (let i = 0; i < 8; i++) bits.push({ n: 'spark', x: g.ball.x + r(-10, 10), y: r(6, 20), z: g.ball.z + 2, vx: r(-20, 20), vz: 0, vy: r(20, 50), g: 60, life: r(.6, 1.1) }); g.ball = null; hearts_(); MiniGames.api.snd.win?.(); K.say('The pink ball is yours! It’s in your toy basket', 3600); d.p = 'jump'; K.later(500, () => { if (d.p === 'jump') d.p = 'sit'; K.dirty(); }); K.draw(); }
   function giftEnd() { const g = gift; gift = null; B.stay = K.t + 2; B.p = 'sit'; if (g.first) K.later(700, () => { if (K.out === 2 && dist(B, d) < 160 && !K.stick && !gift) { menu = 'bella'; K.draw(); } }); return true; }
   const to_ = (a, q) => Math.atan2(q.x - a.x, a.z - q.z);
 
@@ -275,7 +275,7 @@ const Quest = (() => {
     // once, after the first game: there is a shop, and he uses what you buy
     if (menu === 'shoptip') return { w: `${N()} likes new things`, small: 'A TV, a tea table, a hot tub: he uses them by himself. Tap the toy basket and then More, or tap your coins.', toys: ['i-tv', 'i-kettle', 'i-tub'].filter(q => ATLAS.r[q]).map(q => `<span class="spot pic_">${tag_(q)}</span>`).join(''), L: [['See the shop', 'shop', 1]], x: 'shutmenu' };
     if (K.out === 2) {
-      if (st.spot === 'edge') return { w: 'You have not been here yet', small: 'Go for a real walk that way and it opens', L: [['Go for a walk', 'walk', 1], ['Not now', 'edge']] };
+      if (st.spot === 'edge') return { w: 'You haven’t been here yet', small: 'Go for a real walk to open it', L: [['Go for a walk', 'walk', 1], ['Not now', 'edge']] };
       if (menu === 'won') return { w: 'You made a friend', small: 'Real places open new parts of the map', L: [['Play', 'bella:chase', 1], ['Later', 'shutmenu']] };
       if (menu === 'sign') return { w: 'Where to?', toys: Object.entries(PLACES).filter(([k]) => seenAt(k)).map(([k, p]) => `<button class="spot six" data-do="run:${k}"><span>${tag_(k === 'park' && !A().open ? 'm-lock' : k === 'garden' ? 'm-home' : p.i)}</span>${p.n}</button>`).join(''), x: 'shutmenu' };
       if (menu === 'bella') return bellaTalk(); if (menu === 'old') return { w: 'Thank you! Now she has a friend', L: [['Bye', 'shutmenu', 1]] };
@@ -283,7 +283,7 @@ const Quest = (() => {
       if (st.spot === 'park' || A().form && menu === 'form') return parkTalk();
     } else if (!K.out && menu === 'bella') return bellaTalk();
     // the first two steps are said in the box itself, with one button
-    else if (!K.out && G && ['water', 'out'].includes(G.k) && !S.shut?.['g-' + G.k] && shown()) return G.k === 'water' ? { w: `${N()} would like some water`, small: 'His bowl is empty', L: [['Fill the bowl', 'fill:water', 1]], x: 'shutmsg:g-water' } : { w: `${N()} wants to go out`, small: 'There is a garden, and more behind it', L: [['Open the door', 'out', 1]], x: 'shutmsg:g-out' };
+    else if (!K.out && G && ['water', 'out'].includes(G.k) && !S.shut?.['g-' + G.k] && shown()) return G.k === 'water' ? { w: `${N()} would like some water`, small: 'His bowl is empty', L: [['Fill the bowl', 'fill:water', 1]], x: 'shutmsg:g-water' } : { w: `${N()} wants to go out`, small: 'There’s a garden, and more behind it', L: [['Open the door', 'out', 1]], x: 'shutmsg:g-out' };
     return undefined;
   };
   const tag_ = n => { const q = ATLAS.r[n], s = Math.max(1, Math.min(3, Math.floor(42 / Math.max(q[2], q[3])))); return K.tag(n, {}, s); };
@@ -318,7 +318,7 @@ const Quest = (() => {
     for (const k of ['x', 'z']) if (Math.abs(ball[k]) > K.LAP / 2) { const n = -K.LAP * Math.sign(ball[k]); ball[k] += n; c[k] += n; }   // once round: the same place again
     if (ball.id !== null || Math.hypot(ball.vx, ball.vz) < 12) return false; const v = Math.min(1, 3400 / Math.hypot(ball.vx, ball.vz)); ball.vx *= v; ball.vz *= v; ball.x += ball.vx * dt; ball.z += ball.vz * dt; c.x += ball.vx * dt; c.z += ball.vz * dt; const f = Math.exp(-dt * 1.7); ball.vx *= f; ball.vz *= f; return true;
   }
-  const subOf = k => { const p = PLACES[k], a = A(); if (p.dig && !p.k) return a.done['dig-' + k] ? 'You found what was buried' : 'Something is buried here'; if (k === 'park') return a.open ? a.parks.length ? `${esc(a.parks[a.parks.length - 1].name)}. ${about_(a.parks[a.parks.length - 1])}` : 'Bella lives here' : 'Locked. Add a real dog park to open it'; if (window.Steps && !Steps.open(p.k)) return `${NAMES[p.k][1]}. Lesson ${Steps.OPENS[p.k] + 1} opens it`; const b = MiniGames.best(NAMES[p.k][0]); return `${NAMES[p.k][1]}${b ? `. Best: ${b[1]}, ${esc(b[0])}` : ''}`; };
+  const subOf = k => { const p = PLACES[k], a = A(); if (p.dig && !p.k) return a.done['dig-' + k] ? 'You’ve already dug this one up' : 'There’s something buried here!'; if (k === 'park') return a.open ? a.parks.length ? `${esc(a.parks[a.parks.length - 1].name)}. ${about_(a.parks[a.parks.length - 1])}` : 'Bella lives here' : 'Locked. Add a real dog park to open it'; if (window.Steps && !Steps.open(p.k)) return `${NAMES[p.k][1]}. Lesson ${Steps.OPENS[p.k] + 1} opens it`; const b = MiniGames.best(NAMES[p.k][0]); return `${NAMES[p.k][1]}${b ? `. Best: ${b[1]}, ${esc(b[0])}` : ''}`; };
   const WAY = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
   // every game, in the order of the first steps. [name, picture, how it starts, is it open]
   const GAMES = { poo: ['Poo patrol', 'm-poo'], walk: ['Squirrel', 'm-squirrel'], food: ['Drop it!', 'm-candy'], itchy: ['Itchy!', 'm-tick'], lily: ['Lily pads', 'm-lily'], bella: ['Catch Bella', 'm-dogs', () => travel('bella'), () => openAt('park') && !!A().open], dolphin: ['Dolphin chase', 'm-dolphin', () => Mates.chase()], boat: ['Boat race', 'm-pirate', () => Race.start('race')], dive: ['Sea race', 'm-dive', () => Race.start('dive')] };

@@ -72,7 +72,7 @@ function trk() {
   return S.trk = { L: ALLTRICKS.filter(k => TEACHES.indexOf(k) in M || old.includes(k) || S.moves?.includes(k)), d: '' };
 }
 const canDo = k => trk().L.includes(k), known = () => ALLTRICKS.filter(canDo), nextLesson = () => { const M = marks(), c = kidView() ? S.kid.next : null; if (c != null && !(c in M)) return c; const i = LESSONS.findIndex((_, i) => !(i in M)); return kidView() && !S.kid.rules.play ? -1 : i; };
-const tricks = () => { const L = known(), n = ALLTRICKS.length - L.length; return `<h3 class="sh">Tricks</h3><div class="toys">${L.map(k => `<button class="spot trk" data-do="trick:${k}"><span><img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt=""></span>${TRICKS[k][1]}</button>`).join('')}</div><p class="mut" style="margin-top:9px">${n ? 'Come back tomorrow for a new one.' : 'He knows them all. Hold a finger on him and he does two in a row.'}</p>${window.Fun && !Fun.on && !Home.kit.asleep() ? '<button class="two" data-do="party" style="margin-top:12px">Invite his friends</button>' : ''}`; };
+const tricks = () => { const L = known(), n = ALLTRICKS.length - L.length; return `<h3 class="sh">Tricks</h3><div class="toys">${L.map(k => `<button class="spot trk" data-do="trick:${k}"><span><img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt=""></span>${TRICKS[k][1]}</button>`).join('')}</div><p class="mut" style="margin-top:9px">${n ? 'Come back tomorrow for a new one.' : 'He knows every trick! Hold a finger on him and he does two in a row.'}</p>${window.Fun && !Fun.on && !Home.kit.asleep() ? '<button class="two" data-do="party" style="margin-top:12px">Invite his friends</button>' : ''}`; };
 const teachHim = k => { const T = trk(); if (!T.L.includes(k)) T.L = [...T.L, k]; };
 // looked at when the app opens, when it comes back to the front, and when a day ends
 function newTrick() {
@@ -81,14 +81,14 @@ function newTrick() {
 // said when you are with him and nothing else is on the screen (steps.js asks)
 function tellTrick() {
   const T = trk(); if (!T.new && !T.all || T.said === T.d || test() && parent()) return false; T.said = T.d; T.all = 0; save(); const k = T.new;
-  note('star', k ? `New trick: ${TRICKS[k][0].toLowerCase()}` : 'He knows every trick', k === 'free' ? 'Outside he runs free.' : k ? 'Hold a finger on him to see it.' : 'Hold a finger on him and he does two in a row.', () => { go('dog'); if (k && k !== 'free') Home.ACT.trick(k); }, null, k ? { img: `<img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt="" style="height:48px">` } : null); return true;
+  note('star', k ? `New trick: ${TRICKS[k][0].toLowerCase()}` : 'He knows every trick', k === 'free' ? 'Outside he runs free.' : k ? 'Hold a finger on him to see it.' : 'Press and hold him to see two in a row.', () => { go('dog'); if (k && k !== 'free') Home.ACT.trick(k); }, null, k ? { img: `<img class="sq" src="${pic(S.dog, TRICKS[k][2])}" alt="" style="height:48px">` } : null); return true;
 }
 document.addEventListener('visibilitychange', () => document.hidden || newTrick()); addEventListener('focus', () => newTrick()); setInterval(() => document.hidden || newTrick(), 60000); setTimeout(newTrick, 0);
 Object.assign(Home.ACT, { showtrick: k => { busy = false; go('dog'); setTimeout(() => Home.ACT.trick(k), 420); }, trickday: () => { trk().d = trk().said = ''; newTrick(); save(); go('dog'); }, prizes: () => { if (sheet.open) sheet.close(); Home.things('prizes'); } });
 
 /* ---------- what the child can do at any time. Nothing here says what is due ---------- */
 const CARE = [['toilet', 'Toilet', 'tree'], ['food', 'Food', 'bowl'], ['water', 'Water', 'drop'], ['walk', 'Walk', 'paw'], ['teeth', 'Teeth', 'brush'], ['paws', 'Paws', 'wipe']];
-const NOTNOW = { food: () => `${S.name} has had enough food`, water: () => `The water is still fresh`, walk: () => `No walk now. Look on Today`, toilet: () => `${S.name} doesn’t need to go`, teeth: () => 'His teeth are clean', paws: () => 'His paws are clean' };
+const NOTNOW = { food: () => `${S.name} is full!`, water: () => `His water is still fresh`, walk: () => `No walk now. Look on Today`, toilet: () => `${S.name} doesn’t need to go`, teeth: () => 'His teeth are clean', paws: () => 'His paws are clean' };
 Object.assign(Home.ACT, {
   bell: id => { S.alarms[id] = !S.alarms[id]; save(); render(); }, alarm: () => { const t = newAlarm(S.t); S.tasks.unshift(t); save(); go('dog'); toiletAlarm(t); },
   give: k => { Home.st.step = 'free'; if (k === 'paws') return Home.wipe(); if (owed(k)) return Quest.bowl(k); const lf = k === 'toilet' && S.tasks.find(q => q.done?.left); if (lf) return Out.sheet(lf); const t = S.tasks.filter(q => q.kind === k && !q.done && mine(q) && S.t >= q.at - 30).sort((a, b) => a.at - b.at)[0]; if (t) return record(t.id); Home.say(NOTNOW[k](), 2200); },

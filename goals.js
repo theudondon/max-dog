@@ -5,23 +5,23 @@ const Goals = (() => {
   // f: which number, n: how much, c: coins, win: a thing. all: added up over every game
   const C = COINS.goal, L = {
     'poo-2': [
-      { w: 'Bag 10 poos', f: 'score', n: 10, c: C[0] }, { w: 'Keep going for 45 seconds', f: 'time', n: 45, c: C[1] }, { w: 'Bag 25 and poke no mole', f: 'clean', n: 25, win: 'toy-mole' },
-      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Bag 50 in one game', f: 'score', n: 50, win: 'hat-helmet' }, { w: 'Bag 300 in all', f: 'sum', n: 300, c: C[3], all: 1 }],
+      { w: 'Bag 10 poos', f: 'score', n: 10, c: C[0] }, { w: 'Keep going for 45 seconds', f: 'time', n: 45, c: C[1] }, { w: 'Bag 25 without poking a mole', f: 'clean', n: 25, win: 'toy-mole' },
+      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Bag 50 in one game', f: 'score', n: 50, win: 'hat-helmet' }, { w: 'Bag 300 in total', f: 'sum', n: 300, c: C[3], all: 1 }],
     'itchy-2': [
       { w: 'Get to round 3', f: 'level', n: 3, c: C[0] }, { w: 'Score 25', f: 'score', n: 25, c: C[1] }, { w: 'Get to round 5', f: 'level', n: 5, win: 'toy-tick' },
-      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Get to round 7', f: 'level', n: 7, win: 'neck-bugs' }, { w: 'Score 300 in all', f: 'sum', n: 300, c: C[3], all: 1 }],
+      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Get to round 7', f: 'level', n: 7, win: 'neck-bugs' }, { w: 'Score 300 in total', f: 'sum', n: 300, c: C[3], all: 1 }],
     'food-2': [
-      { w: 'Get to round 3', f: 'level', n: 3, c: C[0] }, { w: 'Hit 3 with one swipe', f: 'most', n: 3, c: C[1] }, { w: 'No bad snack till round 4', f: 'clean', n: 4, win: 'toy-carrot' },
-      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Get to round 7', f: 'level', n: 7, win: 'hat-chef' }, { w: 'Score 500 in all', f: 'sum', n: 500, c: C[3], all: 1 }],
+      { w: 'Get to round 3', f: 'level', n: 3, c: C[0] }, { w: 'Hit 3 with one swipe', f: 'most', n: 3, c: C[1] }, { w: 'Reach round 4 with no bad snacks', f: 'clean', n: 4, win: 'toy-carrot' },
+      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Get to round 7', f: 'level', n: 7, win: 'hat-chef' }, { w: 'Score 500 in total', f: 'sum', n: 500, c: C[3], all: 1 }],
     'walkies-2': [
-      { w: 'Catch him once', f: 'caught', n: 1, c: C[0] }, { w: 'Run 1,000 m in one go', f: 'dist', n: 1000, c: C[1], u: ' m' }, { w: 'Catch him 3 times', f: 'caught', n: 3, win: 'toy-acorn' },
-      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Get to level 6', f: 'level', n: 6, win: 'hat-forest' }, { w: 'Run 10,000 m in all', f: 'run', n: 10000, c: C[3], all: 1, u: ' m' }],
+      { w: 'Catch the squirrel once', f: 'caught', n: 1, c: C[0] }, { w: 'Run 1,000 m in one go', f: 'dist', n: 1000, c: C[1], u: ' m' }, { w: 'Catch the squirrel 3 times', f: 'caught', n: 3, win: 'toy-acorn' },
+      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Get to level 6', f: 'level', n: 6, win: 'hat-forest' }, { w: 'Run 10,000 m in total', f: 'run', n: 10000, c: C[3], all: 1, u: ' m' }],
     lily: [
-      { w: 'Chase the frog for 20 seconds', f: 'time', n: 20, c: C[0], u: ' s' }, { w: 'Jump 50 pads in a row', f: 'row', n: 50, c: C[1] }, { w: 'Chase him for 60 seconds', f: 'time', n: 60, win: 'toy-frog', u: ' s' },
-      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Chase him for 90 seconds', f: 'time', n: 90, win: 'hat-lotus', u: ' s' }, { w: 'Chase him for 600 seconds in all', f: 'sum', n: 600, c: C[3], all: 1, u: ' s' }],
+      { w: 'Chase the frog for 20 seconds', f: 'time', n: 20, c: C[0], u: ' s' }, { w: 'Jump 50 pads in a row', f: 'row', n: 50, c: C[1] }, { w: 'Chase the frog for 60 seconds', f: 'time', n: 60, win: 'toy-frog', u: ' s' },
+      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Chase the frog for 90 seconds', f: 'time', n: 90, win: 'hat-lotus', u: ' s' }, { w: 'Chase the frog for 10 minutes in total', f: 'sum', n: 600, c: C[3], all: 1, u: ' s' }],
     dolphin: [
       { w: 'Swim 200 m', f: 'score', n: 200, c: C[0], u: ' m' }, { w: 'Jump through 5 hoops', f: 'hoops', n: 5, c: C[1] }, { w: 'Swim 800 m', f: 'score', n: 800, win: 'toy-dolphin', u: ' m' },
-      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Swim 1,500 m', f: 'score', n: 1500, win: 'hat-dolphin', u: ' m' }, { w: 'Swim 10,000 m in all', f: 'sum', n: 10000, c: C[3], all: 1, u: ' m' }],
+      { w: 'Beat your best 3 times', f: 'ups', n: 3, c: C[2], all: 1 }, { w: 'Swim 1,500 m', f: 'score', n: 1500, win: 'hat-dolphin', u: ' m' }, { w: 'Swim 10,000 m in total', f: 'sum', n: 10000, c: C[3], all: 1, u: ' m' }],
   };
   // the numbers of one game, out of its state
   const FACTS = {
@@ -53,6 +53,6 @@ const Goals = (() => {
   const name = id => MiniGames.games.find(q => q.id === id)?.name || '';
   const count = id => L[id].filter((g, i) => done(id, i)).length, all = () => Object.keys(L).map(id => `<h3 class="gh">${name(id)}<span>${count(id)} of ${L[id].length}</span></h3><ul class="goals">${L[id].map((g, i) => row(id, g, i)).join('')}</ul>`).join('');
   // where a thing that isn't for sale comes from
-  const where = item => { if (item.startsWith('body-z-')) { const k = item.slice(7), w = window.Mates?.WHO[k]?.[0]; if (k === 'bee') return 'Plant flowers, and lie still when a bee comes'; return `Give ${w || 'this animal'} a snack, then help it`; } { const w = window.House?.where?.(item); if (w) return w; } if (item === 'toy-pink') return 'A present from Bella. Catch her 3 times in the dog park'; for (const id in L) for (const g of L[id]) if (g.win === item) return `Win it in ${name(id).replace(/!$/, '')}! ${g.w}`; return 'Win it in a game'; };
+  const where = item => { if (item.startsWith('body-z-')) { const k = item.slice(7), w = window.Mates?.WHO[k]?.[0]; if (k === 'bee') return 'Plant flowers, then lie still when a bee comes'; return `Give ${w || 'this animal'} a snack, then help it`; } { const w = window.House?.where?.(item); if (w) return w; } if (item === 'toy-pink') return 'A present from Bella. Catch her 3 times in the dog park'; for (const id in L) for (const g of L[id]) if (g.win === item) return `Win it in ${name(id).replace(/!$/, '')}! ${g.w}`; return 'Win it in a game'; };
   return { L, begin, watch, end, list, all, where, count, name, sums, get won() { return won; } };
 })();
